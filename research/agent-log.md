@@ -61,3 +61,16 @@ independently after agents 9 and 10 reported.
 | 23 | Adversarial review | R5: attack C-4.2; sign off the faithfulness table | No sealed material | `research/counterexamples/R5-adversarial-review-C42.md` | Done (9 blocking and 6 important edits; table not signed: 11 rows need sharpening, about 20 clauses unmapped) |
 | 24 | Formal verification | C-4.2 core model and blocking core theorems (phase 1) | No sealed material; own subdirectory | `formal/lean/Quintessence/C42/`, `research/findings/F-008-c42-core.md` | Done (MC-T2c, T2b(a), T14′(d) open; T2b(a) refuted for unreachable states) |
 | 25 | Spec editor | C-4.3: R5 and F-008 repairs; core rules that make theorems unconditional; complete faithfulness table (231 + 57 rows) | No sealed material; visible set only | `foundations/candidates/C-4.3.md` | Done (also found a vacuous F-008 theorem, N2) |
+| 26 | Formal verification | C-4.3 core model; Part B rows exact; non-vacuity checks | No sealed material; own subdirectory | `formal/lean/Quintessence/C43/`, `research/findings/F-009-c43-core.md` | Running |
+
+## Round 5 — ZFS directive (2026-12-10)
+
+| # | Role | Brief (summary) | Access restrictions given | Output | Status |
+|---|---|---|---|---|---|
+| 27 | ZFS architecture (prior art) | OpenZFS from source and primary docs; DMU deep dive; copy-on-write publication; integrity; snapshots; fundamental vs incidental | No sealed material | `research/prior-art/zfs.md` | Running |
+| 28 | Comparative foundations | FDB key-value vs ZFS DMU vs others as mathematical objects; common derivation or irreducible complementarity | No sealed material | `research/prior-art/comparative-fdb-zfs.md` | Running |
+| 29 | Persistence and formal verification | First-principles persistence; failure model; storage contract; Lean model of atomic publication, acknowledged durability, interrupted recovery, mechanism refinement | No sealed material | `research/stages/stage-02-persistence.md`, `formal/lean/Quintessence/Persistence/`, F-010 | Running |
+| 30 | Integrity | Validity vs integrity vs authenticity; Merkle, ZFS and authenticated data structures; can integrity emerge from the foundation? | No sealed material | `research/stages/stage-03-integrity.md` | Running |
+| 31 | Restartability | Authoritative vs derived state; retryable operations; service isolation; supervision; proof obligations | No sealed material | `research/stages/stage-04-restartability.md` | Running |
+| 32 | Challenge selection (sealed) | Round-2 persistence challenges: established persistent structures and failure scenarios | Must not read the repository; report only the hash | `quintessence-sealed/withheld/challenges-v2-persistence.md` | Running |
+| 33 | Blind invention (sealed) | Round-2 persistence and structural inventions | Must not read the repository; report only the hash | `quintessence-sealed/blind-invention/inventions-v2-persistence.md` | Running |

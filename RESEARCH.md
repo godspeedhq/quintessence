@@ -61,6 +61,50 @@ mechanisms, structure), together with a proof that it excludes the F-001 host.
 - Disclose the withheld set v1 and the blind set v1. Evaluate each structure.
 - Commission adversarial inventions against the frozen specification.
 
+## Persistence, integrity and restartability track (opened 2026-12-10)
+
+Opened by the ZFS research directive. ZFS joins FoundationDB as a major reference
+system. The central question is unchanged. This track asks which of the
+following are foundational, which are derived, and which belong to replaceable
+services or storage:
+
+- **Stage P0 — prior art.** OpenZFS architecture: DMU, DSL, SPA, ZIO, VDEVs, ZPL,
+  ZVOL, dnodes, block pointers, uberblocks, TXGs and the ZIL
+  (`research/prior-art/zfs.md`). A comparison of FDB key-value and DMU objects
+  at the level of mathematical abstraction, including whether both derive from
+  a more fundamental construction (`research/prior-art/comparative-fdb-zfs.md`).
+- **Stage P1 — persistence** (`research/stages/stage-02-persistence.md`).
+  Committed-state sequences, atomic publication, durability of acknowledged
+  commits, recovery (including interrupted recovery), an explicit parameterised
+  failure model, and a minimal storage contract that several backends can
+  satisfy. Copy-on-write is treated as one candidate mechanism among several.
+  Lean: `formal/lean/Quintessence/Persistence/` (F-010).
+- **Stage P2 — integrity** (`research/stages/stage-03-integrity.md`).
+  Structural vs semantic vs physical integrity, detection vs correction vs
+  authenticity, hierarchical checksums and Merkle structures. Can integrity
+  verification emerge without the core understanding structures?
+- **Stage P3 — restartability** (`research/stages/stage-04-restartability.md`).
+  Authoritative vs derived state, retryable multi-step operations, isolation
+  between services, supervision. Which parts are mathematical, and which depend
+  on process isolation and implementation correctness?
+- **Stage P4 — snapshots, clones and branching.** Are these emergent for
+  *arbitrary* structures built on the foundation, and under which conditions are
+  they valid? *(not started)*
+- **Stage P5 — experimental fault injection.** Crash points, torn and reordered
+  writes, corruption, interrupted reclamation, service restarts, deterministic
+  simulation. This starts only once a candidate with a persistence contract
+  exists. *(not started)*
+
+**Validation.** Round-2 sealed sets (persistence-oriented withheld challenges
+including failure scenarios, and blind persistence inventions) are being
+produced now. Their hashes are committed before any freeze, as in round 1.
+
+**Relationship to the C-4.x candidate line.** C-4.3 has serial semantics and no
+persistence contract. Persistence results will either extend the line as a new
+candidate version, which needs fresh validation, or show that persistence
+belongs below the foundation, as a storage contract, rather than in it. A frozen
+candidate is never modified.
+
 ## Later stages (sketch only)
 
 - Generalisation theorems: ∀ S, P(S) → A(F, M, S).
@@ -99,3 +143,12 @@ production implementation, and storage layout decisions.
   A(F, M, Ctx, S) with a two-sided theorem schema (no hidden power, plus
   completeness for a class stated independently of F). Repairs to C-D1 and
   C-D2 will be new candidate versions; the originals are kept unchanged.
+- **2026-12-10 — ZFS directive: persistence, integrity and restartability
+  become explicit research questions.** ZFS is added as a major reference
+  alongside FoundationDB, and a persistence track (P0–P5) is opened. This
+  *extends* the research question and does not replace it: a foundation must
+  now be judged on whether persistence, integrity and recoverability can emerge
+  from it, or can sit cleanly beneath it, without structure-specific changes.
+  Round-2 sealed challenge sets are commissioned. The C-4.x freeze work
+  continues in parallel, but freezing now also requires a decision on where
+  persistence guarantees live.

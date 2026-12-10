@@ -20,6 +20,22 @@ inspired by what FoundationDB demonstrated. It does not assume that
 FoundationDB's abstraction is the most fundamental, minimal or universally
 sufficient construction.
 
+ZFS offers a complementary perspective. Its transactional object abstraction
+(the Data Management Unit), copy-on-write architecture, hierarchical integrity
+verification, snapshots and recovery mechanisms show how persistent state can be
+kept trustworthy and recoverable. FoundationDB shows how *structure* can emerge
+from a small transactional core. ZFS shows how *persistence, integrity and
+recoverability* can be engineered beneath one. Quintessence studies the
+mathematical principles underlying both. It assumes neither is the ultimate
+foundational construction, and neither is an implementation dependency.
+
+Quintessence therefore investigates two things. The first is how structured
+information is fundamentally represented and manipulated. The second is what it
+takes to make that information **persistent, trustworthy, recoverable and
+composable**. The aim is to find out whether structural expressiveness,
+persistence, integrity and recoverability can all emerge from a small,
+rigorously understood collection of foundational primitives.
+
 The investigation goes a step further. Can a foundation accommodate structures
 that were never considered during its design, including structures that have
 not been invented yet?
@@ -40,7 +56,8 @@ Implementation follows from the research, not the other way round. Distribution
 and consensus are separate concerns and are not prerequisites for this
 investigation.
 
-**Discover the foundation. Prove its properties. Allow structures to emerge.**
+**Discover the foundation. Prove its properties. Allow structures to emerge.
+Make failure recoverable without compromising correctness.**
 
 ---
 
@@ -86,7 +103,19 @@ assumptions, would be a worthwhile result too.
    without understanding them?
 6. **Composition.** When do individually valid structures combine into a valid
    whole, and when do they not?
-7. **Limits.** What cannot be accommodated, and why?
+7. **Persistence and recovery.** Which guarantees, such as atomic publication
+   of committed state, durability of acknowledged commits, recovery after
+   interruption, snapshots and branching, belong to the foundation? Which belong
+   to the storage mechanism beneath it, and which emerge from structures above
+   it? What minimal contract must any storage backend satisfy?
+8. **Integrity.** How do structural validity, semantic validity, physical
+   integrity, error detection and correction, and cryptographic authenticity
+   relate? They are *not* equivalent. Can integrity verification emerge from the
+   foundation rather than being built separately for each structure?
+9. **Restartability.** Can higher-level structural services be terminated and
+   rebuilt from committed state, without violating committed invariants or
+   disturbing unrelated services? *Failure is normal; corruption is not.*
+10. **Limits.** What cannot be accommodated, and why?
 
 ## Research philosophy
 
@@ -105,7 +134,7 @@ assumptions, would be a worthwhile result too.
   claim or open question. See [`research/methodology.md`](research/methodology.md).
 - **No advocacy.** The research does not assume Quintessence must succeed.
 
-## FoundationDB and other prior art
+## FoundationDB, ZFS and other prior art
 
 FoundationDB stores an ordered map from byte strings to byte strings and offers
 strictly serializable transactions over it. Higher-level models such as
@@ -119,6 +148,23 @@ what it leaves to layers (invariants, identity, schema, and the trust placed in
 every client). FoundationDB shows that the approach is *practical*. On its own,
 it does not show that an ordered key-value map is *minimal* or *universally
 sufficient*. Those are separate questions.
+
+**ZFS** is studied as a complementary reference. Its Data Management Unit offers
+transactional *objects*, independent of filesystem semantics. Committed state is
+an immutable tree of block pointers. A new tree is written copy-on-write and
+then published atomically by writing an uberblock. Each block pointer carries
+the checksum of the block it references, so integrity is verified
+hierarchically, much like a Merkle tree. Snapshots and clones come almost for
+free from structural sharing. Quintessence asks which of these properties are
+fundamental and which are mechanisms. For example, *immutable committed state
+with atomic publication* is an abstract guarantee. Copy-on-write is one way to
+achieve it; logging, append-only storage and persistent data structures are
+others. See [`research/prior-art/zfs.md`](research/prior-art/zfs.md) and the
+FoundationDB/ZFS comparison in
+[`research/prior-art/comparative-fdb-zfs.md`](research/prior-art/comparative-fdb-zfs.md).
+
+Neither FoundationDB nor ZFS is a mandatory dependency, and Quintessence is not
+intended to become a clone of either.
 
 The prior-art work also covers relational theory, nested and complex-object
 models, categorical approaches to databases, algebraic specification and
@@ -212,9 +258,30 @@ research justifies one.
 - distribution, replication or consensus. These belong behind a separate,
   explicit boundary. In particular, Quintessence does not depend on the
   separate *Agree* research project;
+- becoming a ZFS replacement, a FoundationDB clone, a conventional filesystem,
+  a predetermined copy-on-write database or a wrapper around an existing
+  storage engine;
 - choosing a storage layout, log format, page format or index structure before
   the requirements are understood;
 - claiming unrestricted universality.
+
+## Longer-term context: Quint
+
+Any eventual practical implementation of Quintessence will be called **Quint**.
+It is intended to follow the architectural philosophy of GodspeedOS: a small
+core verified in Lean 4, with higher-level structural services that can be
+restarted independently. A graph service that fails should neither corrupt a
+relational structure nor force unrelated services to restart. The core should
+not need to know what a graph or a relation is.
+
+In the long term, Quint might serve as the persistent-state substrate of a
+distributed GodspeedOS deployment. In that picture, MISCIS governs computation,
+local authority and isolation; Agree governs distributed agreement; and Quint
+governs structured persistent information. This is a **possible future
+application, not a requirement**. Quintessence stays independent of GodspeedOS
+and Agree. Distribution, consensus, scheduling and network topology are kept out
+of the foundational research. Any integration should come from well-defined
+contracts, not tight coupling.
 
 ## Repository organisation
 
@@ -259,6 +326,10 @@ Sealed challenge material is **not** in this repository until it is disclosed.
 | Blind invention set v1 | Sealed (6 structures, hash committed) |
 | FoundationDB and mathematical prior art | First surveys complete (unverified citations marked) |
 | Candidate foundations | Two competing candidates (C-D1, C-D2) written; adversarial review found defects in both; reduction pass done |
+| ZFS architecture, FDB/ZFS comparison | In progress (independent agents) |
+| Persistence model (atomic publication, acknowledged durability, recovery) in Lean | In progress |
+| Integrity and restartability research | In progress |
+| Sealed round-2 sets (persistence challenges, blind persistence inventions) | Being produced; hashes to be committed before any freeze |
 | Foundation freeze | Not yet; no candidate is ready |
 
 ## Established findings and limitations
