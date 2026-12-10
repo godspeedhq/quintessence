@@ -326,10 +326,10 @@ Sealed challenge material is **not** in this repository until it is disclosed.
 | Blind invention set v1 | Sealed (6 structures, hash committed) |
 | FoundationDB and mathematical prior art | First surveys complete (unverified citations marked) |
 | Candidate foundations | Two competing candidates (C-D1, C-D2) written; adversarial review found defects in both; reduction pass done |
-| ZFS architecture, FDB/ZFS comparison | In progress (independent agents) |
-| Persistence model (atomic publication, acknowledged durability, recovery) in Lean | In progress |
-| Integrity and restartability research | In progress |
-| Sealed round-2 sets (persistence challenges, blind persistence inventions) | Being produced; hashes to be committed before any freeze |
+| ZFS architecture, FDB/ZFS comparison | First studies complete (`research/prior-art/zfs.md`, `comparative-fdb-zfs.md`) |
+| Persistence model (atomic publication, acknowledged durability, recovery) in Lean | Candidate-neutral model machine-checked (F-010); not yet connected to a candidate |
+| Integrity and restartability research | First analyses complete (stages P2, P3); Lean obligations stated, not proved |
+| Sealed round-2 sets (persistence challenges, blind persistence inventions) | Sealed (9 + 6 items, hashes committed) |
 | Foundation freeze | Not yet; no candidate is ready |
 
 ## Established findings and limitations
