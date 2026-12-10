@@ -70,6 +70,14 @@ mechanisms, structure), together with a proof that it excludes the F-001 host.
 - Computational evaluation against specialised baselines.
 - Only then: whether a small Rust core is justified.
 
+### Stage 1 status (2026-12-10)
+
+F-002 delivers a machine-checked `Acc F M Γ S` and shows that non-vacuity must
+come from the foundation's *primitives* (plus forbidding client-side reads), not
+from mechanism restrictions alone. Still open: bit-level cost (R1-X3), a
+syntactic test for `NoVeto`, composition alongside other structures on a shared
+foundation, a class-level completeness theorem, and formalising candidate C-3.
+
 ## Out of scope for now
 
 Distribution, replication, consensus (see README: independence from *Agree*),

@@ -18,8 +18,12 @@ lake env lean Audit.lean   # print the axioms each theorem depends on
 | `Quintessence/Spec.lean` | Candidate-neutral behavioural specification: states, partial ops, observations, invariant. `reachable_inv`. | Definitions + machine-checked theorem |
 | `Quintessence/Accommodation.lean` | Baseline relation `Accommodation₀` (functional simulation). `run_rel`, `observe_after_run`, `run_fail_iff`, `comp`, `refl`. | Definitions + machine-checked theorems |
 | `Quintessence/Vacuity.lean` | F-001: the unrestricted host `Blob` accommodates every `Spec`. | Machine-checked negative result |
+| `Quintessence/Stage1/*.lean` | F-002: `Acc F M Γ S`, with programs over primitives, mechanism classes and installed guards. Soundness, composition, the exact context condition (`Simulates.extend_iff`), non-vacuity conditions and a KV positive case. | Machine-checked |
+| `Quintessence/Counterexamples/*.lean` | F-003: machine-checked counterexamples to C-D1 and C-D2 (brick, operation vacuity, identity reuse), LT-1 and its refutation `versioned_move`, LT-2. | Machine-checked |
 
 ## Axiom audit (2026-12-10)
+
+Run `lake env lean Audit.lean` for the full current list. Stage 1 and the counterexample theorems use at most `propext`, `Quot.sound` and `Classical.choice`. The table below covers the Stage 0 files.
 
 | Theorem | Axioms |
 |---|---|

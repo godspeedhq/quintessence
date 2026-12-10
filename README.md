@@ -285,6 +285,19 @@ Only results that meet the stated evidence class are listed here.
   on which other extensions are installed. See
   [`research/counterexamples/R1-adversarial-review.md`](research/counterexamples/R1-adversarial-review.md).
 
+- **F-002 — Machine-checked (Stage 1 accommodation).** In the refined relation
+  `Acc F M Γ S`, structures are realised by finite programs over a foundation's
+  primitive operations, under a mechanism class `M` and an installed context
+  `Γ`. It is sound (it implies observational preservation) and composes under
+  stated side conditions. The exact condition under which installing a guard
+  preserves accommodation is now proved. **Important negative part:**
+  restricting mechanisms *alone* does not exclude the F-001 blob, because the
+  blob's primitives are already arbitrary. Exclusion holds only when the
+  foundation's *primitives* are restricted. For example, with constant-write
+  primitives and no client-side reads, a counter cannot be accommodated by any
+  translation. Allowing client reads brings back "accommodate any `f`". Cost and
+  general class theorems are not yet modelled. See
+  [`research/findings/F-002-stage1-accommodation.md`](research/findings/F-002-stage1-accommodation.md).
 - **F-003 — Machine-checked counterexamples.** Three defects are now proved in
   simplified models of the candidates, built in Lean. These models are not the
   full candidates. In C-D2, two individually satisfiable guards can freeze the

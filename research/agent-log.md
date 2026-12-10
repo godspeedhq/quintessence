@@ -31,3 +31,15 @@ Agents 1 and 2 were briefed before the discovery agents began.
 |---|---|---|---|---|---|
 | 7 | Adversarial review | Invalidate C-D1 and C-D2: accommodation loopholes, tautological theorems, hidden assumptions, composition failures, whether the convergence means anything, cost blow-ups | Must not read sealed material | `research/counterexamples/R1-adversarial-review.md` | Done (18 attacks) |
 | 8 | Reduction | Unified primitive inventory; try to eliminate or derive each primitive; minimality notions and conflicts; a proposed minimal kernel K0; one foundation or several? | Must not read sealed material | `research/stages/stage-01-reduction.md` | Done |
+
+## Round 3 — 2026-12-10
+
+| # | Role | Brief (summary) | Access restrictions given | Output | Status |
+|---|---|---|---|---|---|
+| 9 | Formal verification | Stage 1 non-vacuous accommodation A(F, M, Ctx, S) in Lean: non-vacuity, soundness, composition, context sensitivity, a positive case | No sealed material; own subdirectory | `formal/lean/Quintessence/Stage1/`, `research/findings/F-002-stage1-accommodation.md` | Done |
+| 10 | Formal verification | Machine-check the R1 counterexamples and the reduction targets faithfully | No sealed material; own subdirectory | `formal/lean/Quintessence/Counterexamples/`, `research/findings/F-003-machine-checked-counterexamples.md` | Done |
+| 11 | Foundational discovery | Repaired candidate C-3 addressing the R1 defects; compare a thin-core alternative | No sealed material; visible set only | `foundations/candidates/C-3.md` | Done |
+| 12 | Synthesis | Stage 0 record; working definitions with disagreements preserved; hypotheses | No sealed material | `research/stages/stage-00-orientation.md`, H-002 to H-019 | Done |
+
+The orchestrator rebuilt the Lean project and re-ran the axiom audit
+independently after agents 9 and 10 reported.
