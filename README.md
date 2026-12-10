@@ -327,4 +327,19 @@ Only results that meet the stated evidence class are listed here.
   and
   [`research/counterexamples/R2-adversarial-review-C3.md`](research/counterexamples/R2-adversarial-review-C3.md).
 
+- **F-005 — Experimental (cost).** A reproducible prototype
+  (`experiments/cost-model/`) measures C-3-style constructions of the four
+  visible structures against a thin core and specialised references.
+  - Maps, tables and graphs stay within a constant factor of the references,
+    roughly 1–7× in probes.
+  - Trees depend strongly on which reference is chosen. For example, `move` is
+    about 3× slower than a linked tree but about 130× slower than an Euler-tour
+    tree at n = 10⁵.
+  - There is provably no single "best reference" (by a known lower bound), so
+    cost claims need an explicit reference rule.
+  - The figures come from hand-written evaluation plans, not from an evaluator
+    for the query logic, so whether C-3 is implementable is still untested.
+
+  See [`research/findings/F-005-cost-evaluation.md`](research/findings/F-005-cost-evaluation.md).
+
 No candidate foundation has yet been validated against any withheld structure.
