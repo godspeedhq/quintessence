@@ -61,7 +61,7 @@ independently after agents 9 and 10 reported.
 | 23 | Adversarial review | R5: attack C-4.2; sign off the faithfulness table | No sealed material | `research/counterexamples/R5-adversarial-review-C42.md` | Done (9 blocking and 6 important edits; table not signed: 11 rows need sharpening, about 20 clauses unmapped) |
 | 24 | Formal verification | C-4.2 core model and blocking core theorems (phase 1) | No sealed material; own subdirectory | `formal/lean/Quintessence/C42/`, `research/findings/F-008-c42-core.md` | Done (MC-T2c, T2b(a), T14′(d) open; T2b(a) refuted for unreachable states) |
 | 25 | Spec editor | C-4.3: R5 and F-008 repairs; core rules that make theorems unconditional; complete faithfulness table (231 + 57 rows) | No sealed material; visible set only | `foundations/candidates/C-4.3.md` | Done (also found a vacuous F-008 theorem, N2) |
-| 26 | Formal verification | C-4.3 core model; Part B rows exact; non-vacuity checks | No sealed material; own subdirectory | `formal/lean/Quintessence/C43/`, `research/findings/F-009-c43-core.md` | Running |
+| 26 | Formal verification | C-4.3 core model; Part B rows exact; non-vacuity checks | No sealed material; own subdirectory | `formal/lean/Quintessence/C43/`, `research/findings/F-009-c43-core.md` | Done (6 of 7 "no" rows fixed; MC-T8′(g) refuted; MC-T2c, T2b(a), T14′(d) open) |
 
 ## Round 5 — ZFS directive (2026-12-10)
 

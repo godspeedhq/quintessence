@@ -23,6 +23,7 @@ lake env lean Audit.lean   # print the axioms each theorem depends on
 | `Quintessence/C4/*.lean` | F-006: C-4 model with L₀ as a deep embedding. Several freeze theorems proved; MC-T2, T5 (literal reading) and T6 refuted with concrete runs. | Machine-checked |
 | `Quintessence/C41/*.lean` | F-007: C-4.1 model. F-006 failures repaired and proved. MC-T6′ refuted literally and proved under hypotheses. Twelve blocking targets not yet attempted. | Machine-checked |
 | `Quintessence/C42/*.lean` | F-008: C-4.2 core model. Core freeze theorems proved, including FS-9.2 for all states. MC-T2b(a) refuted outside reachable states. Accommodation and cost (phase 2) pending. | Machine-checked |
+| `Quintessence/C43/*.lean` | F-009: C-4.3 core model (FS-0 admissibility with `live(F)` and `lits(κ)`, batch placeholders, one guard per grant, membership-filtered installation check). Core part-B rows re-proved to match §4; MC-T8′(g) refuted for vetoed invocations; MC-T2c / MC-T2b(a) / MC-T14′(d) open. Audits: `scripts/audit_c43.sh`. | Machine-checked |
 | `Quintessence/Counterexamples/*.lean` | F-003: machine-checked counterexamples to C-D1 and C-D2 (brick, operation vacuity, identity reuse), LT-1 and its refutation `versioned_move`, LT-2. | Machine-checked |
 
 ## Axiom audit (2026-12-10)
