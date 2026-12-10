@@ -89,3 +89,9 @@ import Quintessence.C43.EquivFacts
 import Quintessence.C43.EquivInvoke
 import Quintessence.C43.EquivMeta
 import Quintessence.C43.EquivMint
+import Quintessence.C43.Phase2.Repair
+import Quintessence.C43.Phase2.Framework
+import Quintessence.C43.Phase2.Specs
+import Quintessence.C43.Phase2.FrozenLit
+import Quintessence.C43.Phase2.KMapRun
+import Quintessence.C43.Phase2.ThNV

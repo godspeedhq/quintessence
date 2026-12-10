@@ -493,4 +493,14 @@ Only results that meet the stated evidence class are listed here.
   Concurrency, checksums, cost and physical durability are not established. See
   [`research/findings/F-010-persistence-model.md`](research/findings/F-010-persistence-model.md).
 
+- **F-009 addendum and F-011 — C-4.3 (machine-checked).** All core
+  equivariance theorems are proved exactly as stated. Phase 2 found a decisive
+  **negative** result: as written, C-4.3 cannot accommodate even the key-value
+  map in frozen mode. Lean proves `not_acc_kv_lit`. The cause is that code cannot
+  name a head created in the same batch, so no frozen head can ever be sealed.
+  A one-clause repair (placeholders allowed inside code) is modelled as a
+  conservative extension. A key-value run on the repaired model behaves exactly
+  as specified, but full accommodation on it is not yet proved. See
+  [`research/findings/F-011-c43-phase2.md`](research/findings/F-011-c43-phase2.md).
+
 No candidate foundation has yet been validated against any withheld structure.
