@@ -309,4 +309,22 @@ Only results that meet the stated evidence class are listed here.
   multi-fact commit is therefore irreducible only under an extra assumption. See
   [`research/findings/F-003-machine-checked-counterexamples.md`](research/findings/F-003-machine-checked-counterexamples.md).
 
+- **F-004 and R2 — candidate C-3 (machine-checked in a faithful core model,
+  plus an informal review).** C-3 fixes several earlier defects, and Lean
+  confirms the fixes. Identities are never reused. Sealed storage accepts
+  changes only from its owner's programs. No constraint can block its own
+  removal. The store as a whole can never be frozen. However, formalisation and
+  review also **refuted** several C-3 claims as stated:
+  - unallocated identities can be forged and later resolve to new entities;
+  - constraints that quantify over the whole store let third parties break an
+    owner's invariants;
+  - revoking a veto grant can strand a constraint;
+  - its main soundness theorem is false;
+  - excluding arbitrary functions depends entirely on the unproven choice of
+    query logic.
+  C-3 is therefore **not ready to freeze**. See
+  [`research/findings/F-004-c3-formalisation.md`](research/findings/F-004-c3-formalisation.md)
+  and
+  [`research/counterexamples/R2-adversarial-review-C3.md`](research/counterexamples/R2-adversarial-review-C3.md).
+
 No candidate foundation has yet been validated against any withheld structure.

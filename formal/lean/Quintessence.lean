@@ -13,3 +13,10 @@ import Quintessence.Stage1.Context
 import Quintessence.Stage1.KV
 import Quintessence.Stage1.NonVacuity
 import Quintessence.Stage1.Composition
+import Quintessence.C3.Core
+import Quintessence.C3.Identity
+import Quintessence.C3.Composition
+import Quintessence.C3.Host
+import Quintessence.C3.Sealing
+import Quintessence.C3.KV
+import Quintessence.C3.Witness
