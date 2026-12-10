@@ -478,4 +478,19 @@ Only results that meet the stated evidence class are listed here.
   and
   [`research/counterexamples/R5-adversarial-review-C42.md`](research/counterexamples/R5-adversarial-review-C42.md).
 
+- **F-010 — Machine-checked persistence model (candidate-neutral).** Two
+  mechanisms satisfy an abstract storage contract (atomic publication,
+  durability of acknowledged commits, safe interrupted recovery): shadow-root
+  copy-on-write and a redo log. The proofs assume exactly two explicit hardware
+  conditions, honest flushes and no torn or invented writes after a crash.
+  - Copy-on-write that acknowledges before its final flush is atomic but loses
+    acknowledged commits. **Crash atomicity alone does not give durability.**
+  - Removing the write barrier breaks atomicity in both mechanisms.
+  - In-place update fails even with barriers.
+  - If flushes can lose writes, *no* mechanism can keep acknowledged commits.
+  - Any correct backend exposes exactly the committed states.
+
+  Concurrency, checksums, cost and physical durability are not established. See
+  [`research/findings/F-010-persistence-model.md`](research/findings/F-010-persistence-model.md).
+
 No candidate foundation has yet been validated against any withheld structure.

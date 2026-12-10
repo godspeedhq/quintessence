@@ -77,3 +77,10 @@ import Quintessence.C43.Targets
 import Quintessence.C43.MetaSetext
 import Quintessence.C43.Spec
 import Quintessence.C43.Costs
+import Quintessence.Persistence.Abstract
+import Quintessence.Persistence.Device
+import Quintessence.Persistence.Pages
+import Quintessence.Persistence.Contract
+import Quintessence.Persistence.ShadowRoot
+import Quintessence.Persistence.RedoLog
+import Quintessence.Persistence.Obligations
