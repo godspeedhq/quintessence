@@ -285,4 +285,15 @@ Only results that meet the stated evidence class are listed here.
   on which other extensions are installed. See
   [`research/counterexamples/R1-adversarial-review.md`](research/counterexamples/R1-adversarial-review.md).
 
+- **F-003 — Machine-checked counterexamples.** Three defects are now proved in
+  simplified models of the candidates, built in Lean. These models are not the
+  full candidates. In C-D2, two individually satisfiable guards can freeze the
+  store permanently. C-D2's operation clause accepts *any* function, so the
+  F-001 vacuity returns. C-D1's reuse of identities breaks identity preservation
+  for clients that keep handles. One informal claim from the reduction pass was
+  **refuted** by formalisation: identity-preserving moves *are* possible with
+  single-fact commits if parents are stored as versioned facts. Atomic
+  multi-fact commit is therefore irreducible only under an extra assumption. See
+  [`research/findings/F-003-machine-checked-counterexamples.md`](research/findings/F-003-machine-checked-counterexamples.md).
+
 No candidate foundation has yet been validated against any withheld structure.
