@@ -24,7 +24,7 @@ Work items:
 - [x] Mathematical prior-art survey (`research/prior-art/mathematical-foundations.md`)
 - [x] Competing first-principles candidates: C-D1 (observational framing), C-D2
       (constructive framing)
-- [ ] Synthesis of the working definitions into `research/stages/stage-00-orientation.md`
+- [x] Synthesis of the working definitions into `research/stages/stage-00-orientation.md`
 
 **Criteria for proceeding.** At least two candidates written down with explicit
 primitives, permitted mechanisms and an accommodation relation, plus prior art
