@@ -342,4 +342,27 @@ Only results that meet the stated evidence class are listed here.
 
   See [`research/findings/F-005-cost-evaluation.md`](research/findings/F-005-cost-evaluation.md).
 
+- **C-4, R3 and F-006 — freeze attempt (machine-checked in a faithful model,
+  plus an informal review).** C-4 was written to be freezable. Lean proves many
+  of its required properties:
+  - sealing and frozen-mode invariants;
+  - locality of the query logic;
+  - owner sovereignty, with no orphaned vetoes;
+  - the store can never be frozen as a whole;
+  - fuel bounds.
+
+  However, five required theorems are **false** for the specification as
+  literally written:
+  - identifiers can re-enter through a meta-operation;
+  - a parameter domain lets constraints depend on invocation data;
+  - a "dead identifier" check reads global state, so third parties can change
+    the outcome of an operation.
+
+  An independent review found nine further blocking gaps. C-4 is therefore
+  **not frozen**. Most failures have repairs, and some of those repairs are
+  already proved. See
+  [`research/findings/F-006-c4-freeze-theorems.md`](research/findings/F-006-c4-freeze-theorems.md)
+  and
+  [`research/counterexamples/R3-adversarial-review-C4.md`](research/counterexamples/R3-adversarial-review-C4.md).
+
 No candidate foundation has yet been validated against any withheld structure.
