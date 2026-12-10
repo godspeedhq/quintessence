@@ -68,7 +68,7 @@ independently after agents 9 and 10 reported.
 | # | Role | Brief (summary) | Access restrictions given | Output | Status |
 |---|---|---|---|---|---|
 | 27 | ZFS architecture (prior art) | OpenZFS from source and primary docs; DMU deep dive; copy-on-write publication; integrity; snapshots; fundamental vs incidental | No sealed material | `research/prior-art/zfs.md` | Done (OpenZFS source pinned to f8d02e59) |
-| 28 | Comparative foundations | FDB key-value vs ZFS DMU vs others as mathematical objects; common derivation or irreducible complementarity | No sealed material | `research/prior-art/comparative-fdb-zfs.md` | Running |
+| 28 | Comparative foundations | FDB key-value vs ZFS DMU vs others as mathematical objects; common derivation or irreducible complementarity | No sealed material | `research/prior-art/comparative-fdb-zfs.md` | Done |
 | 29 | Persistence and formal verification | First-principles persistence; failure model; storage contract; Lean model of atomic publication, acknowledged durability, interrupted recovery, mechanism refinement | No sealed material | `research/stages/stage-02-persistence.md`, `formal/lean/Quintessence/Persistence/`, F-010 | Running |
 | 30 | Integrity | Validity vs integrity vs authenticity; Merkle, ZFS and authenticated data structures; can integrity emerge from the foundation? | No sealed material | `research/stages/stage-03-integrity.md` | Done |
 | 31 | Restartability | Authoritative vs derived state; retryable operations; service isolation; supervision; proof obligations | No sealed material | `research/stages/stage-04-restartability.md` | Done |
