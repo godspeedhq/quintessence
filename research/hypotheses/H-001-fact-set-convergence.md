@@ -1,6 +1,6 @@
 # H-001 — Non-trivial accommodation forces an inspectable fact-set core
 
-**Class:** Hypothesis. **Status:** Active. **Date:** 2026-12-10.
+**Class:** Hypothesis. **Status:** Active — *weakened* by round-2 review (see below). **Date:** 2026-12-10.
 
 ## Statement
 
@@ -47,3 +47,22 @@ A non-trivial (non-vacuous) accommodation relation satisfied by a foundation
 whose core does not inspect stored state. For example, a core that guarantees
 only atomicity and identity, with all inspection delegated to extensions under a
 *restricted* mechanism class that still excludes the F-001 host.
+
+## Round-2 update (2026-12-10)
+
+- **The convergence is largely an artefact (informal argument, R1 §convergence).**
+  The visible set is relational by construction, and the differences between the
+  candidates follow their briefs. They agree on the stored facts and the logic,
+  but split on *who computes transitions*. That is exactly where F-001 vacuity
+  returns: C-D2 lets clients compute changes, so any computable `f` is
+  "accommodated" (R1-X2).
+- **The "forces" claim is too strong (informal argument, R1).** Locality measured
+  in *bits* against a reference implementation already excludes the blob without
+  any core inspection. Revised statement under test: *non-vacuity requires (a)
+  restricting who computes transitions, or (b) a bit-level cost and locality
+  bound. An inspectable fact-set core is one way to get (a), not the only one.*
+- **The reduction pass (stage-01) suggests "one carrier, three complementary
+  parts":** a substrate, a logic and a transition discipline, with the logic
+  taken as a *parameter*. The parameter is needed because of the
+  Cai–Fürer–Immerman result and the open question of whether any logic captures
+  PTIME.

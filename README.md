@@ -257,8 +257,8 @@ Sealed challenge material is **not** in this repository until it is disclosed.
 | Lean 4 environment | Established (Lean 4.36.0, no Mathlib dependency yet) |
 | Withheld challenge set v1 | Sealed (9 structures, hash committed) |
 | Blind invention set v1 | Sealed (6 structures, hash committed) |
-| FoundationDB and mathematical prior art | In progress |
-| Candidate foundations | Two competing first-principles candidates in progress |
+| FoundationDB and mathematical prior art | First surveys complete (unverified citations marked) |
+| Candidate foundations | Two competing candidates (C-D1, C-D2) written; adversarial review found defects in both; reduction pass done |
 | Foundation freeze | Not yet; no candidate is ready |
 
 ## Established findings and limitations
@@ -275,5 +275,14 @@ Only results that meet the stated evidence class are listed here.
   `Accommodation₀` preserves failure behaviour and every reachable observation,
   is reflexive, and composes transitively. This is a property of the baseline
   definition, not of any candidate foundation.
+
+- **Round-2 review (informal arguments and small explicit counterexamples, not
+  machine-checked).** Both first candidates have defects. In C-D2, letting
+  clients compute state changes brings back F-001 vacuity. C-D1 reuses
+  identities in a way that lets a stale reference silently refer to a new
+  entity. In both, invariants from independent extensions can combine to block
+  all further changes. Whether a structure counts as accommodated also depends
+  on which other extensions are installed. See
+  [`research/counterexamples/R1-adversarial-review.md`](research/counterexamples/R1-adversarial-review.md).
 
 No candidate foundation has yet been validated against any withheld structure.

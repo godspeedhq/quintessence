@@ -1,3 +1,5 @@
+> **Status (2026-12-10):** Candidate under investigation, **not frozen**. It has known defects, recorded in `research/counterexamples/R1-adversarial-review.md` and `research/stages/stage-01-reduction.md`. This file is kept as written. Repairs belong in a new candidate version.
+
 # C-D1: Observational / Behavioural Candidate Foundation
 
 Discovery agent: D1. Starting framing: behavioural/observational (structures as state-transition systems with observations).

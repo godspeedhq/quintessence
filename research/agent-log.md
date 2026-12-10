@@ -29,5 +29,5 @@ Agents 1 and 2 were briefed before the discovery agents began.
 
 | # | Role | Brief (summary) | Access restrictions given | Output | Status |
 |---|---|---|---|---|---|
-| 7 | Adversarial review | Invalidate C-D1 and C-D2: accommodation loopholes, tautological theorems, hidden assumptions, composition failures, whether the convergence means anything, cost blow-ups | Must not read sealed material | `research/counterexamples/R1-adversarial-review.md` | Running |
-| 8 | Reduction | Unified primitive inventory; try to eliminate or derive each primitive; minimality notions and conflicts; a proposed minimal kernel K0; one foundation or several? | Must not read sealed material | `research/stages/stage-01-reduction.md` | Running |
+| 7 | Adversarial review | Invalidate C-D1 and C-D2: accommodation loopholes, tautological theorems, hidden assumptions, composition failures, whether the convergence means anything, cost blow-ups | Must not read sealed material | `research/counterexamples/R1-adversarial-review.md` | Done (18 attacks) |
+| 8 | Reduction | Unified primitive inventory; try to eliminate or derive each primitive; minimality notions and conflicts; a proposed minimal kernel K0; one foundation or several? | Must not read sealed material | `research/stages/stage-01-reduction.md` | Done |

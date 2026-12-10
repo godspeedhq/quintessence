@@ -20,9 +20,9 @@ Work items:
 - [x] F-001: behavioural accommodation is vacuous over an unrestricted host
 - [x] Withheld challenge set v1 sealed and committed
 - [x] Blind invention set v1 sealed and committed
-- [ ] FoundationDB study (`research/prior-art/foundationdb.md`)
-- [ ] Mathematical prior-art survey (`research/prior-art/mathematical-foundations.md`)
-- [ ] Competing first-principles candidates: C-D1 (observational framing), C-D2
+- [x] FoundationDB study (`research/prior-art/foundationdb.md`)
+- [x] Mathematical prior-art survey (`research/prior-art/mathematical-foundations.md`)
+- [x] Competing first-principles candidates: C-D1 (observational framing), C-D2
       (constructive framing)
 - [ ] Synthesis of the working definitions into `research/stages/stage-00-orientation.md`
 
@@ -83,3 +83,11 @@ production implementation, and storage layout decisions.
   restated in terms of A(F, M, S), where M is the class of permitted
   mechanisms. This is a sharpening of the original question, not a change of
   goal.
+- **2026-12-10 — Round 2 changes what Stage 1 must deliver.** The adversarial
+  review (R1) and the reduction pass (stage-01) show that the accommodation
+  relation must be indexed by the *installed context* (R1-X7) as well as by the
+  permitted mechanisms. It must also restrict *who computes transitions*
+  (R1-X2), or bound cost at the level of bits (R1-X3). Stage 1 now targets
+  A(F, M, Ctx, S) with a two-sided theorem schema (no hidden power, plus
+  completeness for a class stated independently of F). Repairs to C-D1 and
+  C-D2 will be new candidate versions; the originals are kept unchanged.

@@ -1,3 +1,5 @@
+> **Status (2026-12-10):** Candidate under investigation, **not frozen**. It has known defects, recorded in `research/counterexamples/R1-adversarial-review.md` and `research/stages/stage-01-reduction.md`. This file is kept as written. Repairs belong in a new candidate version.
+
 # C-D2 — A Constructive / Representational Foundation Candidate
 
 Status: discovery draft (agent D2). Written independently of D1, without access to sealed challenges.
