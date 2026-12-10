@@ -281,3 +281,55 @@ Core rows listed: 124.
    - C-4.3-TC `tcReach_iff`;
    - the IFP fixed-stage characterisation.
 6. The FS-6 placeholder scope (model finding in the Verdict): codes cannot name heads registered in the same batch.
+
+## Addendum: equivariance proofs
+
+**Status:** Finding. Open items 1–3 of §6 are closed. MC-T2c (both halves), MC-T2b(a) (both halves) and MC-T14′(d) are proved on Model-C4.3. Lean 4.36 core, no Mathlib, no `sorry`/`admit`/custom `axiom`/`native_decide`. `lake build` passes (186 jobs).
+**Code:** five new files in `formal/lean/Quintessence/C43/`, imported from `Quintessence.lean`:
+- `EquivRen.lean`: composition/identity laws and injectivity for `Val`/`Ref`/`Term`/`Formula`/`Query`/`Code`/`Fact` renamings (via a classical left inverse `linv`); congruence and fixed-point lemmas (`*_ren_congr_idents`, `*_ren_fix`: a renaming reads only the Idents listed by `L0.idents`, `Code.idents`, `Fact.idents`); `idents`/`live` commute with π fixing `Gen`; **exact** (list-level) L₀ equivariance `dom_ren`, `tuples_ren`, `evalQ_ren`, plus `eval_ren` (from `eval_generic`).
+- `EquivFacts.lean`: every reader of `F` commutes with `F ↦ π·F` (`rows`, `progS`, `conS`, `idS`, `relOf`, `opOf`, `guardOf`, `grantOf`, `owns`, `hasMode`, `sortsOf`, `registered`, `findOp`, `fuel`, `sealedBy`, `guardUnder`, `liveRd`, `vals`).
+- `EquivInvoke.lean`: one lemma per FS-7 step on the `Dependence.lean` step functions (`wellShaped_ren`, `tooBig_ren`, `firstFail_ren`, `Tof_ren`, `Zof_ren`, `admissible_ren`, `FpOf_ren`, `HOf_ren`, `IOf_ren`, `trig_ren`, `budgetHit_ren`, `BOf_ren`, `VOf_ren`, `outsOf_ren`, `core9_ren`); **`invoke_ren`**, **`coreEquivariant`**.
+- `EquivMeta.lean`: `MetaOp.ren`, `WS.ren`; `codeOK_ren`, `guardAuth_ren`, `removeAuth_ren`, H1/H2; **`applyOp_ren`** (MO1–MO10); `applyOps_ren`, `installFails_ren`, `metaCommit_ren`; placeholders `PH.res_ren`, `resolveGo_ren`, `resolveP_ren`, `litsP_ren`, `admissibleMP_ren`; **`metaCommitP_ren`**, **`coreEquivariantMeta`**.
+- `EquivMint.lean`: fixed-point lemmas (`state_fix`, `code_fix_of_findOp`, `args_fix`, `wren_fix`, `MetaOpP.ren_fix`, `mint_requests_fixed`); **`mintRenaming`**, **`mintRenamingMeta`**; the new statement **`FuelMintInvariant`** and its proof **`fuelMintInvariant`**; `swapF`, `swapF_perm`; non-vacuity instances in `Cex`.
+
+No existing C43 file was modified. (`Equivariance.lean`'s module docstring still says "statements only (open)"; the statements themselves are unchanged and are now proved in the files above.)
+
+### Results
+
+| Row | §4 target | Lean name | Status | Form |
+|---|---|---|---|---|
+| B-T2c | MC-T2c, invocations | `coreEquivariant : CoreEquivariant` | **YES** | Statement of `Equivariance.lean`, unchanged. Proved via `invoke_ren`, which gives **equality** `invoke L0 (π·σ) p (π o) (π·args) (π·w) zf′ = Res.ren π (invoke L0 σ p o args w zf)`; it needs only π injective and fixing `Gen`, and `zf′(π·e) = π(zf e)` only on the step-6 mint requests |
+| B-T2c | MC-T2c, meta-commits | `coreEquivariantMeta : CoreEquivariantMeta` | **YES** | Unchanged statement. Via `metaCommitP_ren`: **equality** `metaCommitP L0 (π·σ) p (π·ops) (π·M) = MRes.ren π (metaCommitP L0 σ p ops M)` |
+| B-T2b-a | MC-T2b(a), invocations, every state | `mintRenaming : MintRenaming` | **YES** | Unchanged statement, no added hypothesis. Admissibility is not even needed: the hypothesis "ζ fixes `Alloc ∪ live(F) ∪ lits(κ)`" makes ζ·σ = σ and ζ·κ = κ, and makes ζ fix each step-6 mint request pointwise (`mint_requests_fixed`, from the **exact** `Tof_ren`), so `zf′ = ζ ∘ zf` meets `invoke_ren`'s hypothesis. Route as C-4.3 §4.1 |
+| B-T2b-a | MC-T2b(a), meta-commits, every state | `mintRenamingMeta : MintRenamingMeta` | **YES** | Unchanged statement. `MetaOpP.ren_fix` (ζ fixes `litsP`) gives ζ·ops = ops |
+| B-T14d | MC-T14′(d) | `FuelMintInvariant` (new statement), `fuelMintInvariant` | **YES** | For every σ, `findOp σ.F o = some code`, ζ a `PermFixGen` fixing `Alloc ∪ live(F) ∪ lits`, `zf′ = ζ ∘ zf`, and every `GUARD(c, q, g, κ) ∈ F`: `touches` (triggering), `fuel_c(δ_c)`, `E₀^{64}(κ, S_c, π̄_c)` and `budgetHit` are equal for the two choices (each with its own step-7 `F′`, `Δ⁻`, `Δ⁺`), and `BOf`, `VOf` are equal as lists. No reachability or admissibility hypothesis |
+
+**Statement reading recorded.** §4's "fuel verdicts" is read as: the per-guard budget verdict of step 9 together with the quantities it compares (fuel at `δ_c`, the `E₀^{64}` charge), triggering, and the resulting `B` and `V`. The statement does not mention admissibility because it holds for every choice.
+
+**Why exact equality holds.** `LogicInv.evalQ_costQ_inv` gives `evalQ` equivariance only as sets, because the local domain is a `Perm` of `π·D`. When the structure is renamed exactly (`S′(π·r) = π·S(r)`, as `progS`, `conS`, `idS` of a renamed fact list are), the domain is exactly `π·D` (`dom_ren`), so `evalQ` is exactly `π·evalQ` (`evalQ_ren`). This exactness is what makes the mint requests pointwise fixed under ζ. Set-level equivariance would only show that ζ permutes them.
+
+**Proof-technique note.** π is only required to be injective and to fix `Gen` (`PermFixGen` gives both; surjectivity is not used). `Gen`-fixing is used for meta heads (`Fact.head_ren`, `isMetaHead_ren`), `self` (`self_ren`), and the H1 genesis clause (`mem_gen_ren`).
+
+### Axiom audit
+
+`formal/lean/Audit.lean` has 15 new lines. `lake env lean Audit.lean` reports:
+- `swapF_perm`: `propext`, `Quot.sound`;
+- the other 14 (`evalQ_ren`, `invoke_ren`, `coreEquivariant`, `applyOp_ren`, `metaCommitP_ren`, `coreEquivariantMeta`, `mintRenaming`, `mintRenamingMeta`, `fuelMintInvariant`, and the five `Cex.*_instance`): `propext`, `Classical.choice`, `Quot.sound`. `Classical.choice` also enters through `linv`, the left inverse used for injectivity.
+
+### Non-vacuity
+
+| Theorem | Instance (namespace `Quintessence.C43.Cex`) | What it shows |
+|---|---|---|
+| `coreEquivariant` | `core_equivariant_instance` | π = (12 20) **moves** `σC` (`State.ren π σC ≠ σC`, by `decide`). The original invocation is `ok` with mint 13. The theorem applies with `swapF_perm` |
+| `coreEquivariantMeta` | `core_equivariant_meta_instance` | π = (7 30) moves the owner-mode head 7 of `ρN`. The batch `[installOp codeN, seal(7, #(0,0))]` with `M = [8]` is `ok` |
+| `mintRenaming` | `mint_renaming_instance` | On `σC`, ζ = (13 14). The fixedness hypothesis holds by `decide`; the run with choice 13 is an admitted `ok` with a mint. Relates it to choice 14 |
+| `mintRenamingMeta` | `mint_renaming_meta_instance` | §1.6 N1's batch in placeholder form, ζ = (8 9), hypothesis by `decide`. The commit with `M = [8]` is `ok` |
+| `fuelMintInvariant` | `fuel_mint_instance` | On the **reachable** `ρE2`, ζ = (11 12), choices 11 and 12. Guard 10 (under grant 9, fuel 0) is triggered and its budget verdict is `true` (exceeded); `BOf = [10]`. The theorem gives equal verdicts and equal `B` under the other choice |
+
+The hypotheses of `CoreEquivariant` and `CoreEquivariantMeta` are only "π is a permutation fixing `Gen`" and choice compatibility, so the instances above, with non-trivial π, suffice. The concrete checks `Cex.tie_equivariant` and `Cex.mint_renaming_check` (F-009 §3) agree with the proved theorems.
+
+### Updated open items (supersedes §6 items 1–3)
+
+1. Closed: MC-T2c (both halves), MC-T2b(a) (both halves), MC-T14′(d).
+2. Still open from §6: item 4 (MC-T8′(g) wording), item 5 (part-A spec lemmas), item 6 (FS-6 placeholder scope).
+3. Now unblocked: MC-T10c (needs MC-T2c, available as `invoke_ren` / `coreEquivariant`) and "Reachable σ ⇒ Reachable (π·σ)" (MC-T2c's corollary; it follows by induction on `Steps` from `invoke_ren` and `metaCommitP_ren` with `State.ren π genesis = genesis`; not written here).

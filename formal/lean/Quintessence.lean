@@ -84,3 +84,8 @@ import Quintessence.Persistence.Contract
 import Quintessence.Persistence.ShadowRoot
 import Quintessence.Persistence.RedoLog
 import Quintessence.Persistence.Obligations
+import Quintessence.C43.EquivRen
+import Quintessence.C43.EquivFacts
+import Quintessence.C43.EquivInvoke
+import Quintessence.C43.EquivMeta
+import Quintessence.C43.EquivMint
