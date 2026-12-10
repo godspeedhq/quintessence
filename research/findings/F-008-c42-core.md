@@ -113,3 +113,13 @@ In both cases MC-T2b(a) follows from MC-T2c: π = the transposition ζ, which fi
 2. MC-T2b(b′) and (c) for meta-commits: set-invariance of `applyOp` and `codeOK` under `SetEq` working states.
 3. The F12 placeholder lemma (C12).
 4. The A0(v) corollary of MC-T8′(f), which needs the phase-2 F21 definitions.
+
+## Correction (2026-12-10, found by the C-4.3 spec editor, item N2)
+
+`fuel_exhaustion` and `invoke_step9` are **vacuous as stated**. Their
+conclusion `∃ F′, …` is satisfied by choosing `F′ := σ.F`, so these theorems
+give no evidence for MC-T14′(c). The Lean proofs are valid, but the statements
+are weaker than intended. MC-T14′(c) must be treated as **not machine-checked**
+until it is restated (C-4.3 pins `F′` to the step-7 post-state) and re-proved.
+This is exactly the kind of defect that the "Lean statement matches §4" column
+in the C-4.3 faithfulness table exists to catch.

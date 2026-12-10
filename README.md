@@ -399,6 +399,8 @@ Only results that meet the stated evidence class are listed here.
     - the review could not sign off the clause-to-Lean faithfulness table;
     - Lean refuted one freshness theorem in unreachable states;
     - the visible-structure accommodation and cost theorems are not yet done.
+    - one fuel theorem reported as proved turned out to be **vacuous as stated**
+      (found later; see the F-008 correction).
 
   C-4.2 is **not frozen**. See
   [`research/findings/F-008-c42-core.md`](research/findings/F-008-c42-core.md)
