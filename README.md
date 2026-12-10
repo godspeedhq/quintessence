@@ -1,1 +1,279 @@
-# quintessence
+# Quintessence
+
+*An investigation into the fundamental foundations of structured information.*
+
+Quintessence begins with a question rather than an architecture.
+
+> Does there exist a minimal foundational structure, or collection of
+> structures, from which existing and future data structures can be constructed
+> without requiring changes to the foundation itself?
+
+Modern database systems offer many structural models: relational, graph,
+document, key-value, vector, temporal, spatial and others. Quintessence
+investigates whether these apparently distinct models emerge from a deeper
+collection of mathematical and computational primitives.
+
+FoundationDB, whose core is written in C++, is an important example of this
+architectural direction. Its ordered transactional key-value foundation shows
+how higher-level database semantics can be built up in layers. Quintessence is
+inspired by what FoundationDB demonstrated. It does not assume that
+FoundationDB's abstraction is the most fundamental, minimal or universally
+sufficient construction.
+
+The investigation goes a step further. Can a foundation accommodate structures
+that were never considered during its design, including structures that have
+not been invented yet?
+
+Quintessence approaches this through first-principles reasoning, mathematical
+formalisation, machine-checked proofs in Lean, independent research agents,
+adversarial investigation and experimental invention of new structures.
+Candidate foundations will be frozen and then challenged with established
+structures that were deliberately withheld, with structures invented
+independently, and with structures built specifically to expose weaknesses.
+
+The goal is not to prove that a preconceived architecture works. It is to
+discover what the foundation ought to be, understand its properties and
+establish its limits.
+
+Quintessence may eventually produce a practical persistent state engine.
+Implementation follows from the research, not the other way round. Distribution
+and consensus are separate concerns and are not prerequisites for this
+investigation.
+
+**Discover the foundation. Prove its properties. Allow structures to emerge.**
+
+---
+
+> **Status: early research.** No foundation has been chosen. Nothing here should
+> be read as a claim that Quintessence supports any particular data model. See
+> [Current research status](#current-research-status).
+
+## Motivation
+
+Databases keep reinventing storage, transactions, indexing and recovery for
+each new data model. Some systems, FoundationDB the best known among them, have
+shown that a single small core can host several models as layers. That raises a
+deeper question, which is the one this project cares about:
+
+- Are tables, trees, graphs, documents and the rest **really different
+  things**, or different views of something smaller?
+- If something smaller exists, is it **one** thing or a **few** complementary
+  things?
+- Can it be built so that a **structure nobody has thought of yet** can be
+  added without changing the core?
+
+These questions are interesting whether or not the answer is "yes". A precise
+explanation of *why* no such foundation can exist, under clearly stated
+assumptions, would be a worthwhile result too.
+
+## Central research questions
+
+1. **Foundation.** Is there a minimal structure, or a small set of
+   complementary structures, from which known data structures can be built?
+2. **Accommodation.** What does it *mean* for a structure to be "built on" a
+   foundation? Being able to serialise it is not enough. The notion has to
+   cover operations, observations, identity, invariants, state transitions,
+   composition and failure.
+3. **Future structures.** Can we state mathematical conditions *P* such that
+   every structure satisfying *P* can be built on the foundation, including
+   structures nobody has designed yet?
+4. **Minimality.** In what precise sense, if any, is a candidate minimal: fewest
+   primitives, weakest assumptions, smallest trusted core, lowest cost? These
+   can pull against each other.
+5. **Separation.** Which responsibilities belong to the foundation (identity,
+   state, atomicity, persistence, authority, valid transitions) and which to
+   extensions (domain meaning)? Can the core enforce an extension's invariants
+   without understanding them?
+6. **Composition.** When do individually valid structures combine into a valid
+   whole, and when do they not?
+7. **Limits.** What cannot be accommodated, and why?
+
+## Research philosophy
+
+- **Questions before architecture.** No storage engine, data model or language
+  abstraction is chosen first and justified afterwards.
+- **Representation is not enough.** Anything can be encoded as bytes. The real
+  question is whether the *operations, observations and invariants* survive,
+  and at what cost.
+- **Familiarity is not necessity.** Widely used abstractions get no special
+  standing.
+- **Negative results count.** A counterexample, a failed construction or a
+  refuted hypothesis is kept and published, never erased.
+- **Claims are labelled.** Every substantive statement is marked as a
+  definition, assumption, hypothesis, conjecture, machine-checked theorem,
+  informal argument, experimental result, engineering decision, disproven
+  claim or open question. See [`research/methodology.md`](research/methodology.md).
+- **No advocacy.** The research does not assume Quintessence must succeed.
+
+## FoundationDB and other prior art
+
+FoundationDB stores an ordered map from byte strings to byte strings and offers
+strictly serializable transactions over it. Higher-level models such as
+documents, records and indexes are built as client-side *layers*. It is the
+clearest working demonstration that a small transactional core can carry
+several data models.
+
+Quintessence studies FoundationDB closely: what makes it expressive (ordered
+keys, range reads, order-preserving tuple encoding, multi-key transactions) and
+what it leaves to layers (invariants, identity, schema, and the trust placed in
+every client). FoundationDB shows that the approach is *practical*. On its own,
+it does not show that an ordered key-value map is *minimal* or *universally
+sufficient*. Those are separate questions.
+
+The prior-art work also covers relational theory, nested and complex-object
+models, categorical approaches to databases, algebraic specification and
+abstract data types, coalgebra and behavioural equivalence, data refinement,
+persistent data structures, lenses and the view-update problem, CRDTs, and
+transaction and recovery theory. References are checked against primary
+sources. See [`research/prior-art/`](research/prior-art/).
+
+## Mathematical verification
+
+Lean 4 is the main tool for machine-checked proofs
+([`formal/lean/`](formal/lean/)). Some ground rules:
+
+- No axioms are added just to make a desired theorem provable. Every theorem's
+  axiom dependencies are audited with `#print axioms`.
+- `sorry` or `admit` never counts as a result.
+- Theorem statements are reviewed to check that they say what is intended, not
+  a weaker statement that happens to be easier to prove.
+- Definitions are checked for **vacuity**, meaning definitions that admit
+  trivial constructions. The first finding (below) is exactly such a check.
+- A Lean proof establishes a property of the *formal model*. It does not show
+  that any implementation has that property.
+
+## Withheld-structure validation
+
+To test whether a foundation can handle structures it was not designed around,
+Quintessence uses an out-of-sample protocol
+([`validation/PROTOCOL.md`](validation/PROTOCOL.md)):
+
+1. Discovery agents are given only a small **visible set** of structures.
+2. Separate agents, which never see the research, **choose established
+   structures to withhold** and **invent new ones**. Their output is stored
+   outside the repository. Only SHA-256 hashes are committed
+   ([`validation/commitments.md`](validation/commitments.md)), so it can later
+   be shown that the challenges were fixed in advance.
+3. A candidate foundation is **frozen** with a Git tag.
+4. The withheld structures are revealed one at a time and built strictly on the
+   frozen foundation. Every construction is checked for preservation of
+   information, identity, operations, observations, invariants, failure
+   behaviour and cost.
+5. Failures are analysed rather than patched. A changed foundation is a new
+   candidate and must be validated against **fresh** withheld structures.
+
+These measures have limits, and the protocol states them. Agents share a file
+system, so "sealed" is an instruction, not an enforced barrier. Withholding a
+structure from an AI's task does not erase what the AI already knows about it.
+The aim is to prevent *deliberate tailoring*, not to manufacture ignorance.
+
+## Autonomous multi-agent research
+
+The research is split across independently scoped agents: foundational
+discovery (with competing framings), reduction, challenge selection, blind and
+adversarial invention, formal verification, prior art, computational
+evaluation, independent review and synthesis. Disagreements are recorded rather
+than smoothed over. [`research/agent-log.md`](research/agent-log.md) records
+which agents were actually run. It never describes agents that were not run.
+All agents come from the same model family, so their independence is a matter
+of scope and briefing, not of genuinely different minds.
+
+## Structural invention
+
+Inventing new structures is a central part of the project, not a side activity.
+Agents are encouraged to invent structures with unusual identity, ordering,
+observation, mutation, composition or invariants. Some are invented **blind**,
+with no knowledge of the foundation. Others are invented **adversarially**,
+with full knowledge of a frozen foundation and the goal of breaking it. Others
+are built **recursively** from earlier inventions. Every invention must have a
+coherent mathematical definition and satisfiable invariants, so that "failure
+to accommodate" is never just a contradictory specification.
+
+## Research methodology
+
+The work proceeds in stages that grow out of discoveries, not out of a fixed
+plan. Each stage records its question, definitions, assumptions, constructions,
+proofs, counterexamples, findings and open problems. Rejected hypotheses and
+failed constructions are kept permanently. The current roadmap is in
+[`RESEARCH.md`](RESEARCH.md).
+
+## Scope and non-goals
+
+**In scope:** the mathematical nature of structured persistent information;
+candidate foundations; accommodation, minimality and composition; persistence
+and failure semantics *as concepts*; machine-checked proofs; exploratory
+prototypes that help answer questions; eventually, a small Rust core if the
+research justifies one.
+
+**Not goals (at least for now):**
+
+- building a production database or competing with existing products;
+- counting how many data models are "supported";
+- distribution, replication or consensus. These belong behind a separate,
+  explicit boundary. In particular, Quintessence does not depend on the
+  separate *Agree* research project;
+- choosing a storage layout, log format, page format or index structure before
+  the requirements are understood;
+- claiming unrestricted universality.
+
+## Repository organisation
+
+```
+README.md                 This file
+RESEARCH.md               Roadmap, current direction, reasons for changes
+research/
+  methodology.md          Evidence classes, stages, agent roles
+  agent-log.md            Record of agents actually executed
+  stages/                 One document per research stage
+  prior-art/              Literature and systems studies
+  hypotheses/             Active and rejected hypotheses
+  findings/               Established findings (F-NNN), positive and negative
+  counterexamples/        Counterexamples to candidates or claims
+foundations/
+  candidates/             Candidate foundations under investigation
+  frozen/                 Frozen, tagged specifications (immutable)
+formal/lean/              Lean 4 project: definitions, theorems, audits
+validation/
+  PROTOCOL.md             Withheld-structure validation protocol
+  commitments.md          Hash commitments to sealed challenge material
+  withheld/               Withheld challenges (archived only after disclosure)
+  blind-invention/        Blind inventions (archived only after disclosure)
+  adversarial-invention/  Adversarial inventions (post-freeze)
+  regression/             Previously revealed structures
+  results/                Validation outcomes
+experiments/              Exploratory prototypes and measurements
+implementation/           (Empty until justified by research)
+```
+
+Sealed challenge material is **not** in this repository until it is disclosed.
+
+## Current research status
+
+*Last updated: 2026-12-10.*
+
+| Area | Status |
+|---|---|
+| Repository, methodology, validation protocol | Established |
+| Lean 4 environment | Established (Lean 4.36.0, no Mathlib dependency yet) |
+| Withheld challenge set v1 | Sealed (9 structures, hash committed) |
+| Blind invention set v1 | Sealed (6 structures, hash committed) |
+| FoundationDB and mathematical prior art | In progress |
+| Candidate foundations | Two competing first-principles candidates in progress |
+| Foundation freeze | Not yet; no candidate is ready |
+
+## Established findings and limitations
+
+Only results that meet the stated evidence class are listed here.
+
+- **F-001 — Machine-checked.** Preserving behaviour is not enough to make
+  "accommodation" meaningful. A host whose operations are *arbitrary functions*
+  provably accommodates every structure under a standard simulation definition.
+  Any universality claim must therefore be stated relative to an explicit,
+  restricted set of permitted mechanisms. See
+  [`research/findings/F-001-unrestricted-host-vacuity.md`](research/findings/F-001-unrestricted-host-vacuity.md).
+- **Machine-checked (baseline framework).** The baseline accommodation relation
+  `Accommodation₀` preserves failure behaviour and every reachable observation,
+  is reflexive, and composes transitively. This is a property of the baseline
+  definition, not of any candidate foundation.
+
+No candidate foundation has yet been validated against any withheld structure.

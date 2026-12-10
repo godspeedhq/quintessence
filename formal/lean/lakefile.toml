@@ -1,0 +1,6 @@
+name = "quintessence"
+version = "0.1.0"
+defaultTargets = ["Quintessence"]
+
+[[lean_lib]]
+name = "Quintessence"
