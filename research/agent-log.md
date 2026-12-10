@@ -51,3 +51,4 @@ independently after agents 9 and 10 reported.
 | 13 | Adversarial review | Invalidate C-3; verdict on whether it is ready to freeze | No sealed material | `research/counterexamples/R2-adversarial-review-C3.md` | Done (not ready; 5 blocking issues) |
 | 14 | Formal verification | Formalise the C-3 core and check its load-bearing claims | No sealed material; own subdirectory | `formal/lean/Quintessence/C3/`, `research/findings/F-004-c3-formalisation.md` | Done |
 | 15 | Computational evaluation | Precise cost model; prototype measuring the four visible structures on a C-3-style core, a thin core and references | No sealed material | `experiments/cost-model/`, `research/findings/F-005-cost-evaluation.md` | Done (quick run independently reproduced) |
+| 16 | Foundational discovery | Candidate C-4: resolve or scope out the five R2 blocking issues; freeze-ready specification | No sealed material; visible set only | `foundations/candidates/C-4.md` | Done |
