@@ -30,3 +30,16 @@ import Quintessence.C4.Identity
 import Quintessence.C4.Sealing
 import Quintessence.C4.Frame
 import Quintessence.C4.Sovereignty
+import Quintessence.C41.Logic
+import Quintessence.C41.LogicProps
+import Quintessence.C41.Core
+import Quintessence.C41.Checks
+import Quintessence.C41.Inversion
+import Quintessence.C41.Invariants
+import Quintessence.C41.Preservation
+import Quintessence.C41.Identity
+import Quintessence.C41.Sealing
+import Quintessence.C41.Frame
+import Quintessence.C41.Dependence
+import Quintessence.C41.DependenceCex
+import Quintessence.C41.Sovereignty

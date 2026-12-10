@@ -365,4 +365,25 @@ Only results that meet the stated evidence class are listed here.
   and
   [`research/counterexamples/R3-adversarial-review-C4.md`](research/counterexamples/R3-adversarial-review-C4.md).
 
+- **C-4.1, R4 and F-007 — second freeze attempt.**
+  - **Machine-checked in a faithful model:** the C-4 identity and constraint
+    failures are fixed. Identity freshness, no resurrection (including through
+    meta-operations), and the state-constraint and frame properties now hold.
+    Every F-006 attack run is rejected.
+  - **Still blocking (informal review plus Lean counterexamples):**
+    - a freshly frozen head can be vetoed into uselessness through an empty
+      co-scope grant, which makes frozen mode vacuous;
+    - the query-cost function is still not total;
+    - failed operations are never charged for cost;
+    - a blob-cost theorem is false as stated;
+    - the dependence theorem fails when guard sequence numbers tie (proved
+      only under extra hypotheses that reachable states satisfy).
+  - Twelve blocking theorems, including accommodation of the four visible
+    structures, have **not yet been attempted** in Lean.
+
+  C-4.1 is **not frozen**. See
+  [`research/findings/F-007-c41-freeze-theorems.md`](research/findings/F-007-c41-freeze-theorems.md)
+  and
+  [`research/counterexamples/R4-adversarial-review-C41.md`](research/counterexamples/R4-adversarial-review-C41.md).
+
 No candidate foundation has yet been validated against any withheld structure.
