@@ -386,4 +386,23 @@ Only results that meet the stated evidence class are listed here.
   and
   [`research/counterexamples/R4-adversarial-review-C41.md`](research/counterexamples/R4-adversarial-review-C41.md).
 
+- **C-4.2, R5 and F-008 — third freeze attempt.**
+  - **Machine-checked core, in a faithful model:** identity, sealing, frozen
+    non-interference, locality and frame, owner sovereignty, consent,
+    brick-freedom and fuel. The dependence theorem is now proved for *every*
+    state, so the earlier tie and duplicate counterexamples agree.
+  - **Removing two mechanisms helped:** dropping grant co-scopes and guard
+    sequence numbers eliminated a family of defects.
+  - **Still blocking:**
+    - the review found 9 small, local edits, mostly in the cost theorems and
+      the template definitions;
+    - the review could not sign off the clause-to-Lean faithfulness table;
+    - Lean refuted one freshness theorem in unreachable states;
+    - the visible-structure accommodation and cost theorems are not yet done.
+
+  C-4.2 is **not frozen**. See
+  [`research/findings/F-008-c42-core.md`](research/findings/F-008-c42-core.md)
+  and
+  [`research/counterexamples/R5-adversarial-review-C42.md`](research/counterexamples/R5-adversarial-review-C42.md).
+
 No candidate foundation has yet been validated against any withheld structure.
