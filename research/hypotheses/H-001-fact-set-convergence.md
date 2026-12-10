@@ -66,3 +66,16 @@ only atomicity and identity, with all inspection delegated to extensions under a
   taken as a *parameter*. The parameter is needed because of the
   Cai–Fürer–Immerman result and the open question of whether any logic captures
   PTIME.
+
+## Round-3 update (2026-12-10, from C-3 §alternatives — informal argument)
+
+- A *thin core that never inspects stored state* still excludes the F-001 blob
+  once cost is measured in bits against a reference implementation. This
+  confirms that an inspectable core is **not forced** by non-vacuity alone.
+- With a thin core, however, accommodation reduces to "S has an efficient RAM
+  implementation". That is a property of S alone and says nothing about the
+  foundation. An inspectable core is forced only by the extra requirement that
+  the core *enforce invariants against uncooperative writers*. Revised reading:
+  **inspection is forced by enforcement, not by non-vacuity.**
+- Proposed research quantity: the *cost of inspectability*, meaning the gap
+  between a thin core (the floor grade) and an enforcing core such as C-3.
