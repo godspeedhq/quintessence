@@ -89,3 +89,4 @@ independently after agents 9 and 10 reported.
 | 46 | Adversarial review | R7: attack C-4.5 and C-4.6; table sign-off | No sealed material | `research/counterexamples/R7-adversarial-review-C46.md` | Done (no core defect; MC-T22(a) false; table not signed: 44 rows cite missing lemmas) |
 | 47 | Formal verification | Port of accommodation to Model-C4.5; side-condition vectors; resolveR_slot_alpha; acc_alloc_history | No sealed material | `formal/lean/Quintessence/C45/Acc/`, F-017 | Done (all targets proved as stated) |
 | 48 | Spec editor | C-4.7: R7 edits, table re-tokenised to pass check_table.py, convergence recount | No sealed material; visible set only | `foundations/candidates/C-4.7.md` | Done |
+| 49 | Formal verification | C-4.7 blocking theorems: accH_acc, trace_sysReach, serial_D2_eq, frozen_guards_constant, MC-T11 | No sealed material | `formal/lean/Quintessence/C47/Block/`, F-019 | Done (MC-T13, MC-T15′ not done) |

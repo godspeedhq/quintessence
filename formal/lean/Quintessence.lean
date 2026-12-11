@@ -138,3 +138,7 @@ import Quintessence.C45.Acc.SlotAlpha
 import Quintessence.C45.Acc.Observer
 import Quintessence.C45.Acc.AllocHist
 import Quintessence.C45.Acc.Checks
+import Quintessence.C47.Block.AccHAcc
+import Quintessence.C47.Block.Trace
+import Quintessence.C47.Block.Frozen
+import Quintessence.C47.Block.ThNV
