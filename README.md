@@ -538,4 +538,20 @@ Only results that meet the stated evidence class are listed here.
   proved. See
   [`research/findings/F-013-c44-accommodation.md`](research/findings/F-013-c44-accommodation.md).
 
+- **F-014, F-015, F-016 — C-4.5 model, more accommodation, cost.**
+  - **Durability (machine-checked):** C-4.5's event-level durability theorem
+    holds for every backend meeting the storage contract, and excludes the
+    trace that R6 found.
+  - **Accommodation (machine-checked, on Model-C4.4):** the table and the
+    directed graph are accommodated, in addition to the key-value map.
+  - **Genericity (machine-checked, narrowed):** the observer half of the
+    genericity theorem is proved with one added hypothesis. The ordered tree
+    is not finished.
+  - **Defects found:**
+    - the cost apparatus's word-size definition can be undefined (blocking;
+      repair proved well-defined);
+    - one response clause of C-4.5 is false for queries (repair given).
+
+  See F-014, F-015 and F-016 in [`research/findings/`](research/findings/).
+
 No candidate foundation has yet been validated against any withheld structure.
