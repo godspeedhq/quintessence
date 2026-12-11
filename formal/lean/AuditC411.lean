@@ -1,0 +1,302 @@
+import Quintessence.C411.EvalC
+import Quintessence.C411.InvState
+import Quintessence.C411.Dep
+import Quintessence.C411.Setext
+import Quintessence.C411.Persist
+import Quintessence.C411.Targets
+import Quintessence.C411.Alloc
+import Quintessence.C411.AllocHist
+import Quintessence.C411.CostDefs
+import Quintessence.C411.CostKMap
+import Quintessence.C411.EquivC
+import Quintessence.C411.ThGRenC
+import Quintessence.C411.ThGOpC
+
+/-! F-024 axiom audit: every theorem declared in `Quintessence/C411/`. -/
+
+-- EvalC
+#print axioms Quintessence.C411.tcReachC_rel
+#print axioms Quintessence.C411.evalDC_inv
+#print axioms Quintessence.C411.evalC_inv
+#print axioms Quintessence.C411.evalQC_inv
+#print axioms Quintessence.C411.evalC_congr
+#print axioms Quintessence.C411.evalQC_congr
+#print axioms Quintessence.C411.evalC_generic
+#print axioms Quintessence.C411.evalQC_generic
+#print axioms Quintessence.C411.set_extensionalityC
+#print axioms Quintessence.C411.L0C_local
+#print axioms Quintessence.C411.evalDC_params
+#print axioms Quintessence.C411.evalC_params
+-- InvState
+#print axioms Quintessence.C411.inv_stateCG
+#print axioms Quintessence.C411.inv_stateC
+#print axioms Quintessence.C411.inv_state_holdsC
+#print axioms Quintessence.C411.holds_idSC
+#print axioms Quintessence.C411.inv_state_holdsC'
+#print axioms Quintessence.C411.inv_state_tcFree
+#print axioms Quintessence.C411.Cex.inv_stateC_nonvacuous
+#print axioms Quintessence.C411.Cex.inv_state_forms_differ
+-- Dep
+#print axioms Quintessence.C411.Dep.invoke_core
+#print axioms Quintessence.C411.Dep.Rd_sub_dep
+#print axioms Quintessence.C411.Dep.scope_sub_dep
+#print axioms Quintessence.C411.Dep.progS_seteq
+#print axioms Quintessence.C411.Dep.mintLookup_Z
+#print axioms Quintessence.C411.Dep.DepHyp0.rd
+#print axioms Quintessence.C411.Dep.DepHyp0.S0
+#print axioms Quintessence.C411.Dep.DepHyp0.tb
+#print axioms Quintessence.C411.Dep.DepHyp0.allA
+#print axioms Quintessence.C411.Dep.DepHyp0.ff
+#print axioms Quintessence.C411.Dep.DepHyp0.Tset
+#print axioms Quintessence.C411.Dep.DepHyp0.Tperm
+#print axioms Quintessence.C411.Dep.DepHyp0.Z
+#print axioms Quintessence.C411.Dep.DepHyp0.zs
+#print axioms Quintessence.C411.Dep.DepHyp0.prel
+#print axioms Quintessence.C411.Dep.DepHyp0.P12
+#print axioms Quintessence.C411.Dep.DepHyp0.P21
+#print axioms Quintessence.C411.Dep.DepHyp0.del
+#print axioms Quintessence.C411.Dep.DepHyp0.ins
+#print axioms Quintessence.C411.Dep.delta_user
+#print axioms Quintessence.C411.Dep.mem_dmOf
+#print axioms Quintessence.C411.Dep.mem_dpOf
+#print axioms Quintessence.C411.Dep.DepHyp0.dIn
+#print axioms Quintessence.C411.Dep.DepHyp0.dm
+#print axioms Quintessence.C411.Dep.DepHyp0.dp
+#print axioms Quintessence.C411.Dep.DepHyp0.Δ
+#print axioms Quintessence.C411.Dep.delta_head
+#print axioms Quintessence.C411.Dep.DepHyp0.post
+#print axioms Quintessence.C411.Dep.DepHyp0.Hset
+#print axioms Quintessence.C411.Dep.DepHyp0.liveRdS
+#print axioms Quintessence.C411.Dep.DepHyp0.I
+#print axioms Quintessence.C411.Dep.meetsW_of_touch
+#print axioms Quintessence.C411.Dep.DepHyp0.touch
+#print axioms Quintessence.C411.Dep.DepHyp0.trigS
+#print axioms Quintessence.C411.Dep.rows_seteq_of
+#print axioms Quintessence.C411.Dep.DepHyp0.conSS
+#print axioms Quintessence.C411.Dep.DepHyp0.grantOfE
+#print axioms Quintessence.C411.Dep.DepHyp0.guard
+#print axioms Quintessence.C411.Dep.DepHyp0.deltaCE
+#print axioms Quintessence.C411.Dep.DepHyp0.hits
+#print axioms Quintessence.C411.Dep.DepHyp0.BV
+#print axioms Quintessence.C411.Dep.DepHyp0.outs
+#print axioms Quintessence.C411.Dep.outcome_dependence0
+#print axioms Quintessence.C411.Dep.DepHyp0.Fp
+#print axioms Quintessence.C411.Dep.outcome_dependence
+#print axioms Quintessence.C411.Dep.live_seteq
+#print axioms Quintessence.C411.Dep.admissible_seteq
+#print axioms Quintessence.C411.Dep.opOf_congr
+#print axioms Quintessence.C411.Dep.invoke_setext
+-- Setext
+#print axioms Quintessence.C411.installFails_congrC
+#print axioms Quintessence.C411.metaCommit_setextC
+#print axioms Quintessence.C411.liftIdx_equivC
+#print axioms Quintessence.C411.meta_setextRC
+#print axioms Quintessence.C411.meta_setextRC_install_eq
+#print axioms Quintessence.C411.same_state_same_resultC
+#print axioms Quintessence.C411.same_state_same_result_metaC
+-- Persist
+#print axioms Quintessence.C411.Persist.tsysC_admissible_iff
+#print axioms Quintessence.C411.Persist.tsysC_apply_ok
+#print axioms Quintessence.C411.Persist.resultC_inv_iff
+#print axioms Quintessence.C411.Persist.resultC_mc_iff
+#print axioms Quintessence.C411.Persist.step_iff_txC
+#print axioms Quintessence.C411.Persist.chain_stepsC
+#print axioms Quintessence.C411.Persist.steps_committedC
+#print axioms Quintessence.C411.Persist.committed_iff_stepsC
+#print axioms Quintessence.C411.Persist.committed_iff_reachableC
+#print axioms Quintessence.C411.Persist.tsysC_preserves
+#print axioms Quintessence.C411.Persist.minted_once_metaC
+#print axioms Quintessence.C411.Persist.mints_freshC
+#print axioms Quintessence.C411.Persist.persist_safeC
+#print axioms Quintessence.C411.Persist.persist_ack_durableC
+#print axioms Quintessence.C411.Persist.persist_no_reABAC
+#print axioms Quintessence.C411.Persist.persist_minted_freshC
+#print axioms Quintessence.C411.Persist.persist_no_resurrectionC
+#print axioms Quintessence.C411.Persist.persist_reachable_iffC
+#print axioms Quintessence.C411.Persist.persist_crash_eventC
+#print axioms Quintessence.C411.Persist.serial_D2C
+#print axioms Quintessence.C411.Persist.trace_sysReachC
+#print axioms Quintessence.C411.Persist.persist_backend_independentC
+#print axioms Quintessence.C411.Persist.persist_cow_instanceC
+#print axioms Quintessence.C411.Persist.persist_redo_instanceC
+#print axioms Quintessence.C411.Persist.resultC_respects
+#print axioms Quintessence.C411.Persist.tsysC_respects
+#print axioms Quintessence.C411.Persist.step_alloc_monoC
+#print axioms Quintessence.C411.Persist.steps_alloc_monoC
+#print axioms Quintessence.C411.Persist.persist_safe_eqC
+#print axioms Quintessence.C411.Persist.persist_no_reABA_eqC
+#print axioms Quintessence.C411.Persist.persist_crash_event_eqC
+#print axioms Quintessence.C411.Persist.serial_D2_eqC
+#print axioms Quintessence.C411.Persist.Cex.tReg_res
+#print axioms Quintessence.C411.Persist.Cex.tKs_res
+#print axioms Quintessence.C411.Persist.Cex.tsysC_ne_tsys5
+#print axioms Quintessence.C411.Persist.Cex.tsysC_run_sS
+-- Targets
+#print axioms Quintessence.C411.foreign_verdict_dependenceC
+#print axioms Quintessence.C411.exposure_boundCG
+#print axioms Quintessence.C411.exposure_boundC
+#print axioms Quintessence.C411.atom_illsorted_false_reachableC
+#print axioms Quintessence.C411.atom_illsorted_false_reachableDC
+#print axioms Quintessence.C411.Cex.q1_setup_stepC
+#print axioms Quintessence.C411.Cex.q1_grant_stepC
+#print axioms Quintessence.C411.Cex.Q0_reachableC
+#print axioms Quintessence.C411.Cex.Q1_reachableC
+#print axioms Quintessence.C411.Cex.q1_blocked_repairedC
+#print axioms Quintessence.C411.Cex.z4_runC
+#print axioms Quintessence.C411.Cex.z4_blockedC
+-- Alloc
+#print axioms Quintessence.C411.invoke_inadmissibleC
+#print axioms Quintessence.C411.admAllocC_A0C
+#print axioms Quintessence.C411.accRLA_admAlloc
+#print axioms Quintessence.C411.runScriptL_mcOnly
+#print axioms Quintessence.C411.instantiateL_mcOnly
+#print axioms Quintessence.C411.admAlloc_mixA
+#print axioms Quintessence.C410.Acc.instantiateCC_KMap
+#print axioms Quintessence.C410.Acc.acc_kv_kmapCC
+#print axioms Quintessence.C410.Acc2.acc_tbCC
+#print axioms Quintessence.C410.AccGR.acc_grCC
+#print axioms Quintessence.C410.AccTR.instantiateCC_KTR
+#print axioms Quintessence.C410.AccTR.acc_trCC
+-- AllocHist
+#print axioms Quintessence.C411.Hist.invoke_ok_allocC
+#print axioms Quintessence.C411.Hist.zsOf_eqC
+#print axioms Quintessence.C411.Hist.invoke_zf_congrC
+#print axioms Quintessence.C411.Hist.mcC_ok_M
+#print axioms Quintessence.C411.Hist.accRCC_iff
+#print axioms Quintessence.C411.Hist.hadmC_toH
+#print axioms Quintessence.C411.Hist.hadmC_toH_A0C
+#print axioms Quintessence.C411.Hist.runCHC_toH
+#print axioms Quintessence.C411.Hist.runScriptHC_toH
+#print axioms Quintessence.C411.Hist.instantiate_of_runScriptHC_toH
+#print axioms Quintessence.C411.Hist.kreachHRC_toH
+#print axioms Quintessence.C411.Hist.kreachRC_toH
+#print axioms Quintessence.C411.Hist.reachHRC_toH
+#print axioms Quintessence.C411.Hist.stepHRC_toH
+#print axioms Quintessence.C411.Hist.accHRKC_accRKC
+#print axioms Quintessence.C411.Hist.accH_accC
+#print axioms Quintessence.C411.Hist.Chain.append
+#print axioms Quintessence.C411.Hist.runWith_step
+#print axioms Quintessence.C411.Hist.Chain.steps
+#print axioms Quintessence.C411.Hist.realises_congr
+#print axioms Quintessence.C411.Hist.overrideAt_away
+#print axioms Quintessence.C411.Hist.overrideAt_adm
+#print axioms Quintessence.C411.Hist.overrideAt_realises
+#print axioms Quintessence.C411.Hist.realiseC
+#print axioms Quintessence.C411.Hist.admEv_chOf
+#print axioms Quintessence.C411.Hist.runWith_of_runCHC
+#print axioms Quintessence.C411.Hist.runC_of_realises
+#print axioms Quintessence.C411.Hist.allowedCR_of_realises
+#print axioms Quintessence.C411.Hist.kreachHRC_chain
+#print axioms Quintessence.C411.Hist.script_someC
+#print axioms Quintessence.C411.Hist.script_noneC
+#print axioms Quintessence.C411.Hist.script_runsC
+#print axioms Quintessence.C411.Hist.reach_realisedC
+#print axioms Quintessence.C411.Hist.admEv_dummyC
+#print axioms Quintessence.C411.Hist.accRKC_accHRKC
+#print axioms Quintessence.C411.Hist.acc_alloc_historyC
+#print axioms Quintessence.C411.Hist.accHRC_iff_accRCC
+#print axioms Quintessence.C411.Hist.acc_kv_kmap_histC
+#print axioms Quintessence.C411.Hist.acc_tb_histC
+#print axioms Quintessence.C411.Hist.acc_gr_histC
+#print axioms Quintessence.C411.Hist.acc_tr_histC
+#print axioms Quintessence.C411.Hist.acc_kv_kmap_histC_nonvacuous
+-- CostDefs
+#print axioms Quintessence.C411.Cost.gradeCoopC_sound
+#print axioms Quintessence.C411.Cost.CAgree.mr
+#print axioms Quintessence.C411.Cost.CAgree.dfDl
+#print axioms Quintessence.C411.Cost.CAgree.dfIn
+#print axioms Quintessence.C411.Cost.CAgree.ff
+#print axioms Quintessence.C411.Cost.CAgree.gr
+#print axioms Quintessence.C411.Cost.Tof_eqC
+#print axioms Quintessence.C411.Cost.Zof_eqC
+#print axioms Quintessence.C411.Cost.zsOf_eqC
+#print axioms Quintessence.C411.Cost.P1of_eqC
+#print axioms Quintessence.C411.Cost.FpOf_eqC
+#print axioms Quintessence.C411.Cost.dmOf_eqC
+#print axioms Quintessence.C411.Cost.dpOf_eqC
+#print axioms Quintessence.C411.Cost.HOf_eqC
+#print axioms Quintessence.C411.Cost.IOf_eqC
+#print axioms Quintessence.C411.Cost.BOf_eqC
+#print axioms Quintessence.C411.Cost.VOf_eqC
+#print axioms Quintessence.C411.Cost.deltaOf_eqC
+#print axioms Quintessence.C411.Cost.P0of_eqC
+#print axioms Quintessence.C411.Cost.workHC_eq
+#print axioms Quintessence.C411.Cost.invoke_eqC
+#print axioms Quintessence.C411.Cost.wbitsHC_eq
+#print axioms Quintessence.C411.Cost.findOp_NU
+#print axioms Quintessence.C411.Cost.KAgree.hT
+#print axioms Quintessence.C411.Cost.coopStepC_eq
+#print axioms Quintessence.C411.Cost.coopStep_NU
+#print axioms Quintessence.C411.Cost.evChargesC_eq
+#print axioms Quintessence.C411.Cost.coopStatesC_eq
+#print axioms Quintessence.C411.Cost.inducedC_eq
+#print axioms Quintessence.C411.Cost.coopStates_NU
+#print axioms Quintessence.C411.Cost.map_zip_congr
+#print axioms Quintessence.C411.Cost.coopRecordsC_eq
+#print axioms Quintessence.C411.Cost.gradeCoopC_eq
+-- CostKMap
+#print axioms Quintessence.C411.Cost.agreeF0_of_tcFree
+#print axioms Quintessence.C411.Cost.cAgree_of
+#print axioms Quintessence.C411.Cost.cAgree_put
+#print axioms Quintessence.C411.Cost.cAgree_remove
+#print axioms Quintessence.C411.Cost.cAgree_removeSF
+#print axioms Quintessence.C411.Cost.kmapTA_agree
+#print axioms Quintessence.C411.Cost.ksft_agree
+#print axioms Quintessence.C411.Cost.kmap_grade_coop_allC
+#print axioms Quintessence.C411.Cost.kmapTA_other_nonvacuousC
+#print axioms Quintessence.C411.Cost.slowfail_work_violationC
+#print axioms Quintessence.C411.Cost.slowfail_grade_falseC
+#print axioms Quintessence.C411.Cost.slowfail_large_NC
+#print axioms Quintessence.C411.Cost.scriptSF_runC
+#print axioms Quintessence.C411.Cost.slowfail_instanceC
+#print axioms Quintessence.C411.Cost.slowfail_instance_kmapC
+-- EquivC
+#print axioms Quintessence.C411.Dep.evalQC_ren
+#print axioms Quintessence.C411.Dep.evalC_ren
+#print axioms Quintessence.C411.Dep.P0_renC
+#print axioms Quintessence.C411.Dep.firstFail_renC
+#print axioms Quintessence.C411.Dep.mintReqs_renC
+#print axioms Quintessence.C411.Dep.Tof_renC
+#print axioms Quintessence.C411.Dep.Zof_renC
+#print axioms Quintessence.C411.Dep.zsOf_renC
+#print axioms Quintessence.C411.Dep.P1of_renC
+#print axioms Quintessence.C411.Dep.admissible_renC
+#print axioms Quintessence.C411.Dep.deltaFacts_renC
+#print axioms Quintessence.C411.Dep.delOf_renC
+#print axioms Quintessence.C411.Dep.insOf_renC
+#print axioms Quintessence.C411.Dep.applyΔ_renC
+#print axioms Quintessence.C411.Dep.FpOf_renC
+#print axioms Quintessence.C411.Dep.dmOf_renC
+#print axioms Quintessence.C411.Dep.dpOf_renC
+#print axioms Quintessence.C411.Dep.HOf_renC
+#print axioms Quintessence.C411.Dep.IOf_renC
+#print axioms Quintessence.C411.Dep.scope_renC
+#print axioms Quintessence.C411.Dep.touches_renC
+#print axioms Quintessence.C411.Dep.trig_renC
+#print axioms Quintessence.C411.Dep.deltaC_renC
+#print axioms Quintessence.C411.Dep.budgetHit_renC
+#print axioms Quintessence.C411.Dep.violHit_renC
+#print axioms Quintessence.C411.Dep.vetoB_renC
+#print axioms Quintessence.C411.Dep.vetoV_renC
+#print axioms Quintessence.C411.Dep.BOf_renC
+#print axioms Quintessence.C411.Dep.VOf_renC
+#print axioms Quintessence.C411.Dep.outsOf_renC
+#print axioms Quintessence.C411.Dep.invoke_renC
+-- ThGRenC
+#print axioms Quintessence.C411.ThGC.installFails_renC
+#print axioms Quintessence.C411.ThGC.metaCommit_renC
+#print axioms Quintessence.C411.ThGC.metaCommitRL_ok_renC
+#print axioms Quintessence.C411.ThGC.runCL_conjC
+#print axioms Quintessence.C411.ThGC.kreachRL_conjC
+#print axioms Quintessence.C411.ThGC.runScriptL_conjC
+#print axioms Quintessence.C411.ThGC.instantiateL_conjC
+-- ThGOpC
+#print axioms Quintessence.C411.ThGC.accRC_iff
+#print axioms Quintessence.C411.ThGC.thG_op_okG
+#print axioms Quintessence.C411.ThGC.thG_op_okC
+#print axioms Quintessence.C411.ThGC.admC_conj
+#print axioms Quintessence.C411.ThGC.thG_op_okCC
+#print axioms Quintessence.C411.ThGKVC.accKC_kmap
+#print axioms Quintessence.C411.ThGKVC.alloc0_kmapC
+#print axioms Quintessence.C411.ThGKVC.kmap_r0_7
+#print axioms Quintessence.C411.ThGKVC.thG_op_kv_nonvacuousC
