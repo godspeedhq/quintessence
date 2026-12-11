@@ -94,3 +94,4 @@ independently after agents 9 and 10 reported.
 | 51 | Formal verification | Cost theorems on the amended R_hash: MC-T22(a) coop symbolic, MC-T22(c) all N | No sealed material | `formal/lean/Quintessence/C47Cost/`, F-020 | Done (nc halves and MC-T16 informal) |
 | 52 | Formal verification | Tree port to Model-C4.5; corrected definitions for the 3 F-018 divergences, with transfer | No sealed material | `formal/lean/Quintessence/C48/`, F-021 | Done (TC transfer at template level only) |
 | 53 | Spec editor | C-4.8: F-018..F-021 folded in; divergences adjudicated (model wrong for TC and nest; text wrong for W_K/Alloc) | No sealed material; visible set only | `foundations/candidates/C-4.8.md` | Done |
+| 54 | Adversarial review | R8: attack C-4.8; table sign-off with statement comparison | No sealed material | `research/counterexamples/R8-adversarial-review-C48.md` | Done (no core defect; freezable after E1–E6; table signed with listed exceptions) |
