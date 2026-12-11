@@ -85,7 +85,7 @@ independently after agents 9 and 10 reported.
 | 42 | Formal verification | Accommodation of table, graph and tree; Th-G | No sealed material | `formal/lean/Quintessence/C44/Accommodation2/`, F-015 | Done for TB, GR and Th-G (narrowed); tree unfinished |
 | 43 | Formal verification | Cost apparatus (FS-12, MC-T16, MC-T22) | No sealed material | `formal/lean/Quintessence/C45Cost/`, F-016 | Done (D1 blocking: w_rho fixed point can be undefined; repair given) |
 | 44 | Spec editor | C-4.6: cost w_rho repair, MC-T28 narrowing, Th-G G1b, closedA, convergence count | No sealed material; visible set only | `foundations/candidates/C-4.6.md` | Done |
-| 45 | Formal verification | S_TR (MC-T24) ordered tree | No sealed material | `formal/lean/Quintessence/C44/Accommodation2/TR*` | Running |
+| 45 | Formal verification | S_TR (MC-T24) ordered tree | No sealed material | `formal/lean/Quintessence/C44/Accommodation2/TR*` | Done (acc_tr, acc_tr_hist proved on Model-C4.4) |
 | 46 | Adversarial review | R7: attack C-4.5 and C-4.6; table sign-off | No sealed material | `research/counterexamples/R7-adversarial-review-C46.md` | Done (no core defect; MC-T22(a) false; table not signed: 44 rows cite missing lemmas) |
 | 47 | Formal verification | Port of accommodation to Model-C4.5; side-condition vectors; resolveR_slot_alpha; acc_alloc_history | No sealed material | `formal/lean/Quintessence/C45/Acc/`, F-017 | Done (all targets proved as stated) |
 | 48 | Spec editor | C-4.7: R7 edits, table re-tokenised to pass check_table.py, convergence recount | No sealed material; visible set only | `foundations/candidates/C-4.7.md` | Done |

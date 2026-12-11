@@ -96,7 +96,118 @@ The S_GR fork proved all of it (`GRDefs` → `GREval` → `GRInvoke` → `GRInv`
 
 ## S_TR (MC-T24)
 
-(See the S_TR section appended below.)
+**Result: proved.**
+
+```
+AccTR.acc_tr      : Acc  mrunR .frozen .strict .strict genesis STR
+AccTR.acc_tr_hist : AccH       .frozen .strict .strict genesis STR
+```
+
+- **τ = frozen, ν = strict, Γ = genesis, Model-C4.4.**
+- The result holds for every admissible state-based allocator (`Acc`) and every FS-0 history-based allocator (`AccH`).
+- The proof covers A0–A5, T1, T2, `V_K = V_S` and `lamDisjoint`.
+- No negative finding: S_TR is accommodable on Model-C4.4 as written in §3.4. Two reading choices are fixed below.
+
+### The template K_tr (`TRDefs`, `TRTmpl`, `TRRun`)
+
+**Script.** `[κ₁ = batchTR (one meta-commit by p_K = 1), κ₂ = invoke(init, [], [])]`.
+
+- **κ₁** does three things:
+  - registers `Node[Ident, Str]`, `Root[Ident]` and `Child[Ident, Int, Ident]` (frozen);
+  - installs `init`, `insertChild`, `deleteLeaf` and `move`;
+  - seals each written head to its writers: `Node` to init/ins/del, `Root` to init, `Child` to ins/del/mv.
+- It also installs eight `self` guards:
+  - `Inv_TR(1), (3)–(8)` as **state** constraints (`I_k^post`);
+  - `T_root := (¬∃x. Root(x)) ∨ ¬∃x. (Root^ins(x) ∨ Root^del(x))`, a **transition** constraint.
+- **κ₂** mints the root `z` and writes `Node(z, "")` and `Root(z)`.
+- Instantiation for every admissible mint list is by transport of one closed run (`tr_installR`, `tr_init_all`, `instantiate_KTR`, `instantiateH_KTR`).
+
+**Codes.** All guards are witness-free, so `W_K ≡ ∅`. Every code is `β = (0,0,0)`.
+
+| Code | Guards, in order (§3.4 failure order) | `Dl` / `In` |
+|---|---|---|
+| `insertChild(p, i, l)` | `absent`; `badPos := 0 ≤ i ∧ (i = 0 ∨ ∃y. Child(p, i−1, y))` | `Dl`: all `Child` rows. `In`: `Node(z₀(), l)` and `attach(z₀(), p, i)` as one `Child` query. `Out`: `{z₀()}`. |
+| `deleteLeaf(x)` | `absent`; `isRoot`; `notLeaf` | `Dl`: `Node(x, ·)` and all `Child` rows. `In`: `detach(x)` as one `Child` query. |
+| `move(x, p, i)` | `absent` (both); `isRoot`; `cycle := p = x ∨ TC_anc(p, x)`; `badPos` | `Dl`: all `Child` rows. `In`: `attach(detach(x), x, p, i)` as one query. |
+
+The `move` `badPos` guard is evaluated on the pre-state. It is `0 ≤ i ∧ (i = 0 ∨ (occ(p, i−1) ∧ x not a child of p) ∨ (occ(p, i) ∧ x a child of p))`, and `mvpos_iff` proves it equal to `i ≤ deg_{detach(x)}(p)`.
+
+**Template components.**
+
+- `V_K = V_S = {Node, Root, Child}`, `η = id`, entity column `(Node, 0)`.
+- `rz` maps an admitted `ins`/`del`/`mv` invocation to that operation on its args. Everything else, including any `init`, maps to `stutter`.
+- Observers:
+  - `Q_children = {(i, y) : Child($1, i, y)}`, with `dec = seq(0)`;
+  - `Q_label`, with `dec = set`;
+  - `Q_parent`, with `dec = set`.
+- `dec_insertChild = single ∘ out(0)`; every other operation uses `unit`.
+- `λ` sends each §3.4 failure label to `{fail("<label>")}`; `Λ_w = {malformed}`.
+
+### Strictness level and why
+
+**κ = strictly transparent:**
+
+- **T1:** `η = id` on `τ_TR`, and `α(r) = F|η(r)` for each `r`. Entities are the column-0 Idents of `Node` (`t1_core`).
+- **T2 (`t2_tr`):**
+  - Each of `Inv_TR(1), (3)–(8)` is enforced by its own state guard, via `eval_post_plain`.
+  - `Inv_TR(2)` ("exactly one root") is enforced by the transition guard `T_root` (`troot_pres`). If `Root` is non-empty in the pre-state and no `Root` row is inserted or deleted, then `Root` is unchanged; this holds over all pairs of finite fact sets.
+- **`V_K = V_S`:** both are `[Node, Root, Child]` by `rfl` (`vs_KTR`).
+
+**ν = strict:**
+
+- There are no grants at `σ₀` (`a0_tr.strictG`).
+- A3(a) gives `ok`, or `inadmissible` for an inadmissible choice, without any veto disjunct.
+
+### Proof structure
+
+- **FS-13 obligations of S_TR** (`TRSpec`, `TRObl`): `STR_total`, `STR_detFail`, `STR_closedA` (with `Spec.closedA`), `STR_entsOK`, `STR_permClosed`, `STR_init`.
+- **Closure of `Inv_TR` under the three operations** (`TRSem`, `TRClose`): `tinv_ins`, `tinv_del`, `tinv_mv`, over `TInv` (clauses 1–8 for typed rows).
+- **L₀ semantics** (`TRTC`, `TREvalI`, `TRQuery`, `TRObs`):
+  - `tc_anc`: L₀'s `TC` is exactly `AncR`.
+  - `evals_iff`: the eight sentences are equivalent to `TInv`.
+  - The `Child` delta queries compute `attach` / `detach` / `attach ∘ detach` exactly: `mem_qInsC`, `mem_qDelC`, `mem_qMvC`.
+  - Every guard is characterised: `eval_gIns`, `eval_gLeaf`, `eval_gCyc`, `eval_gMvPos`, `eval_isRoot`, `eval_absent2`.
+  - `obs_children`: `seq(0)` of the query answer equals §3.4's sorted children list. Positions are distinct by `Inv_TR(7)`, so `colDistinct` holds. The two `mergeSort`s agree by `sorted_perm_eq`, a uniqueness lemma for sorted permutations with injective keys.
+- **Invocations** (`TRInvoke`): for each program, the exact result of `invoke`, for every principal and every allocator choice (`invoke_{ins,del,mv}_ok/_fail`, `invoke_ins_inadm`), plus the guard tables `guards_{ins,del,mv}`.
+  - Veto-freedom (`tr_noveto`) follows from the post-state satisfying `TInv`. Every triggered guard is one of the template's own eight.
+- **Run invariant** (`TRInv`): `trinv` holds on every state reached from `σ₁` by any admitted commit (any principal, any choice). It gives the installed programs and seals, typed rows, own guards only, and `TInv`.
+  - `TInv` comes from the state guards via `inv_state_holds`, together with `Root = {z}`.
+  - `root_step`: `T_root` keeps `Root` fixed.
+  - `init_no_ok`: after `σ₁`, `init` is never admitted, because `T_root` would be violated.
+  - `tr_effect`: an admitted invocation is `ins`, `del` or `mv` with its exact post-state, or it leaves `Node`, `Root` and `Child` unchanged.
+  - `nnorel`: node Idents are never registered heads (A1(iv)).
+- **Conditions** (`TRAcc`):
+  - **A0(ii):** the spec's fixed root `0` is matched to the allocator's root `z` by the swap `0 ↔ z` (`perm_swp`).
+  - **A1:** `sigma_iff` + `TInv`.
+  - **A2:** the three post-states are `SEq` to §3.4's `upd(upd(s, Node, ·), Child, ·)` (`seq_upd2`) or `upd(s, Child, ·)` (`seq_upd1`).
+  - **A3:** spec conditions ↔ guards, using `deg_iff` (`i ≤ deg ↔ i = 0 ∨ occ(i−1)`), `leaf_iff` and `mv_iff`.
+  - **A4:** `obs_children`, `label` and `parent`.
+  - **A5:** from A2.
+- **History allocators and non-vacuity** (`TRHist`):
+  - `acc_tr_hist` uses the same cores.
+  - `tr_nonvacuous`: `AdmAlloc Alloc0`. Under every admissible allocator, principal 2 (not `p_K`) inserts a fresh `x` with `Child(z, 0, x)`. At `σ₁`, `deleteLeaf(z)` fails with `isRoot` for every principal and choice, so A3(b) is live.
+- **Closed checks:** `TRCheck.tr_runs` (`decide`) contains concrete runs of all three operations on the real core.
+
+### Reading choices (fixed in `TRDefs`)
+
+1. `deg_s(p)` is the number of distinct `Child(p, ·, ·)` rows (a set), and `par_s(x)` is the first match. On `Σ_TR` the match is unique by `Inv_TR(6)`.
+2. §3.4's `init` presents the root as Ident `0` with label `""`. A0(ii) is therefore up to a permutation, as FS-14 allows.
+
+### Notes
+
+- `init` stays installed after `σ₁`. It is never admitted again (`init_no_ok`), so `rz(init) = stutter` is sound for A2.
+- FS-5.2(5) (one `Dl`/`In` entry per head) forces each operation's `Child` update into a single whole-relation delete-and-rewrite query.
+- **Transfer to Model-C4.5** is unchecked, as for S_TB and S_GR.
+
+### Import lines for S_TR
+
+```
+import Quintessence.C44.Accommodation2.TRCheck
+import Quintessence.C44.Accommodation2.TRHist
+```
+
+- `TRHist` imports the rest of the S_TR chain: `TRDefs`, `TRRun`, `TRTmpl`, `TRSpec`, `TRSem`, `TRClose`, `TRTC`, `TREvalI`, `TRRef`, `TRObl`, `TRQuery`, `TRInvoke`, `TRInv`, `TRObs`, `TRAcc`.
+- The `#print axioms` lines are in `formal/lean/AuditTR.lean`. `lake env lean AuditTR.lean` shows that all 41 targets depend only on `propext`, `Quot.sound` and, for most, `Classical.choice`. There is no `sorryAx`.
 
 ## Th-G (MC-T10b) and MC-T10c
 

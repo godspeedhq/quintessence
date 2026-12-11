@@ -582,4 +582,18 @@ Only results that meet the stated evidence class are listed here.
   - owner-mode genericity;
   - the false key-value overhead bound found by R7.
 
+- **F-019 and MC-T24 — all four visible structures accommodated
+  (machine-checked).**
+  - The ordered tree is accommodated by its template, in strict frozen mode,
+    for every admissible allocator (`acc_tr`, `acc_tr_hist`). This is proved on
+    Model-C4.4; the port to Model-C4.5 is pending.
+  - The history-based and state-based allocator relations are proved equal
+    (`accH_acc`).
+  - Index-level durability now holds for every set-level backend
+    (`serial_D2_eq`).
+  - MC-T13 and MC-T15′ remain open.
+
+  Accommodating the four *visible* structures is design input, not
+  validation. The withheld sets are still sealed.
+
 No candidate foundation has yet been validated against any withheld structure.
