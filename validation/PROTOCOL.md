@@ -57,7 +57,7 @@ A candidate is frozen when it has:
 - survived at least one round of adversarial review, with its findings recorded;
 - a faithfulness table in which every row that claims a Lean artefact names
   only declarations that exist in the tracked Lean tree. This is checked
-  mechanically by `python scripts/check_table.py <candidate.md>`, which must
+  mechanically by `python scripts/check_table.py <candidate.md> --strict`, which must
   exit 0. (Engineering decision after R7 found that 44 rows cited lemmas that
   did not exist. The script checks that the names exist, not that the
   statements are right; that remains the reviewer's job.)

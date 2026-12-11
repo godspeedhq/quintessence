@@ -32,7 +32,12 @@ one declaration must start with the prefix.
 
 Usage: python scripts/check_table.py foundations/candidates/C-4.8.md [--verbose]
 (--verbose lists the ambiguous citations.)
-Exit status 1 if any row fails rules 1 to 4.
+Exit status 1 if any row fails rules 1 to 4. With --strict, ambiguous and
+older-model warnings are fatal too; the freeze gate uses --strict.
+Rows with an L0-only token (MATCH-L0 etc.) are checked for existence only.
+A claiming row fails if it cites an L0-machine name (C44.*, C45.*, C43.inv_*,
+C43.frame, mrun5, tsys5, KReachR, AccR) without saying "for every L" in its
+note, or a `thm MC-T..` whose part-B row is L0-only. (R10 section 5.)
 """
 import re
 import subprocess
@@ -41,6 +46,12 @@ from collections import defaultdict
 from pathlib import Path
 
 CLAIMING = {"MATCH", "ENC-DONE", "YES", "YES+", "CHECK"}
+# tokens for evidence on the uncorrected (L0) machine only: not claiming, but
+# every name they cite must still exist (R10 section 5, Z-3)
+EXIST_ONLY = {"MATCH-L0", "ENC-DONE-L0", "YES-L0", "YES+-L0", "CHECK-L0"}
+# heads that denote the L0 machine; a claiming row may cite them only if its
+# note says the lemma holds "for every L" (R10 section 5)
+L0_DENY = re.compile(r"^(?:Quintessence\.)?(?:C45|C44)\.|^(?:Quintessence\.)?C43\.(?:inv_|frame\b)|(?:^|\.)(?:mrun5|tsys5|KReachR|AccR)$")
 DECL = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+|partial\s+|unsafe\s+)*"
     r"(theorem|lemma|def|abbrev|structure|inductive|instance|class|opaque)\s+"
@@ -134,11 +145,22 @@ def model_rank(m: str) -> tuple[int, str]:
 
 
 def by_def_appendix(text: str) -> set[str] | None:
-    """Row ids mentioned in an 'Appendix A' section, or None if there is none."""
-    m = re.search(r"^#+[^\n]*Appendix A[^\n]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
+    """Row ids in the first column of the [by-def] table: the 'A.1' subsection
+    of Appendix A if there is one, else Appendix A. None if there is none."""
+    m = re.search(r"^#+[^\n]*Appendix A[^\n]*\n(.*?)(?=^#{1,2} [^#]|\Z)", text, re.M | re.S)
     if not m:
         return None
-    return set(re.findall(r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9.′']+)+", m.group(1)))
+    body = m.group(1)
+    sub = re.search(r"^#+[^\n]*\bA\.1\b[^\n]*\n(.*?)(?=^#+ |\Z)", body, re.M | re.S)
+    if sub:
+        body = sub.group(1)
+    ids = set()
+    for line in body.splitlines():
+        if line.startswith("| "):
+            first = split_cells(line)[0].strip("`* ")
+            if re.match(r"^[A-Z][A-Za-z0-9]*-", first):
+                ids.add(first)
+    return ids
 
 
 def main() -> int:
@@ -150,11 +172,22 @@ def main() -> int:
     bad_rows = rows = vacuous = 0
     ambiguous: list[str] = []
     stale: list[str] = []
+    # targets (e.g. MC-T25) whose part-B row carries an L0-only token
+    l0_targets: set[str] = set()
+    for line in text.splitlines():
+        if line.startswith("| B-"):
+            cells = split_cells(line)
+            if any(c in EXIST_ONLY for c in cells) and len(cells) > 1:
+                if (t := re.match(r"(MC-T[0-9]+[′']*)", cells[1])):
+                    l0_targets.add(t.group(1))
     for lineno, line in enumerate(text.splitlines(), 1):
         if not line.startswith("| "):
             continue
         cells = split_cells(line)
         status = next((c for c in cells if c in CLAIMING), None)
+        exist_only = status is None
+        if exist_only:
+            status = next((c for c in cells if c in EXIST_ONLY), None)
         if status is None:
             continue
         rows += 1
@@ -183,6 +216,8 @@ def main() -> int:
                 continue
             if tok in index:
                 found += 1
+                if not exist_only and L0_DENY.search(tok) and "for every L" not in note:
+                    missing.append(f"{tok} (L0-machine name on a claiming row; tag the row -L0 or say 'for every L' in the note)")
                 fulls = index[tok]
                 if "." not in tok and len({f.rsplit(".", 1)[0] for f in fulls}) > 1:
                     ambiguous.append(f"{spec.name}:{lineno}: [{cells[0]}] `{tok}` -> {len(fulls)} declarations")
@@ -198,6 +233,14 @@ def main() -> int:
         problems = []
         if missing:
             problems.append("missing " + ", ".join(missing))
+        if exist_only:
+            if missing:
+                bad_rows += 1
+                print(f"{spec.name}:{lineno}: [{cells[0]}] {status}: missing " + ", ".join(missing))
+            continue
+        for t in re.findall(r"thm\s+(MC-T[0-9]+[′']*)", before):
+            if t in l0_targets:
+                problems.append(f"cites thm {t}, whose part-B row is L0-only")
         if "**new**" in before:
             problems.append("cites a **new** artefact before the status (a claiming row must cite existing declarations)")
         if "[by-def]" in line:
@@ -218,6 +261,9 @@ def main() -> int:
             print("warning: older model cited " + a)
     print(f"checked {rows} claiming rows; {bad_rows} fail ({vacuous} vacuous); "
           f"{len(ambiguous)} ambiguous and {len(stale)} older-model citations (warnings)")
+    if "--strict" in sys.argv and (ambiguous or stale):
+        print("strict: warnings are fatal")
+        return 1
     return 1 if bad_rows else 0
 
 
