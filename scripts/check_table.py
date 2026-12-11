@@ -11,8 +11,15 @@ YES+, CHECK) must
      `[by-def]` (a clause that holds by the shape of a definition, which the
      reviewer must then inspect by hand).
 
-It also warns when an unqualified citation resolves to declarations in more
-than one namespace (it might name a superseded model's lemma).
+  3. not cite a **new** artefact before the status token, and
+  4. if tagged `[by-def]`, be listed in the document's Appendix A.
+
+It warns when an unqualified citation resolves to declarations in more than
+one namespace, and when a qualified citation names a model older than another
+model declaring the same name, unless the row's note names that model.
+Namespaces are not indexed as declarations. Statements in backticks
+(`name : type`, `name x := ...`) are checked by their head identifier.
+(Hardened after R8 section 6 and R9 section 5.)
 
 It checks existence only, not that a statement matches its clause; that
 remains the reviewer's job.
@@ -25,7 +32,7 @@ one declaration must start with the prefix.
 
 Usage: python scripts/check_table.py foundations/candidates/C-4.8.md [--verbose]
 (--verbose lists the ambiguous citations.)
-Exit status 1 if any row fails rule 1 or 2.
+Exit status 1 if any row fails rules 1 to 4.
 """
 import re
 import subprocess
@@ -98,15 +105,16 @@ def declared_names(root: Path) -> dict[str, set[str]]:
                 continue
             if m := DECL.match(line):
                 prefix = [n for k, n in stack if k == "ns" for n in [n]]
-                full = ".".join(prefix + [m.group(2)])
+                name = m.group(2)
+                if name.startswith("_root_."):
+                    prefix, name = [], name[len("_root_."):]
+                full = ".".join(prefix + [name])
                 register(full)
                 if m.group(1) in ("inductive", "structure", "class"):
                     owner = full
                     # one-line constructors: `inductive T | a | b`
                     for c in re.findall(r"\|\s*([^\s|:({\[]+)", line):
                         register(f"{full}.{c}")
-        for m in re.finditer(r"^\s*namespace\s+(\S+)", text, re.M):
-            register(m.group(1))
     return index
 
 
@@ -115,13 +123,34 @@ def split_cells(line: str) -> list[str]:
     return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", body)]
 
 
+MODEL = re.compile(r"^(?:Quintessence\.)?(C\d+(?:Cost)?)\.")
+
+
+def model_rank(m: str) -> tuple[int, str]:
+    """C3 < C4 < C41 < ... < C49 < C410; Cost variants rank with their model."""
+    digits = re.match(r"C(\d+)", m).group(1)
+    major, minor = int(digits[0]), (int(digits[1:]) if len(digits) > 1 else 0)
+    return (major * 100 + minor, m)
+
+
+def by_def_appendix(text: str) -> set[str] | None:
+    """Row ids mentioned in an 'Appendix A' section, or None if there is none."""
+    m = re.search(r"^#+[^\n]*Appendix A[^\n]*\n(.*?)(?=^#{1,2} |\Z)", text, re.M | re.S)
+    if not m:
+        return None
+    return set(re.findall(r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9.′']+)+", m.group(1)))
+
+
 def main() -> int:
     spec = Path(sys.argv[1])
     root = Path(__file__).resolve().parent.parent
     index = declared_names(root)
+    text = spec.read_text(encoding="utf-8")
+    appendix = by_def_appendix(text)
     bad_rows = rows = vacuous = 0
     ambiguous: list[str] = []
-    for lineno, line in enumerate(spec.read_text(encoding="utf-8").splitlines(), 1):
+    stale: list[str] = []
+    for lineno, line in enumerate(text.splitlines(), 1):
         if not line.startswith("| "):
             continue
         cells = split_cells(line)
@@ -130,13 +159,20 @@ def main() -> int:
             continue
         rows += 1
         idx = cells.index(status)
-        cited: list[str] = []
-        for c in cells[1:idx]:
-            cited += re.findall(r"`([^`]+)`", c)
+        before = " | ".join(cells[1:idx])
+        note = " | ".join(cells[idx + 1:])
+        cited: list[str] = re.findall(r"`([^`]+)`", before)
         missing, found = [], 0
-        for tok in cited:
-            tok = re.split(r"\s+:\s", tok.strip(), maxsplit=1)[0].strip()
-            if not IDENT.match(tok) or tok.endswith(".lean") or tok in SKIP:
+        for raw in cited:
+            raw = raw.strip()
+            tok = re.split(r"\s+:\s", raw, maxsplit=1)[0].strip()
+            if not IDENT.match(tok):
+                # a statement or definitional form: check its head identifier
+                if re.search(r"\s:\s|:=", raw) and (h := re.match(r"[A-Za-z_][\w.'?!₀-₉′]*", raw)):
+                    tok = h.group(0)
+                else:
+                    continue
+            if tok.endswith(".lean") or tok in SKIP:
                 continue
             if tok.endswith("*"):
                 pre = tok[:-1]
@@ -150,12 +186,26 @@ def main() -> int:
                 fulls = index[tok]
                 if "." not in tok and len({f.rsplit(".", 1)[0] for f in fulls}) > 1:
                     ambiguous.append(f"{spec.name}:{lineno}: [{cells[0]}] `{tok}` -> {len(fulls)} declarations")
+                # a qualified citation of an older model than another that declares the same name
+                if (mm := MODEL.match(tok)):
+                    tail = tok[mm.end():]
+                    others = {MODEL.match(f).group(1) for f in index.get(tail, ()) if MODEL.match(f)}
+                    newer = [o for o in others if model_rank(o) > model_rank(mm.group(1))]
+                    if newer and mm.group(1) not in note and f"Model-{mm.group(1)}" not in note:
+                        stale.append(f"{spec.name}:{lineno}: [{cells[0]}] `{tok}` (also in {', '.join(sorted(newer))})")
             else:
                 missing.append(tok)
         problems = []
         if missing:
             problems.append("missing " + ", ".join(missing))
-        if found == 0 and not missing and "[by-def]" not in line:
+        if "**new**" in before:
+            problems.append("cites a **new** artefact before the status (a claiming row must cite existing declarations)")
+        if "[by-def]" in line:
+            if appendix is None:
+                problems.append("[by-def] row but the document has no Appendix A")
+            elif cells[0] not in appendix:
+                problems.append("[by-def] row not listed in Appendix A")
+        elif found == 0 and not missing:
             problems.append("cites no Lean declaration (tag `[by-def]` if it holds by definition)")
             vacuous += 1
         if problems:
@@ -164,8 +214,10 @@ def main() -> int:
     if "--verbose" in sys.argv:
         for a in ambiguous:
             print("warning: ambiguous " + a)
+        for a in stale:
+            print("warning: older model cited " + a)
     print(f"checked {rows} claiming rows; {bad_rows} fail ({vacuous} vacuous); "
-          f"{len(ambiguous)} ambiguous citations (warnings)")
+          f"{len(ambiguous)} ambiguous and {len(stale)} older-model citations (warnings)")
     return 1 if bad_rows else 0
 
 
