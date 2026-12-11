@@ -625,4 +625,22 @@ Only results that meet the stated evidence class are listed here.
 
   See F-022, F-023, R8 and R9.
 
+- **First freeze: C-4.12 v1** (`foundations/frozen/C-4.12-v1/`, recorded in
+  `validation/commitments.md`).
+  - **Gate:** the freeze review R11 and the verification V-12, with every edit
+    either of them required applied. The table passes the strict checker, and
+    the Lean build is clean.
+  - **On the faithful Lean model (machine-checked):**
+    - all four visible structures are accommodated;
+    - persistence: no acknowledged commit is lost across crashes, for any
+      backend meeting the storage contract.
+  - **Carried as limitations L-94 and L-96 to L-103:**
+    - cost under non-cooperative clients is unvalidated;
+    - two theorems are open (MC-T13, MC-T15′);
+    - one genericity case is open;
+    - the history-allocator forms do not yet use the corrected evaluator.
+
+  §0.1 of the frozen specification states plainly what the freeze does and
+  does not claim.
+
 No candidate foundation has yet been validated against any withheld structure.
