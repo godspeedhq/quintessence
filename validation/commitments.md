@@ -23,7 +23,7 @@ labelled graph.
 
 | Candidate | Freeze commit | Tag | SHA-256 of frozen spec | Date | Gate |
 |---|---|---|---|---|---|
-| C-4.12 v1 (`foundations/frozen/C-4.12-v1/`) | `3b97afc17ca7284ece465a72b5623ca7936be6f0` | `freeze/C-4.12-v1` (annotated; created locally) | `41f8f085e1d68535cfabb55ffce9928ce5f23dcf6c87c6134b5e3b2d82ff743f` | 2026-12-11 | R11 + V-12; `check_table.py --strict` |
+| C-4.12 v1 (`foundations/frozen/C-4.12-v1/`) | `3b97afc17ca7284ece465a72b5623ca7936be6f0` | `freeze/C-4.12-v1` (annotated; pushed to origin 2026-12-11) | `41f8f085e1d68535cfabb55ffce9928ce5f23dcf6c87c6134b5e3b2d82ff743f` | 2026-12-11 | R11 + V-12; `check_table.py --strict` |
 
 All four sealed sets were re-hashed immediately before this freeze and matched
 the commitments above. Their contents had not been read.
