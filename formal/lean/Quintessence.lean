@@ -106,3 +106,13 @@ import Quintessence.C44.Accommodation.KMapInvoke
 import Quintessence.C44.Accommodation.KMapInv
 import Quintessence.C44.Accommodation.KMapAcc
 import Quintessence.C44.Accommodation.KMapHist
+import Quintessence.C45.Model
+import Quintessence.C45.Core
+import Quintessence.C45.Checks
+import Quintessence.C45.Persist
+import Quintessence.C45.Responses
+import Quintessence.C45.Alloc
+import Quintessence.C45Cost.Defs
+import Quintessence.C45Cost.RHash
+import Quintessence.C45Cost.KMap
+import Quintessence.C45Cost.Slowfail

@@ -81,6 +81,6 @@ independently after agents 9 and 10 reported.
 | 38 | Formal verification | Model-C4.4: placeholder meta-commit semantics, re-check of Part B, MC-T26 persistence refinement | No sealed material | `formal/lean/Quintessence/C44/`, `research/findings/F-012-c44-model.md` | Done |
 | 39 | Spec editor | C-4.5: R6 and F-012 edits; closed table vocabulary; convergence note | No sealed material; visible set only | `foundations/candidates/C-4.5.md` | Done |
 | 40 | Formal verification | Positive accommodation on Model-C4.4 (KV, table, graph, tree), Th-G | No sealed material | `formal/lean/Quintessence/C44/Accommodation/`, F-013 | Done (KV accommodated; SKV_closed refuted and repaired; table, graph, tree and Th-G not done) |
-| 41 | Formal verification | Model-C4.5 and MC-T26(f) event-level durability | No sealed material | `formal/lean/Quintessence/C45/`, F-014 | Running |
+| 41 | Formal verification | Model-C4.5 and MC-T26(f) event-level durability | No sealed material | `formal/lean/Quintessence/C45/`, F-014 | Done (MC-T26(f)/(g) proved; MC-T28(a) observer clause false, repair given) |
 | 42 | Formal verification | Accommodation of table, graph and tree; Th-G | No sealed material | `formal/lean/Quintessence/C44/Accommodation2/`, F-015 | Running |
 | 43 | Formal verification | Cost apparatus (FS-12, MC-T16, MC-T22) | No sealed material | `formal/lean/Quintessence/C45Cost/`, F-016 | Done (D1 blocking: w_rho fixed point can be undefined; repair given) |
