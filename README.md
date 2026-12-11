@@ -596,4 +596,16 @@ Only results that meet the stated evidence class are listed here.
   Accommodating the four *visible* structures is design input, not
   validation. The withheld sets are still sealed.
 
+- **F-018 and F-020 — faithfulness lemmas and cost theorems.**
+  - **Faithfulness lemmas (F-018):** of the 80 pending lemmas, 69 are proved.
+    Three are false, and each shows a place where the Lean model differs from
+    the text:
+    - the transitive-closure start check;
+    - the ordering of two output decoders;
+    - templates can see the allocation record.
+  - **Cost theorems (F-020):** with the corrected reference, the key-value
+    cost bound is proved over *all* cooperative runs (`kmap_grade_coop`), and
+    the slow-failure family is proved for every size. The adversarial
+    (non-cooperative) halves and MC-T16 remain informal arguments.
+
 No candidate foundation has yet been validated against any withheld structure.

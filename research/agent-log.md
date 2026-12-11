@@ -91,3 +91,4 @@ independently after agents 9 and 10 reported.
 | 48 | Spec editor | C-4.7: R7 edits, table re-tokenised to pass check_table.py, convergence recount | No sealed material; visible set only | `foundations/candidates/C-4.7.md` | Done |
 | 49 | Formal verification | C-4.7 blocking theorems: accH_acc, trace_sysReach, serial_D2_eq, frozen_guards_constant, MC-T11 | No sealed material | `formal/lean/Quintessence/C47/Block/`, F-019 | Done (MC-T13, MC-T15′ not done) |
 | 50 | Formal verification | Discharge of the 80 MATCH-PENDING-LEMMA rows of C-4.7 | No sealed material | `formal/lean/Quintessence/C47/Faith/`, F-018 | Done (69 proved, 5 with audit part open, 3 false: model diverges from text, 3 not attempted) |
+| 51 | Formal verification | Cost theorems on the amended R_hash: MC-T22(a) coop symbolic, MC-T22(c) all N | No sealed material | `formal/lean/Quintessence/C47Cost/`, F-020 | Done (nc halves and MC-T16 informal) |

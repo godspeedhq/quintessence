@@ -149,3 +149,8 @@ import Quintessence.C47.Faith.Core
 import Quintessence.C47.Faith.Cost
 import Quintessence.C47.Faith.Tmpl
 import Quintessence.C47.Faith.Ifp
+import Quintessence.C47Cost.RHash
+import Quintessence.C47Cost.CostLemmas
+import Quintessence.C47Cost.KMapSym
+import Quintessence.C47Cost.Slowfail
+import Quintessence.C47Cost.GradeAM
