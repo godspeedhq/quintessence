@@ -215,3 +215,14 @@ import Quintessence.C412.Tmpl
 import Quintessence.C412.TmplUtv
 import Quintessence.C412.TmplThNV
 import Quintessence.C412.TmplFrozen
+import Quintessence.C413.PersistL
+import Quintessence.C413.PersistE
+import Quintessence.C413.DepE
+import Quintessence.C413.EquivE
+import Quintessence.C413.FrozenE
+import Quintessence.C413.InvStateE
+import Quintessence.C413.HistE
+import Quintessence.C413.TargetsE
+import Quintessence.C413.RespE
+import Quintessence.C413.ThGE
+import Quintessence.C413.ThNVE
