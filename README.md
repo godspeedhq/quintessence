@@ -643,4 +643,4 @@ Only results that meet the stated evidence class are listed here.
   §0.1 of the frozen specification states plainly what the freeze does and
   does not claim.
 
-No candidate foundation has yet been validated against any withheld structure.
+**Stage D, round 1 (2026-12-11).** Frozen C-4.12 v1 was tested against 9 withheld structures and 6 blind inventions ([summary](validation/results/round1/SUMMARY.md)). Accommodated (informal): 7. Accommodated at unacceptable cost: 3. Not accommodated (construction failure): 1. Not accommodated (inherent): 4. Accommodated (machine-checked): 0. C-4.12 v1 therefore does **not** accommodate every withheld structure. The main recurring limits are: no structured (set/list) arguments, no multiplication, no Ident order for canonical choice, and a cost model too weak for amortised or probabilistic bounds. The persistence sets (round 2) have not been run yet.
