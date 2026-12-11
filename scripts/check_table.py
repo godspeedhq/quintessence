@@ -36,8 +36,12 @@ Exit status 1 if any row fails rules 1 to 4. With --strict, ambiguous and
 older-model warnings are fatal too; the freeze gate uses --strict.
 Rows with an L0-only token (MATCH-L0 etc.) are checked for existence only.
 A claiming row fails if it cites an L0-machine name (C44.*, C45.*, C43.inv_*,
-C43.frame, mrun5, tsys5, KReachR, AccR) without saying "for every L" in its
-note, or a `thm MC-T..` whose part-B row is L0-only. (R10 section 5.)
+C43.frame, C43.eval, C43.costE, C43.P2.Acc, mrun5, tsys5, KReachR, AccR)
+without an affirmative "for every L" in its note, or a `thm MC-T..` whose
+part-B row is L0-only (R10 section 5). In tables with a Status column, every
+row must carry a token of the closed vocabulary and no invisible characters,
+and a claiming row may not inherit ("as C-..", "enc: C-..") from a row whose
+status is not claiming (R11 section on checker gaming).
 """
 import re
 import subprocess
@@ -49,9 +53,18 @@ CLAIMING = {"MATCH", "ENC-DONE", "YES", "YES+", "CHECK"}
 # tokens for evidence on the uncorrected (L0) machine only: not claiming, but
 # every name they cite must still exist (R10 section 5, Z-3)
 EXIST_ONLY = {"MATCH-L0", "ENC-DONE-L0", "YES-L0", "YES+-L0", "CHECK-L0"}
+# the closed status vocabulary (C-4.5 section 4.0.1 and later additions)
+VOCAB = CLAIMING | EXIST_ONLY | {
+    "MATCH-PENDING-LEMMA", "CHANGE", "ENC-OPEN", "PARTIAL", "PART-B", "NOT-MODELLED",
+    "ABSENT", "ABSENT-SHOULD", "NO", "OPEN", "OPEN-SHOULD", "RECHECK",
+}
+INVISIBLE = re.compile("[\u200b-\u200f\u2060-\u2064\ufeff\u00ad]")
+ROW_ID = re.compile(r"^[A-Z]-[\w.\-′']+$")
+# an affirmative "for every L" (not "not for every L", "isn't for every L")
+FOR_EVERY_L = re.compile(r"(?<!not )(?<!n't )(?<!no )\bfor every L\b")
 # heads that denote the L0 machine; a claiming row may cite them only if its
 # note says the lemma holds "for every L" (R10 section 5)
-L0_DENY = re.compile(r"^(?:Quintessence\.)?(?:C45|C44)\.|^(?:Quintessence\.)?C43\.(?:inv_|frame\b)|(?:^|\.)(?:mrun5|tsys5|KReachR|AccR)$")
+L0_DENY = re.compile(r"^(?:Quintessence\.)?(?:C45|C44)\.|^(?:Quintessence\.)?C43\.(?:inv_|frame\b|eval$|costE$|P2\.Acc$)|(?:^|\.)(?:mrun5|tsys5|KReachR|AccR)$")
 DECL = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+|partial\s+|unsafe\s+)*"
     r"(theorem|lemma|def|abbrev|structure|inductive|instance|class|opaque)\s+"
@@ -180,6 +193,34 @@ def main() -> int:
             if any(c in EXIST_ONLY for c in cells) and len(cells) > 1:
                 if (t := re.match(r"(MC-T[0-9]+[′']*)", cells[1])):
                     l0_targets.add(t.group(1))
+    # pass 1: rows of tables whose header has a Status column
+    status_of: dict[str, str] = {}
+    in_status_table = False
+    prev_table = False
+    for lineno, line in enumerate(text.splitlines(), 1):
+        is_row = line.startswith("|")
+        if is_row and not prev_table:
+            in_status_table = "Status" in line
+        prev_table = is_row
+        if not (is_row and in_status_table) or re.match(r"^\|[\s:|-]+\|?\s*$", line):
+            continue
+        cells = split_cells(line)
+        if "Status" in cells:
+            continue
+        if INVISIBLE.search(line):
+            bad_rows += 1
+            print(f"{spec.name}:{lineno}: [{cells[0]}] contains invisible characters")
+            continue
+        tok = next((c for c in cells if c in VOCAB), None)
+        # appendix tables quote the token with commentary ("MATCH, tagged ...")
+        quoted = any(re.match(r"^(%s)\b(?!-)" % "|".join(map(re.escape, sorted(VOCAB, key=len, reverse=True))), c)
+                     for c in cells[1:])
+        if ROW_ID.match(cells[0]) and tok is None and not quoted:
+            bad_rows += 1
+            print(f"{spec.name}:{lineno}: [{cells[0]}] has no status token from the closed vocabulary")
+            continue
+        if tok:
+            status_of[cells[0]] = tok
     for lineno, line in enumerate(text.splitlines(), 1):
         if not line.startswith("| "):
             continue
@@ -216,7 +257,7 @@ def main() -> int:
                 continue
             if tok in index:
                 found += 1
-                if not exist_only and L0_DENY.search(tok) and "for every L" not in note:
+                if not exist_only and L0_DENY.search(tok) and not FOR_EVERY_L.search(note):
                     missing.append(f"{tok} (L0-machine name on a claiming row; tag the row -L0 or say 'for every L' in the note)")
                 fulls = index[tok]
                 if "." not in tok and len({f.rsplit(".", 1)[0] for f in fulls}) > 1:
@@ -238,6 +279,9 @@ def main() -> int:
                 bad_rows += 1
                 print(f"{spec.name}:{lineno}: [{cells[0]}] {status}: missing " + ", ".join(missing))
             continue
+        for ref in re.findall(r"(?:\bas|enc:)\s*`?([A-Z]-[\w.\-′']*[\w′'])", before):
+            if ref in status_of and status_of[ref] not in CLAIMING:
+                problems.append(f"inherits from {ref}, whose status is {status_of[ref]}")
         for t in re.findall(r"thm\s+(MC-T[0-9]+[′']*)", before):
             if t in l0_targets:
                 problems.append(f"cites thm {t}, whose part-B row is L0-only")
