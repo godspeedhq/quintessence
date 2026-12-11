@@ -92,3 +92,4 @@ independently after agents 9 and 10 reported.
 | 49 | Formal verification | C-4.7 blocking theorems: accH_acc, trace_sysReach, serial_D2_eq, frozen_guards_constant, MC-T11 | No sealed material | `formal/lean/Quintessence/C47/Block/`, F-019 | Done (MC-T13, MC-T15′ not done) |
 | 50 | Formal verification | Discharge of the 80 MATCH-PENDING-LEMMA rows of C-4.7 | No sealed material | `formal/lean/Quintessence/C47/Faith/`, F-018 | Done (69 proved, 5 with audit part open, 3 false: model diverges from text, 3 not attempted) |
 | 51 | Formal verification | Cost theorems on the amended R_hash: MC-T22(a) coop symbolic, MC-T22(c) all N | No sealed material | `formal/lean/Quintessence/C47Cost/`, F-020 | Done (nc halves and MC-T16 informal) |
+| 52 | Formal verification | Tree port to Model-C4.5; corrected definitions for the 3 F-018 divergences, with transfer | No sealed material | `formal/lean/Quintessence/C48/`, F-021 | Done (TC transfer at template level only) |

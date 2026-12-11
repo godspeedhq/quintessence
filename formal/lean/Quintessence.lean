@@ -154,3 +154,9 @@ import Quintessence.C47Cost.CostLemmas
 import Quintessence.C47Cost.KMapSym
 import Quintessence.C47Cost.Slowfail
 import Quintessence.C47Cost.GradeAM
+import Quintessence.C48.PortTR
+import Quintessence.C48.VectorsTR
+import Quintessence.C48.TC
+import Quintessence.C48.TCTransfer
+import Quintessence.C48.Nest
+import Quintessence.C48.AllocFree
