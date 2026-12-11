@@ -569,4 +569,17 @@ Only results that meet the stated evidence class are listed here.
   The table is **not signed**, and C-4.6 is **not frozen**. See
   [`research/counterexamples/R7-adversarial-review-C46.md`](research/counterexamples/R7-adversarial-review-C46.md).
 
+- **F-017 — accommodation on Model-C4.5 (machine-checked).** The key-value
+  map, the table and the directed graph are now accommodated on Model-C4.5 in
+  frozen mode. Their per-template side conditions are proved. Accommodation
+  under the specification's history-based allocators follows from the Lean
+  form in every mode. The meta-commit halves of the renaming theorems are
+  proved, and so is the repaired observer clause.
+
+  **Still open:**
+  - the ordered tree;
+  - the converse allocator direction;
+  - owner-mode genericity;
+  - the false key-value overhead bound found by R7.
+
 No candidate foundation has yet been validated against any withheld structure.
