@@ -96,3 +96,4 @@ independently after agents 9 and 10 reported.
 | 53 | Spec editor | C-4.8: F-018..F-021 folded in; divergences adjudicated (model wrong for TC and nest; text wrong for W_K/Alloc) | No sealed material; visible set only | `foundations/candidates/C-4.8.md` | Done |
 | 54 | Adversarial review | R8: attack C-4.8; table sign-off with statement comparison | No sealed material | `research/counterexamples/R8-adversarial-review-C48.md` | Done (no core defect; freezable after E1–E6; table signed with listed exceptions) |
 | 55 | Spec editor | C-4.9: R8 edits; table passes hardened checker; [by-def] appendix | No sealed material; visible set only | `foundations/candidates/C-4.9.md` | Done |
+| 56 | Formal verification | C-4.8 remaining obligations: cost for all allocators, L0C machine, lam_labels, observer space, m=0 driver, up-to-veto | No sealed material | `formal/lean/Quintessence/C49/`, F-022 | Done (5 of 6; L0C transfer open: admission differs on a reachable state) |

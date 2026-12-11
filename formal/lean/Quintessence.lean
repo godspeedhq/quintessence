@@ -160,3 +160,9 @@ import Quintessence.C48.TC
 import Quintessence.C48.TCTransfer
 import Quintessence.C48.Nest
 import Quintessence.C48.AllocFree
+import Quintessence.C49.KMapAlloc
+import Quintessence.C49.GradeObs
+import Quintessence.C49.Driver
+import Quintessence.C49.LamLabels
+import Quintessence.C49.UtvGuard
+import Quintessence.C49.MachineL
