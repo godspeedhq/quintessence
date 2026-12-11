@@ -664,3 +664,14 @@ open Quintessence
 #print axioms Quintessence.C44.NV.nv_minted
 #print axioms Quintessence.C44.NV.nv_atom_illsorted
 #print axioms Quintessence.C44.NV.nv_persist
+
+-- C-4.4 accommodation (F-013)
+#print axioms Quintessence.C44.Acc.script_run
+#print axioms Quintessence.C44.Acc.func_inv
+#print axioms Quintessence.C44.Acc.acc_kv_kmap
+#print axioms Quintessence.C44.Acc.acc_kv_kmap_hist
+#print axioms Quintessence.C44.Acc.SKV_not_closed
+#print axioms Quintessence.C44.Acc.SKV_closedA
+#print axioms Quintessence.C44.Acc.SKV_entsOK
+#print axioms Quintessence.C44.Acc.SKV_permClosed
+#print axioms Quintessence.C44.Acc.kmap_nonvacuous

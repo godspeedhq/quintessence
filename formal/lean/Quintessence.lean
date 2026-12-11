@@ -100,3 +100,9 @@ import Quintessence.C44.Model
 import Quintessence.C44.Checks
 import Quintessence.C44.Persist
 import Quintessence.C44.NonVacuity
+import Quintessence.C44.Accommodation.KMapDefs
+import Quintessence.C44.Accommodation.KMapEval
+import Quintessence.C44.Accommodation.KMapInvoke
+import Quintessence.C44.Accommodation.KMapInv
+import Quintessence.C44.Accommodation.KMapAcc
+import Quintessence.C44.Accommodation.KMapHist

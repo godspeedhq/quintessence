@@ -528,4 +528,14 @@ Only results that meet the stated evidence class are listed here.
   and
   [`research/counterexamples/R6-adversarial-review-C44.md`](research/counterexamples/R6-adversarial-review-C44.md).
 
+- **F-013 — first positive accommodation (machine-checked).** On Model-C4.4,
+  the key-value map is accommodated by its template in strict frozen mode, for
+  *every* admissible allocator, and also for the history-based allocators of
+  the written specification (`acc_kv_kmap`, `acc_kv_kmap_hist`). This is the
+  first full positive accommodation result. It covers one visible structure;
+  the table, graph and tree are not yet proved. Formalisation also refuted the
+  closure definition used so far, which ignored argument sorts, and a repair is
+  proved. See
+  [`research/findings/F-013-c44-accommodation.md`](research/findings/F-013-c44-accommodation.md).
+
 No candidate foundation has yet been validated against any withheld structure.
