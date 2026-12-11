@@ -542,16 +542,31 @@ Only results that meet the stated evidence class are listed here.
   - **Durability (machine-checked):** C-4.5's event-level durability theorem
     holds for every backend meeting the storage contract, and excludes the
     trace that R6 found.
-  - **Accommodation (machine-checked, on Model-C4.4):** the table and the
-    directed graph are accommodated, in addition to the key-value map.
+  - **Accommodation (machine-checked on Model-C4.4 only):** the table and the
+    directed graph are accommodated, in addition to the key-value map. These
+    proofs are not yet on Model-C4.5, and the per-template side conditions are
+    missing, so the corresponding C-4.6 rows still read NO.
   - **Genericity (machine-checked, narrowed):** the observer half of the
-    genericity theorem is proved with one added hypothesis. The ordered tree
-    is not finished.
+    genericity theorem is proved. It needs three added hypotheses, plus the
+    installed context being fixed by the renaming, and frozen mode only. The
+    ordered tree is not finished.
   - **Defects found:**
     - the cost apparatus's word-size definition can be undefined (blocking;
       repair proved well-defined);
     - one response clause of C-4.5 is false for queries (repair given).
 
   See F-014, F-015 and F-016 in [`research/findings/`](research/findings/).
+
+- **C-4.6 and R7.** C-4.6 repairs the cost word size and narrows four claims
+  to what is proved. The independent review R7 found:
+  - no core defect;
+  - a new blocking cost defect: the key-value overhead bound (MC-T22(a)) is
+    false, because an honest overwrite pays for the old value while the
+    reference does not;
+  - persistence and fault-clause gaps;
+  - that 44 faithfulness-table rows cite Lean lemmas that do not exist.
+
+  The table is **not signed**, and C-4.6 is **not frozen**. See
+  [`research/counterexamples/R7-adversarial-review-C46.md`](research/counterexamples/R7-adversarial-review-C46.md).
 
 No candidate foundation has yet been validated against any withheld structure.

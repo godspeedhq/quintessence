@@ -86,3 +86,4 @@ independently after agents 9 and 10 reported.
 | 43 | Formal verification | Cost apparatus (FS-12, MC-T16, MC-T22) | No sealed material | `formal/lean/Quintessence/C45Cost/`, F-016 | Done (D1 blocking: w_rho fixed point can be undefined; repair given) |
 | 44 | Spec editor | C-4.6: cost w_rho repair, MC-T28 narrowing, Th-G G1b, closedA, convergence count | No sealed material; visible set only | `foundations/candidates/C-4.6.md` | Done |
 | 45 | Formal verification | S_TR (MC-T24) ordered tree | No sealed material | `formal/lean/Quintessence/C44/Accommodation2/TR*` | Running |
+| 46 | Adversarial review | R7: attack C-4.5 and C-4.6; table sign-off | No sealed material | `research/counterexamples/R7-adversarial-review-C46.md` | Done (no core defect; MC-T22(a) false; table not signed: 44 rows cite missing lemmas) |
