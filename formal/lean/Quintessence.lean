@@ -95,3 +95,8 @@ import Quintessence.C43.Phase2.Specs
 import Quintessence.C43.Phase2.FrozenLit
 import Quintessence.C43.Phase2.KMapRun
 import Quintessence.C43.Phase2.ThNV
+import Quintessence.C44.Gen
+import Quintessence.C44.Model
+import Quintessence.C44.Checks
+import Quintessence.C44.Persist
+import Quintessence.C44.NonVacuity

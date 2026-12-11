@@ -503,4 +503,29 @@ Only results that meet the stated evidence class are listed here.
   as specified, but full accommodation on it is not yet proved. See
   [`research/findings/F-011-c43-phase2.md`](research/findings/F-011-c43-phase2.md).
 
+- **C-4.4, F-012 and R6 — persistence joins the candidate.** C-4.4 adds a
+  durability and visibility contract on top of the F-010 storage model. No
+  storage mechanism is in the core.
+  - **Machine-checked on Model-C4.4:**
+    - the repaired commit rules;
+    - every core theorem re-established;
+    - the persistence connection MC-T26 (a)–(e). For *any* backend satisfying
+      the F-010 contract, recovery yields only reachable states and identities
+      are never reused across crashes. Copy-on-write and redo log both
+      qualify, assuming only honest flushes and no torn writes.
+  - **Review findings (R6):**
+    - MC-T26 as stated is checked at the level of *values*. A crash trace that
+      loses an acknowledged commit, but happens to land on an equal value,
+      satisfies it. A stronger event-level statement is required.
+    - Five small blocking edits, including identities released by a failed
+      meta-commit and an allocation record leaked in responses.
+    - A new no-rollback assumption is needed, because restoring a backup
+      breaks durability.
+    - The faithfulness table is still not signed.
+
+  C-4.4 is **not frozen**. See
+  [`research/findings/F-012-c44-model.md`](research/findings/F-012-c44-model.md)
+  and
+  [`research/counterexamples/R6-adversarial-review-C44.md`](research/counterexamples/R6-adversarial-review-C44.md).
+
 No candidate foundation has yet been validated against any withheld structure.
