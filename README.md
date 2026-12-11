@@ -608,4 +608,21 @@ Only results that meet the stated evidence class are listed here.
     the slow-failure family is proved for every size. The adversarial
     (non-cooperative) halves and MC-T16 remain informal arguments.
 
+- **C-4.7 to C-4.9, R8, R9 and F-022/F-023 — converging on a freeze.**
+  - **Reviews:** two further adversarial reviews (R8, R9) found no defect in
+    the core. Both say the candidate is freezable after small text edits. Both
+    signed the faithfulness table with listed exceptions.
+  - **Table checker:** each review found ways to game
+    `scripts/check_table.py`, and it was hardened after each.
+  - **Corrected logic (machine-checked):** formalisation showed that the Lean
+    model's transitive closure differed from the text. On the corrected
+    machine, all four visible structures are still accommodated (`acc_kv_kmapC`,
+    `acc_tbC`, `acc_grC`, `acc_trC`). One core invariant (Inv-STATE) is false
+    on the corrected machine as stated; it is proved for guards whose verdict
+    is unaffected. Persistence and allocator-equivalence results are not yet
+    re-checked there.
+  - **Cost:** the key-value cost bound is proved for every allocator.
+
+  See F-022, F-023, R8 and R9.
+
 No candidate foundation has yet been validated against any withheld structure.
