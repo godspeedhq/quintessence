@@ -144,3 +144,8 @@ import Quintessence.C47.Block.Frozen
 import Quintessence.C47.Block.ThNV
 import Quintessence.C44.Accommodation2.TRCheck
 import Quintessence.C44.Accommodation2.TRHist
+import Quintessence.C47.Faith.Values
+import Quintessence.C47.Faith.Core
+import Quintessence.C47.Faith.Cost
+import Quintessence.C47.Faith.Tmpl
+import Quintessence.C47.Faith.Ifp

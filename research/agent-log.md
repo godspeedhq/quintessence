@@ -90,3 +90,4 @@ independently after agents 9 and 10 reported.
 | 47 | Formal verification | Port of accommodation to Model-C4.5; side-condition vectors; resolveR_slot_alpha; acc_alloc_history | No sealed material | `formal/lean/Quintessence/C45/Acc/`, F-017 | Done (all targets proved as stated) |
 | 48 | Spec editor | C-4.7: R7 edits, table re-tokenised to pass check_table.py, convergence recount | No sealed material; visible set only | `foundations/candidates/C-4.7.md` | Done |
 | 49 | Formal verification | C-4.7 blocking theorems: accH_acc, trace_sysReach, serial_D2_eq, frozen_guards_constant, MC-T11 | No sealed material | `formal/lean/Quintessence/C47/Block/`, F-019 | Done (MC-T13, MC-T15′ not done) |
+| 50 | Formal verification | Discharge of the 80 MATCH-PENDING-LEMMA rows of C-4.7 | No sealed material | `formal/lean/Quintessence/C47/Faith/`, F-018 | Done (69 proved, 5 with audit part open, 3 false: model diverges from text, 3 not attempted) |
