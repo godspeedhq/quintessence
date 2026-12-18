@@ -108,6 +108,53 @@ a **new candidate**. Structures that have already been revealed become
 **regression cases** (`validation/regression/`). Only fresh sealed challenges
 count as independent validation of the revised candidate.
 
+### Grading rules added after round 3 (F-028)
+
+[Engineering decision, 2026-12-18.] These rules come from
+`research/findings/F-028-stage-e-failure-analysis-C56.md` §4, which gives the
+rationale for each. They apply to every Stage D round from round 4 onward, and
+to regression re-runs of earlier cases against any candidate after C-5.6.
+Rounds 1–3 stay as graded; F-028 §2 records how they read under these rules.
+
+- **G-1 (criterion 5, bounds must be expressible).** A stated cost, progress or
+  space bound is expressed if it can be written as (a) an FS-12.9-style claim
+  naming mode, regime, grade and reference, or (b) a theorem about the
+  construction's own runs over quantities those runs define (invocation
+  counts, moves, witness size, modelled time, logs, pages). It may be proved,
+  argued or marked unproved. A bound over a quantity the construction does
+  not define (device I/O at template level, bytes on a medium, unmodelled
+  messages, progress over infinite schedules) is not expressed. Exception:
+  a probabilistic accuracy bound over an idealised hash may be an external,
+  declared analysis if its deterministic core is stated (as G-3).
+- **G-2 (graded on what is built).** A case is graded on the template it
+  presents, encoded or written at program level (heads, guards, witness shape,
+  cost rows). A better design described only in prose does not change the
+  grade; it is recorded as "fix argued".
+- **G-3 (collision-explicit hashing).** A specification that applies the real
+  hash and gives an explicit `collision` outcome is accepted. Idealised-hash
+  claims are discharged inside it where possible, or else marked as external,
+  undischarged obligations.
+- **G-4 (labelled and term-graph presentations).** Accepted for a recursive
+  argument or nested value if outcomes are invariant under relabelling, the
+  domain is a guarded D1 sentence or witness-certified, and operations act on
+  the structure, not a serialisation. A step-by-step presentation of a
+  protocol is accepted only when the challenge's denotation is state-based,
+  not a property of concurrent histories.
+- **G-5 (one template per fixed parameter).** Accepted for correctness when
+  the parameter is fixed for an instance's life and all templates come from
+  one uniform construction. A bound the challenge states uniformly in the
+  parameter must hold with a constant independent of it, or the case is at
+  unacceptable cost for that bound.
+- **G-6 (backends).** G-2 applies to storage backends. If only whole-state
+  backends are proved admissible, a device-block bound they miss is
+  unacceptable cost until an incremental backend is proved.
+- **G-7 (category).** A case whose only failure is criterion 5 is graded
+  "Accommodated at unacceptable cost (bound not expressible)", not "Not
+  accommodated (inherent)".
+- **G-8 (data-carrying failures).** A tagged, success-shaped return may stand
+  in for an error that carries data if its state effect equals the failure's
+  (no change) and the tag is distinct from every success outcome.
+
 ## Stage F — Generalisation
 
 For each successful accommodation, identify why it worked. Look for a property P
