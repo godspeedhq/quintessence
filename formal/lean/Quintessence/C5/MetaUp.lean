@@ -385,7 +385,7 @@ theorem metaCommit_up (σ : C43.State Fm Qm) (p : Nat) (ops : List (C43.MetaOp F
 
 omit hM in
 theorem resolveOne_up (prev : List (List Nat)) (mine : List Nat) (op : C43.MetaOpP Fm Qm) :
-    resolveOne prev mine (e.mopPUp op) = (C43.resolveOne prev mine op).map e.mopUp := by
+    resolveOne L' prev mine (e.mopPUp op) = (C43.resolveOne prev mine op).map e.mopUp := by
   cases op with
   | register sorts mode => rfl
   | installOp code => rcases mine with _ | ⟨a, _ | ⟨b, t⟩⟩ <;> rfl
@@ -415,7 +415,7 @@ theorem nMints_up (op : C43.MetaOpP Fm Qm) : (e.mopPUp op).nMints = op.nMints :=
 
 omit hM in
 theorem resolveGo_up : ∀ (ops : List (C43.MetaOpP Fm Qm)) (prev : List (List Nat)) (i : Nat) (M : List Nat),
-    resolveGo prev i (ops.map e.mopPUp) M = (C43.resolveGo prev i ops M).map (List.map e.mopUp)
+    resolveGo L' prev i (ops.map e.mopPUp) M = (C43.resolveGo prev i ops M).map (List.map e.mopUp)
   | [], _, _, _ => rfl
   | op :: ops, prev, i, M => by
     simp only [List.map_cons, resolveGo, C43.resolveGo, e.nMints_up, e.resolveOne_up]
@@ -443,7 +443,7 @@ theorem metaCommitP_up (σ : C43.State Fm Qm) (p : Nat) (ops : List (C43.MetaOpP
     unfold admissibleMP C43.admissibleMP
     rw [e.litsP_up, e.admissible_up, List.map_map]
     simp only [Function.comp_def, e.nMints_up]
-  have hres : resolveP (ops.map e.mopPUp) M = (C43.resolveP ops M).map (List.map e.mopUp) :=
+  have hres : resolveP L' (ops.map e.mopPUp) M = (C43.resolveP ops M).map (List.map e.mopUp) :=
     e.resolveGo_up ops [] 0 M
   rw [hadm, hres]
   cases C43.admissibleMP L σ ops M

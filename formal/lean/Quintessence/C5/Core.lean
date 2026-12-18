@@ -77,6 +77,11 @@ structure Logic5 (Fm Qm : Type) where
   progOKQ : List ASrt → Nat → List Nat → Bool → Qm → Bool
   cvocab : Fm → Bool
   stateC : Fm → Bool
+  /-- Ident substitution in a formula (phase 9, spec issue 32): FS-6 item 37 resolves a batch
+  placeholder at an Ident position inside an MO5 constraint by substituting the resolved Ident. -/
+  renF : (Nat → Nat) → Fm → Fm
+  /-- Ident substitution in a query (inside an MO2 code). -/
+  renQ : (Nat → Nat) → Qm → Qm
 
 variable {Fm Qm : Type}
 
@@ -559,6 +564,11 @@ inductive MetaOpP (Fm Qm : Type) where
   | revoke (g : PH)
   | name (s : Str) (r : PH)
   | unname (s : Str)
+  /-- **Phase 9 (spec issue 32).** MO2 with batch placeholders inside the code (C-4.12 FS-6 item 37,
+  `C43.P2.MetaOpR.installOpS`): slot `x` of `code` stands for the placeholder `ph`. -/
+  | installOpS (code : Code Fm Qm) (sub : List (Nat × PH))
+  /-- MO5 with batch placeholders inside the constraint (`C43.P2.MetaOpR.installGuardS`). -/
+  | installGuardS (code : Fm) (sub : List (Nat × PH)) (g : PH)
   deriving DecidableEq, Repr
 
 def MetaOpP.nMints : MetaOpP Fm Qm → Nat
@@ -566,7 +576,25 @@ def MetaOpP.nMints : MetaOpP Fm Qm → Nat
   | .installOp _ => 1
   | .installGuard _ _ => 1
   | .grant .. => 1
+  | .installOpS .. => 1
+  | .installGuardS .. => 1
   | _ => 0
+
+/-- Substitution of slot names by resolved Idents (identity elsewhere); C-4.12 `C43.P2.substF`. -/
+def substF5 (rs : List (Nat × Nat)) : Nat → Nat := fun x =>
+  match rs.lookup x with
+  | some y => y
+  | none => x
+
+/-- Ident substitution in a code: every Ident position of FS-6 item 37 / FS-6 "Placeholders"
+(a head of `W` or `Rd`, a key of `Dl` or `In`, every Ident inside a formula or query of the code);
+C-4.12 `C43.Code.ren`. -/
+def Code.subst (L : Logic5 Fm Qm) (f : Nat → Nat) (c : Code Fm Qm) : Code Fm Qm :=
+  ⟨c.Asig, c.W.map f, c.Rd.map f, c.Wsig, c.β, c.G.map (fun g => (g.1, L.renF f g.2)), c.N.map (L.renQ f),
+    c.Dl.map (fun d => (f d.1, L.renQ f d.2)), c.In.map (fun d => (f d.1, L.renQ f d.2)), c.Out.map (L.renQ f)⟩
+
+def subKeys5 (sub : List (Nat × PH)) : List Nat := sub.map Prod.fst
+def subLits5 (sub : List (Nat × PH)) : List Nat := sub.flatMap (fun e => e.2.lits)
 
 def MetaOpP.litIdents (L : Logic5 Fm Qm) : MetaOpP Fm Qm → List Nat
   | .register _ _ => []
@@ -579,10 +607,18 @@ def MetaOpP.litIdents (L : Logic5 Fm Qm) : MetaOpP Fm Qm → List Nat
   | .revoke g => g.lits
   | .name _ r => r.lits
   | .unname _ => []
+  | .installOpS code sub =>
+    (code.idents L).filter (fun x => !decide (x ∈ subKeys5 sub)) ++ subLits5 sub
+  | .installGuardS code sub g =>
+    (L.idents code).filter (fun x => !decide (x ∈ subKeys5 sub)) ++ subLits5 sub ++ g.lits
+
+/-- Resolution of a substitution's placeholders (C-4.12 `C43.P2.resSub`). -/
+def resSub5 (prev : List (List Nat)) (sub : List (Nat × PH)) : Option (List (Nat × Nat)) :=
+  sub.mapM (fun e => (e.2.res prev).map (fun y => (e.1, y)))
 
 def litsP (L : Logic5 Fm Qm) (ops : List (MetaOpP Fm Qm)) : List Nat := ops.flatMap (MetaOpP.litIdents L)
 
-def resolveOne (prev : List (List Nat)) (mine : List Nat) : MetaOpP Fm Qm → Option (MetaOp Fm Qm)
+def resolveOne (L : Logic5 Fm Qm) (prev : List (List Nat)) (mine : List Nat) : MetaOpP Fm Qm → Option (MetaOp Fm Qm)
   | .register sorts mode => some (.register mine sorts mode)
   | .installOp code => match mine with
     | [o] => some (.installOp o code)
@@ -599,18 +635,25 @@ def resolveOne (prev : List (List Nat)) (mine : List Nat) : MetaOpP Fm Qm → Op
   | .revoke g => (g.res prev).map .revoke
   | .name s r => (r.res prev).map (.name s)
   | .unname s => some (.unname s)
+  | .installOpS code sub => match mine with
+    | [o] => (resSub5 prev sub).map fun rs => .installOp o (Code.subst L (substF5 rs) code)
+    | _ => none
+  | .installGuardS code sub g => match mine with
+    | [c] => (resSub5 prev sub).bind fun rs => (g.res prev).map fun g' =>
+        .installGuard c (L.renF (substF5 rs) code) g'
+    | _ => none
 
-def resolveGo (prev : List (List Nat)) : Nat → List (MetaOpP Fm Qm) → List Nat →
+def resolveGo (L : Logic5 Fm Qm) (prev : List (List Nat)) : Nat → List (MetaOpP Fm Qm) → List Nat →
     Except Nat (List (MetaOp Fm Qm))
   | _, [], _ => .ok []
-  | i, op :: ops, M => match resolveOne prev (M.take op.nMints) op with
+  | i, op :: ops, M => match resolveOne L prev (M.take op.nMints) op with
     | none => .error i
-    | some op' => match resolveGo (prev ++ [M.take op.nMints]) (i + 1) ops (M.drop op.nMints) with
+    | some op' => match resolveGo L (prev ++ [M.take op.nMints]) (i + 1) ops (M.drop op.nMints) with
       | .ok l => .ok (op' :: l)
       | .error k => .error k
 
-def resolveP (ops : List (MetaOpP Fm Qm)) (M : List Nat) : Except Nat (List (MetaOp Fm Qm)) :=
-  resolveGo [] 0 ops M
+def resolveP (L : Logic5 Fm Qm) (ops : List (MetaOpP Fm Qm)) (M : List Nat) : Except Nat (List (MetaOp Fm Qm)) :=
+  resolveGo L [] 0 ops M
 
 def admissibleMP (L : Logic5 Fm Qm) (σ : State Fm Qm) (ops : List (MetaOpP Fm Qm)) (M : List Nat) : Bool :=
   admissible L σ (litsP L ops) M && decide (M.length = (ops.map MetaOpP.nMints).sum)
@@ -618,7 +661,7 @@ def admissibleMP (L : Logic5 Fm Qm) (σ : State Fm Qm) (ops : List (MetaOpP Fm Q
 def metaCommitP (L : Logic5 Fm Qm) (σ : State Fm Qm) (p : Nat) (ops : List (MetaOpP Fm Qm))
     (M : List Nat) : MRes Fm Qm :=
   if !admissibleMP L σ ops M then .inadmissible else
-  match resolveP ops M with
+  match resolveP L ops M with
   | .error i => .unauthorized i
   | .ok ops' => metaCommit L σ p ops'
 
@@ -885,5 +928,7 @@ def L5 (H : Str → Str) (cost : Formula → Struct → Params → Nat) : Logic5
   progOKQ := Query.progOK
   cvocab := fun φ => φ.args.isEmpty && φ.argRels.isEmpty && φ.mints.isEmpty && φ.wits.isEmpty
   stateC := Formula.stateC
+  renF := Formula.ren
+  renQ := Query.ren
 
 end Quintessence.C5

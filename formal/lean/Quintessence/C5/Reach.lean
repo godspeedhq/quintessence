@@ -62,6 +62,8 @@ def MetaOpP.ren5 (rF : Fm → Fm) (rC : Code Fm Qm → Code Fm Qm) (π : Nat →
   | .revoke g => .revoke (g.ren π)
   | .name s r => .name s (r.ren π)
   | .unname s => .unname s
+  | .installOpS code sub => .installOpS (rC code) (sub.map fun e => (π e.1, e.2.ren π))
+  | .installGuardS code sub g => .installGuardS (rF code) (sub.map fun e => (π e.1, e.2.ren π)) (g.ren π)
 
 theorem PH.res_ren5 (π : Nat → Nat) (prev : List (List Nat)) (x : PH) :
     PH.res (prev.map (List.map π)) (PH.ren π x) = (PH.res prev x).map π := by
@@ -82,6 +84,49 @@ theorem mapM_res_ren5 (π : Nat → Nat) (prev : List (List Nat)) : ∀ H : List
 
 theorem PH.lits_ren5 (π : Nat → Nat) (x : PH) : (PH.ren π x).lits = x.lits.map π := by cases x <;> rfl
 
+/-! ### Slot substitution under an injective renaming (phase 9, spec issue 32) -/
+
+theorem lookup_ren5 {π : Nat → Nat} (hπ : ∀ a b, π a = π b → a = b) (x : Nat) :
+    ∀ rs : List (Nat × Nat), (rs.map fun e => (π e.1, π e.2)).lookup (π x) = (rs.lookup x).map π
+  | [] => rfl
+  | (k, v) :: rs => by
+    by_cases h : x = k
+    · subst h; simp [List.lookup]
+    · have h' : π x ≠ π k := fun e => h (hπ _ _ e)
+      have ih := lookup_ren5 hπ x rs
+      have hb1 : (π x == π k) = false := by simp [h']
+      have hb2 : (x == k) = false := by simp [h]
+      simp only [List.map_cons, List.lookup, hb1, hb2]
+      exact ih
+
+theorem substF5_ren {π : Nat → Nat} (hπ : ∀ a b, π a = π b → a = b) (rs : List (Nat × Nat)) (x : Nat) :
+    π (substF5 rs x) = substF5 (rs.map fun e => (π e.1, π e.2)) (π x) := by
+  unfold substF5; rw [lookup_ren5 hπ x rs]; cases rs.lookup x <;> rfl
+
+theorem resSub5_ren (π : Nat → Nat) (prev : List (List Nat)) : ∀ sub : List (Nat × PH),
+    resSub5 (prev.map (List.map π)) (sub.map fun e => (π e.1, e.2.ren π)) =
+      (resSub5 prev sub).map (List.map fun e => (π e.1, π e.2))
+  | [] => rfl
+  | (k, x) :: sub => by
+    simp only [resSub5, List.map_cons, List.mapM_cons, PH.res_ren5] at *
+    have ih := resSub5_ren π prev sub
+    simp only [resSub5] at ih
+    rw [ih]
+    cases PH.res prev x <;> cases sub.mapM (fun e => (e.2.res prev).map (fun y => (e.1, y))) <;> rfl
+
+theorem subKeys5_ren (π : Nat → Nat) (sub : List (Nat × PH)) :
+    subKeys5 (sub.map fun e => (π e.1, e.2.ren π)) = (subKeys5 sub).map π := by
+  simp [subKeys5, List.map_map, Function.comp_def]
+
+theorem subLits5_ren (π : Nat → Nat) (sub : List (Nat × PH)) :
+    subLits5 (sub.map fun e => (π e.1, e.2.ren π)) = (subLits5 sub).map π := by
+  simp [subLits5, List.flatMap_map, List.map_flatMap, PH.lits_ren5]
+
+theorem filter_keys_ren5 {π : Nat → Nat} (hπ : ∀ a b, π a = π b → a = b) (l K : List Nat) :
+    (l.map π).filter (fun x => !decide (x ∈ K.map π)) = (l.filter fun x => !decide (x ∈ K)).map π := by
+  rw [List.filter_map]; congr 1; apply List.filter_congr; intro x _
+  simp only [Function.comp_apply, C43.mem_map_inj hπ]
+
 namespace LRen
 variable {L : Logic5 Fm Qm} {π : Nat → Nat} (R : LRen L π)
 
@@ -95,6 +140,14 @@ structure MetaOK : Prop where
   progOKQ : ∀ asig nW ars b q, L.progOKQ asig nW ars b (R.rQ q) = L.progOKQ asig nW ars b q
   cvocab : ∀ φ, L.cvocab (R.rF φ) = L.cvocab φ
   stateC : ∀ φ, L.stateC (R.rF φ) = L.stateC φ
+  /-- Phase 9 (spec issue 32): FS-6 item 37's slot substitution (`Logic5.renF`/`renQ`) is the
+  renaming's own action at π, composes, and reads only the Idents of its argument. -/
+  rF_eq : ∀ φ, R.rF φ = L.renF π φ
+  rQ_eq : ∀ q, R.rQ q = L.renQ π q
+  renF_comp : ∀ f g φ, L.renF g (L.renF f φ) = L.renF (g ∘ f) φ
+  renQ_comp : ∀ f g q, L.renQ g (L.renQ f q) = L.renQ (g ∘ f) q
+  renF_congr : ∀ f g φ, (∀ x ∈ L.idents φ, f x = g x) → L.renF f φ = L.renF g φ
+  renQ_congr : ∀ f g q, (∀ x ∈ L.identsQ q, f x = g x) → L.renQ f q = L.renQ g q
 
 /-- π on a resolved meta-operation (every Ident argument, minted or not). -/
 def mop : MetaOp Fm Qm → MetaOp Fm Qm
@@ -426,9 +479,28 @@ theorem metaCommit_ren (σ : State Fm Qm) (p : Nat) (ops : List (MetaOp Fm Qm)) 
       · rfl
       · simp only [mres, st, ws, List.flatMap_map, R.mints_ren, List.map_flatMap]
 
-omit hM hπ hG in
+omit hπ hG in
+/-- Slot substitution commutes with the renaming (FS-6 item 37 under π). -/
+theorem renF_comm {f g : Nat → Nat} (hfg : ∀ x, π (f x) = g (π x)) (φ : Fm) :
+    R.rF (L.renF f φ) = L.renF g (R.rF φ) := by
+  rw [hM.rF_eq, hM.rF_eq, hM.renF_comp, hM.renF_comp]
+  congr 1; funext x; exact hfg x
+
+omit hπ hG in
+theorem renQ_comm {f g : Nat → Nat} (hfg : ∀ x, π (f x) = g (π x)) (q : Qm) :
+    R.rQ (L.renQ f q) = L.renQ g (R.rQ q) := by
+  rw [hM.rQ_eq, hM.rQ_eq, hM.renQ_comp, hM.renQ_comp]
+  congr 1; funext x; exact hfg x
+
+omit hπ hG in
+theorem code_subst_ren {f g : Nat → Nat} (hfg : ∀ x, π (f x) = g (π x)) (c : Code Fm Qm) :
+    R.code (Code.subst L f c) = Code.subst L g (R.code c) := by
+  obtain ⟨A, W, Rd, Ws, β, G, N, Dl, In, Out⟩ := c
+  simp only [Code.subst, code, List.map_map, Function.comp_def, hfg, R.renF_comm hM hfg, R.renQ_comm hM hfg]
+
+omit hG in
 theorem resolveOne_ren (prev : List (List Nat)) (mine : List Nat) (op : MetaOpP Fm Qm) :
-    resolveOne (prev.map (List.map π)) (mine.map π) (R.mopP op) = (resolveOne prev mine op).map R.mop := by
+    resolveOne L (prev.map (List.map π)) (mine.map π) (R.mopP op) = (resolveOne L prev mine op).map R.mop := by
   cases op with
   | register sorts mode => rfl
   | installOp code => rcases mine with _ | ⟨a, _ | ⟨b, t⟩⟩ <;> rfl
@@ -455,46 +527,73 @@ theorem resolveOne_ren (prev : List (List Nat)) (mine : List Nat) (op : MetaOpP 
   | revoke g => simp only [resolveOne, mopP, MetaOpP.ren5, PH.res_ren5]; cases PH.res prev g <;> rfl
   | name s r => simp only [resolveOne, mopP, MetaOpP.ren5, PH.res_ren5]; cases PH.res prev r <;> rfl
   | unname s => rfl
+  | installOpS code sub =>
+    rcases mine with _ | ⟨a, _ | ⟨b, t⟩⟩
+    · rfl
+    · simp only [resolveOne, mopP, MetaOpP.ren5, List.map_cons, List.map_nil, resSub5_ren]
+      cases resSub5 prev sub with
+      | none => rfl
+      | some rs =>
+        simp only [Option.map_some, mop, R.code_subst_ren hM (substF5_ren hπ rs)]
+    · rfl
+  | installGuardS code sub g =>
+    rcases mine with _ | ⟨a, _ | ⟨b, t⟩⟩
+    · rfl
+    · simp only [resolveOne, mopP, MetaOpP.ren5, List.map_cons, List.map_nil, resSub5_ren, PH.res_ren5]
+      cases resSub5 prev sub with
+      | none => rfl
+      | some rs =>
+        cases PH.res prev g with
+        | none => rfl
+        | some g' => simp only [Option.map_some, Option.bind_some, mop, R.renF_comm hM (substF5_ren hπ rs)]
+    · rfl
 
 omit hM hπ hG in
 theorem nMints_ren (op : MetaOpP Fm Qm) : (R.mopP op).nMints = op.nMints := by
   cases op <;> rfl
 
-omit hM hπ hG in
+omit hG in
 theorem resolveGo_ren : ∀ (ops : List (MetaOpP Fm Qm)) (prev : List (List Nat)) (i : Nat) (M : List Nat),
-    resolveGo (prev.map (List.map π)) i (ops.map R.mopP) (M.map π) =
-      (resolveGo prev i ops M).map (List.map R.mop)
+    resolveGo L (prev.map (List.map π)) i (ops.map R.mopP) (M.map π) =
+      (resolveGo L prev i ops M).map (List.map R.mop)
   | [], _, _, _ => rfl
   | op :: ops, prev, i, M => by
-    simp only [List.map_cons, resolveGo, R.nMints_ren, ← List.map_take, ← List.map_drop, R.resolveOne_ren]
-    cases resolveOne prev (M.take op.nMints) op with
+    simp only [List.map_cons, resolveGo, R.nMints_ren, ← List.map_take, ← List.map_drop, R.resolveOne_ren hM hπ]
+    cases resolveOne L prev (M.take op.nMints) op with
     | none => rfl
     | some op' =>
       simp only [Option.map_some]
       rw [show prev.map (List.map π) ++ [(M.take op.nMints).map π] =
           (prev ++ [M.take op.nMints]).map (List.map π) by simp, resolveGo_ren ops]
-      cases resolveGo (prev ++ [M.take op.nMints]) (i + 1) ops (M.drop op.nMints) <;> rfl
+      cases resolveGo L (prev ++ [M.take op.nMints]) (i + 1) ops (M.drop op.nMints) <;> rfl
 
-omit hM hπ hG in
+omit hG in
 theorem resolveP_ren (ops : List (MetaOpP Fm Qm)) (M : List Nat) :
-    resolveP (ops.map R.mopP) (M.map π) = (resolveP ops M).map (List.map R.mop) :=
-  R.resolveGo_ren ops [] 0 M
+    resolveP L (ops.map R.mopP) (M.map π) = (resolveP L ops M).map (List.map R.mop) :=
+  R.resolveGo_ren hM hπ ops [] 0 M
 
-omit hM hπ hG in
+omit hM hG in
 theorem litIdents_ren (op : MetaOpP Fm Qm) : (R.mopP op).litIdents L = (op.litIdents L).map π := by
-  cases op <;> simp [mopP, MetaOpP.ren5, MetaOpP.litIdents, PH.lits_ren5, R.codeIdents_ren, R.idents,
+  cases op with
+  | installOpS code sub =>
+    simp only [mopP, MetaOpP.ren5, MetaOpP.litIdents, R.codeIdents_ren, subKeys5_ren, subLits5_ren,
+      filter_keys_ren5 hπ, List.map_append]
+  | installGuardS code sub g =>
+    simp only [mopP, MetaOpP.ren5, MetaOpP.litIdents, R.idents, subKeys5_ren, subLits5_ren, PH.lits_ren5,
+      filter_keys_ren5 hπ, List.map_append]
+  | _ => simp [mopP, MetaOpP.ren5, MetaOpP.litIdents, PH.lits_ren5, R.codeIdents_ren, R.idents,
     List.flatMap_map, List.map_flatMap]
 
-omit hM hπ hG in
+omit hM hG in
 theorem litsP_ren (ops : List (MetaOpP Fm Qm)) : litsP L (ops.map R.mopP) = (litsP L ops).map π := by
   unfold litsP
-  rw [List.flatMap_map]; simp only [R.litIdents_ren]; rw [← List.map_flatMap]
+  rw [List.flatMap_map]; simp only [R.litIdents_ren hπ]; rw [← List.map_flatMap]
 
 omit hM in
 theorem admissibleMP_ren (σ : State Fm Qm) (ops : List (MetaOpP Fm Qm)) (M : List Nat) :
     admissibleMP L (R.st σ) (ops.map R.mopP) (M.map π) = admissibleMP L σ ops M := by
   unfold admissibleMP
-  rw [R.litsP_ren, R.admissible_ren hπ hG, List.length_map, List.map_map]
+  rw [R.litsP_ren hπ, R.admissible_ren hπ hG, List.length_map, List.map_map]
   simp only [Function.comp_def, R.nMints_ren]
 
 /-- **MC-T2c for meta-commits (RC-11, meta half), exact form**, for any logic with a
@@ -502,11 +601,11 @@ meta-compatible renaming. -/
 theorem metaCommitP_ren (σ : State Fm Qm) (p : Nat) (ops : List (MetaOpP Fm Qm)) (M : List Nat) :
     metaCommitP L (R.st σ) p (ops.map R.mopP) (M.map π) = R.mres (metaCommitP L σ p ops M) := by
   unfold metaCommitP
-  rw [R.admissibleMP_ren hπ hG, R.resolveP_ren]
+  rw [R.admissibleMP_ren hπ hG, R.resolveP_ren hM hπ]
   cases admissibleMP L σ ops M
   · rfl
   · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-    cases resolveP ops M with
+    cases resolveP L ops M with
     | error i => rfl
     | ok ops' => exact R.metaCommit_ren hM hπ hG σ p ops'
 
@@ -544,6 +643,58 @@ end Commit
 end LRen
 
 /-! ## The L₅ instance: every 𝓛0 test reads no Ident -/
+
+/-! ### L₅ renaming reads only Idents (phase 9: `MetaOK.renF_congr`) -/
+
+section Congr5
+variable {f g : Nat → Nat}
+
+theorem Val.ren_congr5 {v : Val} (h : ∀ i ∈ v.ident?.toList, f i = g i) : v.ren f = v.ren g := by
+  cases v <;> simp_all [Val.ren, Val.ident?]
+
+theorem Term.ren_congr5 (t : Term) (h : ∀ v ∈ t.consts, v.ren f = v.ren g) : Term.ren f t = Term.ren g t := by
+  induction t <;> simp_all [Term.ren, Term.consts]
+
+theorem Terms.ren_congr5 {ts : List Term} (h : ∀ v ∈ Terms.consts ts, v.ren f = v.ren g) :
+    ts.map (Term.ren f) = ts.map (Term.ren g) :=
+  List.map_congr_left fun t ht => Term.ren_congr5 t fun v hv => h v (List.mem_flatMap.2 ⟨t, ht, hv⟩)
+
+theorem Terms.ren_congr5' {ts : List Term} (h : ∀ v ∈ Terms.consts ts, v.ren f = v.ren g) :
+    ∀ t ∈ ts, Term.ren f t = Term.ren g t :=
+  fun t ht => Term.ren_congr5 t fun v hv => h v (List.mem_flatMap.2 ⟨t, ht, hv⟩)
+
+theorem Formula.ren_congr5 (φ : Formula) (hr : ∀ r ∈ φ.refs, r.ren f = r.ren g)
+    (hc : ∀ v ∈ φ.consts, v.ren f = v.ren g) : Formula.ren f φ = Formula.ren g φ := by
+  induction φ <;> simp_all [Formula.ren, Formula.refs, Formula.consts, Terms.consts, List.mem_append,
+    List.mem_flatMap]
+  all_goals (repeat' apply And.intro)
+  all_goals (try intro t ht)
+  all_goals (apply Term.ren_congr5; intro v hv
+             first | (apply hc <;> simp [hv]) | (apply hc <;> assumption) | (apply hc; exact ⟨_, ht, hv⟩)
+                   | (apply hc; simp [hv, ht]) | (apply hc; exact Or.inr ⟨_, ht, hv⟩) | (apply hc; exact Or.inl ⟨_, ht, hv⟩) | (apply hc; exact Or.inr (Or.inl ⟨_, ht, hv⟩)) | (apply hc; exact Or.inr (Or.inr ⟨_, ht, hv⟩)))
+
+theorem Ref.ren_congr5 {r : Ref} (h : f r.head = g r.head) : r.ren f = r.ren g := by
+  cases r <;> simp_all [Ref.ren, Ref.head]
+
+theorem Formula.ren_congrI5 (φ : Formula) (h : ∀ i ∈ Formula.idents φ, f i = g i) :
+    Formula.ren f φ = Formula.ren g φ :=
+  Formula.ren_congr5 φ (fun r hr => Ref.ren_congr5 (h _ (List.mem_append_left _ (List.mem_map_of_mem hr))))
+    (fun v hv => Val.ren_congr5 fun i hi => h i (List.mem_append_right _
+      (List.mem_filterMap.2 ⟨v, hv, by simpa using hi⟩)))
+
+theorem Query.ren_congrI5 (q : Query) (h : ∀ i ∈ Query.idents q, f i = g i) :
+    Query.ren f q = Query.ren g q := by
+  obtain ⟨xs, out, φ⟩ := q
+  have hφ : Formula.ren f φ = Formula.ren g φ :=
+    Formula.ren_congr5 φ (fun r hr => Ref.ren_congr5 (h _ (List.mem_append_left _ (List.mem_map_of_mem hr))))
+      (fun v hv => Val.ren_congr5 fun i hi => h i (List.mem_append_right _
+        (List.mem_filterMap.2 ⟨v, List.mem_append_left _ hv, by simpa using hi⟩)))
+  have ho : out.map (Term.ren f) = out.map (Term.ren g) :=
+    Terms.ren_congr5 fun v hv => Val.ren_congr5 fun i hi => h i (List.mem_append_right _
+      (List.mem_filterMap.2 ⟨v, List.mem_append_right _ hv, by simpa using hi⟩))
+  simp only [Query.ren, hφ, ho]
+
+end Congr5
 
 section L5Syn
 variable {π : Nat → Nat}
@@ -613,6 +764,12 @@ theorem metaOK_L5 {π : Nat → Nat} (hπ : ∀ a b, π a = π b → a = b) (H :
   progOKQ asig nW ars b q := Query.progOK_ren5 asig nW ars b q
   cvocab φ := by simp [renL5, L5]
   stateC φ := Formula.stateC_ren5 φ
+  rF_eq φ := rfl
+  rQ_eq q := rfl
+  renF_comp f g φ := Formula.ren_comp5 f g φ
+  renQ_comp f g q := Query.ren_comp5 f g q
+  renF_congr f g φ h := Formula.ren_congrI5 φ h
+  renQ_congr f g q h := Query.ren_congrI5 q h
 
 theorem metaOK_L5E {π : Nat → Nat} (hπ : ∀ a b, π a = π b → a = b) (H : Str → Str) :
     (renL5E hπ H).MetaOK := metaOK_L5 hπ H _ _

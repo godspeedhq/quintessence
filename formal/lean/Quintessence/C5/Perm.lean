@@ -124,7 +124,7 @@ theorem metaCommit_ok5 {L : Logic5 Fm Qm} {σ σ' : State Fm Qm} {p : Nat} {ops 
 
 theorem metaCommitP_ok5 {L : Logic5 Fm Qm} {σ σ' : State Fm Qm} {p : Nat} {ops : List (MetaOpP Fm Qm)}
     {M M' : List Nat} (h : metaCommitP L σ p ops M = .ok σ' M') :
-    ∃ ops', resolveP ops M = .ok ops' ∧ metaCommit L σ p ops' = .ok σ' M' := by
+    ∃ ops', resolveP L ops M = .ok ops' ∧ metaCommit L σ p ops' = .ok σ' M' := by
   unfold metaCommitP at h
   split at h
   · cases h
@@ -261,7 +261,7 @@ theorem sovereignty5 (L : Logic5 Fm Qm) (σ : State Fm Qm) {g : Nat} {e : GrantP
       simp [admissibleM, fresh, MetaOp.mints]
     have hadmP : admissibleMP L σ [(MetaOpP.revoke (.lit g) : MetaOpP Fm Qm)] [] = true := by
       simp [admissibleMP, admissible, fresh, MetaOpP.nMints]
-    have hres : resolveP [(MetaOpP.revoke (.lit g) : MetaOpP Fm Qm)] [] = .ok [.revoke g] := rfl
+    have hres : resolveP L [(MetaOpP.revoke (.lit g) : MetaOpP Fm Qm)] [] = .ok [.revoke g] := rfl
     simp only [metaCommitP, hadmP, hres, Bool.not_true, Bool.false_eq_true, ite_false]
     simp only [metaCommit, hadm, Bool.not_true, Bool.false_eq_true, ite_false, applyOps, applyOp, hg,
       hrev, decide_true, Bool.and_true, ite_true]

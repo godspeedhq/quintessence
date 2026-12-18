@@ -195,8 +195,8 @@ theorem metaCommit_ok {L : Logic5 Fm Qm} {σ σ' : State Fm Qm} {p : Nat} {ops :
 
 /-! ## Placeholder resolution (C-6-PH) -/
 
-theorem resolveOne_mints' {prev : List (List Nat)} {mine : List Nat} {op : MetaOpP Fm Qm}
-    {op' : MetaOp Fm Qm} (h : resolveOne prev mine op = some op') (hl : mine.length = op.nMints) :
+theorem resolveOne_mints' {L : Logic5 Fm Qm} {prev : List (List Nat)} {mine : List Nat} {op : MetaOpP Fm Qm}
+    {op' : MetaOp Fm Qm} (h : resolveOne L prev mine op = some op') (hl : mine.length = op.nMints) :
     op'.mints = mine := by
   cases op with
   | register sorts mode => simp only [resolveOne, Option.some.injEq] at h; subst h; rfl
@@ -232,9 +232,18 @@ theorem resolveOne_mints' {prev : List (List Nat)} {mine : List Nat} {op : MetaO
   | unname s =>
     simp only [MetaOpP.nMints, List.length_eq_zero_iff] at hl; subst hl
     simp only [resolveOne, Option.some.injEq] at h; subst h; rfl
+  | installOpS code sub =>
+    simp only [resolveOne] at h; split at h
+    · obtain ⟨_, _, rfl⟩ := Option.map_eq_some_iff.1 h; rfl
+    · cases h
+  | installGuardS code sub g =>
+    simp only [resolveOne] at h; split at h
+    · simp only [Option.bind_eq_some_iff] at h
+      obtain ⟨_, _, h⟩ := h; obtain ⟨_, _, rfl⟩ := Option.map_eq_some_iff.1 h; rfl
+    · cases h
 
-theorem resolveGo_mints : ∀ (ops : List (MetaOpP Fm Qm)) (prev : List (List Nat)) (i : Nat)
-    (M : List Nat) (ops' : List (MetaOp Fm Qm)), resolveGo prev i ops M = .ok ops' →
+theorem resolveGo_mints {L : Logic5 Fm Qm} : ∀ (ops : List (MetaOpP Fm Qm)) (prev : List (List Nat)) (i : Nat)
+    (M : List Nat) (ops' : List (MetaOp Fm Qm)), resolveGo L prev i ops M = .ok ops' →
     M.length = (ops.map MetaOpP.nMints).sum → ops'.flatMap MetaOp.mints = M := by
   intro ops
   induction ops with
@@ -259,8 +268,8 @@ theorem resolveGo_mints : ∀ (ops : List (MetaOpP Fm Qm)) (prev : List (List Na
 
 /-- Resolution preserves the mint list: the resolved batch mints exactly `M`, in
 operation order (given the syntactic length). -/
-theorem resolveP_mints {ops : List (MetaOpP Fm Qm)} {M : List Nat} {ops' : List (MetaOp Fm Qm)}
-    (h : resolveP ops M = .ok ops') (hl : M.length = (ops.map MetaOpP.nMints).sum) :
+theorem resolveP_mints {L : Logic5 Fm Qm} {ops : List (MetaOpP Fm Qm)} {M : List Nat} {ops' : List (MetaOp Fm Qm)}
+    (h : resolveP L ops M = .ok ops') (hl : M.length = (ops.map MetaOpP.nMints).sum) :
     ops'.flatMap MetaOp.mints = M :=
   resolveGo_mints ops [] 0 M ops' h hl
 
@@ -273,7 +282,7 @@ theorem admissibleMP_iff {L : Logic5 Fm Qm} {σ : State Fm Qm} {ops : List (Meta
 resolved batch admitted, minting exactly `M`. -/
 theorem metaCommitP_ok {L : Logic5 Fm Qm} {σ σ' : State Fm Qm} {p : Nat} {ops : List (MetaOpP Fm Qm)}
     {M M' : List Nat} (h : metaCommitP L σ p ops M = .ok σ' M') :
-    ∃ ops', resolveP ops M = .ok ops' ∧ metaCommit L σ p ops' = .ok σ' M' ∧ M' = M ∧
+    ∃ ops', resolveP L ops M = .ok ops' ∧ metaCommit L σ p ops' = .ok σ' M' ∧ M' = M ∧
       admissibleMP L σ ops M = true := by
   unfold metaCommitP at h
   split at h

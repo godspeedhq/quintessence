@@ -205,7 +205,107 @@ theorem mintRenaming (hπ : ∀ a b, π a = π b → a = b) (hG : ∀ i ∈ gene
   have := R.invoke_ren hπ hG σ p o args w zf zf' hz
   rwa [hst, ho, ha, hw] at this
 
-theorem mopP_fix {op : MetaOpP Fm Qm} (h : ∀ i ∈ op.litIdents L, π i = i) : R.mopP op = op := by
+/-! ### Slot alpha-conversion (phase 9, spec issue 32; C-4.12 `C45.Acc.resolveR_slot_alpha`)
+
+A batch placeholder's slot name inside a code or constraint is not a literal (FS-0), so ζ need not
+fix it; resolution substitutes it away, so renaming the slot names gives the same resolved batch. -/
+
+omit hF in
+theorem lookup_keyren5 (hπ : ∀ a b, π a = π b → a = b) (x : Nat) :
+    ∀ rs : List (Nat × Nat), (rs.map fun e => (π e.1, e.2)).lookup (π x) = rs.lookup x
+  | [] => rfl
+  | (k, v) :: rs => by
+    by_cases h : x = k
+    · subst h; simp [List.lookup]
+    · have h' : π x ≠ π k := fun e => h (hπ _ _ e)
+      have hb1 : (π x == π k) = false := by simp [h']
+      have hb2 : (x == k) = false := by simp [h]
+      simp only [List.map_cons, List.lookup, hb1, hb2]
+      exact lookup_keyren5 hπ x rs
+
+omit hF in
+theorem lookup_none5 {x : Nat} : ∀ {rs : List (Nat × Nat)}, rs.lookup x = none → x ∉ rs.map Prod.fst
+  | [], _ => by simp
+  | (k, v) :: rs, h => by
+    by_cases hx : x = k
+    · subst hx; simp [List.lookup] at h
+    · have hb : (x == k) = false := by simp [hx]
+      simp only [List.lookup, hb] at h
+      simp only [List.map_cons, List.mem_cons, hx, false_or]
+      exact lookup_none5 h
+
+omit hF in
+theorem resSub5_keys {prev : List (List Nat)} : ∀ {sub : List (Nat × PH)} {rs : List (Nat × Nat)},
+    resSub5 prev sub = some rs → rs.map Prod.fst = subKeys5 sub
+  | [], rs, h => by simp only [resSub5, List.mapM_nil, Option.pure_def, Option.some.injEq] at h; subst h; rfl
+  | (k, x) :: sub, rs, h => by
+    simp only [resSub5, List.mapM_cons] at h
+    cases hx : PH.res prev x with
+    | none => simp [hx] at h
+    | some y =>
+      cases hs : sub.mapM (fun e => (e.2.res prev).map (fun y => (e.1, y))) with
+      | none => simp [hx, hs] at h
+      | some rs' =>
+        have h' : (k, y) :: rs' = rs := by simpa [hx, hs] using h
+        subst h'
+        simp only [List.map_cons, subKeys5]
+        rw [show rs'.map Prod.fst = subKeys5 sub from resSub5_keys (by simpa [resSub5] using hs)]; rfl
+
+omit hF in
+theorem resSub5_keyren (ζ : Nat → Nat) (prev : List (List Nat)) : ∀ sub : List (Nat × PH),
+    resSub5 prev (sub.map fun e => (ζ e.1, e.2)) = (resSub5 prev sub).map (List.map fun e => (ζ e.1, e.2))
+  | [] => rfl
+  | (k, x) :: sub => by
+    have ih := resSub5_keyren ζ prev sub
+    simp only [resSub5] at ih ⊢
+    simp only [List.map_cons, List.mapM_cons, ih]
+    cases PH.res prev x <;> cases sub.mapM (fun e => (e.2.res prev).map (fun y => (e.1, y))) <;> rfl
+
+omit hF in
+theorem substF5_alpha (hπ : ∀ a b, π a = π b → a = b) {prev : List (List Nat)} {sub : List (Nat × PH)}
+    {rs : List (Nat × Nat)} (hrs : resSub5 prev sub = some rs) {x : Nat} (hx : x ∉ subKeys5 sub → π x = x) :
+    substF5 (rs.map fun e => (π e.1, e.2)) (π x) = substF5 rs x := by
+  unfold substF5
+  rw [lookup_keyren5 hπ x rs]
+  cases hl : rs.lookup x with
+  | some y => rfl
+  | none =>
+    have := lookup_none5 hl
+    rw [resSub5_keys hrs] at this
+    exact hx this
+
+omit hF in
+theorem subst_code_alpha (hM : R.MetaOK) {f f' : Nat → Nat} {c : Code Fm Qm}
+    (h : ∀ i ∈ c.idents L, f' (π i) = f i) : Code.subst L f' (R.code c) = Code.subst L f c := by
+  have hF' : ∀ φ, (∀ i ∈ L.idents φ, f' (π i) = f i) → L.renF f' (R.rF φ) = L.renF f φ := fun φ hφ => by
+    rw [hM.rF_eq, hM.renF_comp]; exact hM.renF_congr _ _ φ hφ
+  have hQ' : ∀ q, (∀ i ∈ L.identsQ q, f' (π i) = f i) → L.renQ f' (R.rQ q) = L.renQ f q := fun q hq => by
+    rw [hM.rQ_eq, hM.renQ_comp]; exact hM.renQ_congr _ _ q hq
+  obtain ⟨A, W, Rd, Ws, β, G, N, Dl, In, Out⟩ := c
+  simp only [Code.idents, List.mem_append, List.mem_flatMap, List.mem_cons] at h
+  simp only [Code.subst, code, List.map_map, Code.mk.injEq]
+  refine ⟨trivial, List.map_congr_left fun i hi => h i ?_, List.map_congr_left fun i hi => h i ?_, trivial, trivial,
+    List.map_congr_left fun e he => Prod.ext rfl (hF' e.2 fun i hi => h i ?_),
+    List.map_congr_left fun q hq => hQ' q fun i hi => h i ?_,
+    List.map_congr_left fun e he => Prod.ext (h _ ?_) (hQ' e.2 fun i hi => h i ?_),
+    List.map_congr_left fun e he => Prod.ext (h _ ?_) (hQ' e.2 fun i hi => h i ?_),
+    List.map_congr_left fun q hq => hQ' q fun i hi => h i ?_⟩
+  · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl hi)))))
+  · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr hi)))))
+  · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr ⟨e, he, hi⟩))))
+  · exact Or.inl (Or.inl (Or.inl (Or.inr ⟨q, hq, hi⟩)))
+  · exact Or.inl (Or.inl (Or.inr ⟨e, he, Or.inl rfl⟩))
+  · exact Or.inl (Or.inl (Or.inr ⟨e, he, Or.inr hi⟩))
+  · exact Or.inl (Or.inr ⟨e, he, Or.inl rfl⟩)
+  · exact Or.inl (Or.inr ⟨e, he, Or.inr hi⟩)
+  · exact Or.inr ⟨q, hq, hi⟩
+
+/-- **Slot alpha for one operation** (C-4.12 `resolveR_slot_alpha`, one step): if π fixes the
+operation's literals, `π·op` resolves exactly as `op` (π may move slot names). Before phase 9 this
+was `mopP_fix` (`π·op = op`), which is false for an operation with slots. -/
+theorem resolveOne_fix (hM : R.MetaOK) (hπ : ∀ a b, π a = π b → a = b) {op : MetaOpP Fm Qm}
+    (h : ∀ i ∈ op.litIdents L, π i = i) (prev : List (List Nat)) (mine : List Nat) :
+    resolveOne L prev mine (R.mopP op) = resolveOne L prev mine op := by
   cases op with
   | register sorts mode => rfl
   | installOp code => simp only [mopP, MetaOpP.ren5, code_fix hF h]
@@ -225,17 +325,70 @@ theorem mopP_fix {op : MetaOpP Fm Qm} (h : ∀ i ∈ op.litIdents L, π i = i) :
   | revoke g => simp only [mopP, MetaOpP.ren5, PH.ren_fix5 h]
   | name s r => simp only [mopP, MetaOpP.ren5, PH.ren_fix5 h]
   | unname s => rfl
+  | installOpS code sub =>
+    simp only [MetaOpP.litIdents, List.mem_append, List.mem_filter, subLits5, List.mem_flatMap] at h
+    have hsub : (sub.map fun e => (π e.1, e.2.ren π)) = sub.map fun e => (π e.1, e.2) :=
+      List.map_congr_left fun e he => by rw [PH.ren_fix5 fun i hi => h i (Or.inr ⟨e, he, hi⟩)]
+    rcases mine with _ | ⟨a, _ | ⟨b, t⟩⟩
+    · rfl
+    · simp only [mopP, MetaOpP.ren5, resolveOne, hsub, resSub5_keyren]
+      cases hrs : resSub5 prev sub with
+      | none => rfl
+      | some rs =>
+        simp only [Option.map_some]
+        rw [subst_code_alpha hM fun i hi => substF5_alpha hπ hrs fun hk =>
+          h i (Or.inl ⟨hi, by simpa using hk⟩)]
+    · rfl
+  | installGuardS κ sub g =>
+    simp only [MetaOpP.litIdents, List.mem_append, List.mem_filter, subLits5, List.mem_flatMap] at h
+    have hsub : (sub.map fun e => (π e.1, e.2.ren π)) = sub.map fun e => (π e.1, e.2) :=
+      List.map_congr_left fun e he => by rw [PH.ren_fix5 fun i hi => h i (Or.inl (Or.inr ⟨e, he, hi⟩))]
+    rcases mine with _ | ⟨a, _ | ⟨b, t⟩⟩
+    · rfl
+    · simp only [mopP, MetaOpP.ren5, resolveOne, hsub, resSub5_keyren, PH.ren_fix5 fun i hi => h i (Or.inr hi)]
+      cases hrs : resSub5 prev sub with
+      | none => rfl
+      | some rs =>
+        simp only [Option.map_some, Option.bind_some]
+        have : L.renF (substF5 (rs.map fun e => (π e.1, e.2))) (R.rF κ) = L.renF (substF5 rs) κ := by
+          rw [hM.rF_eq, hM.renF_comp]
+          exact hM.renF_congr _ _ κ fun i hi => substF5_alpha hπ hrs fun hk =>
+            h i (Or.inl (Or.inl ⟨hi, by simpa using hk⟩))
+        rw [this]
+    · rfl
+
+theorem resolveGo_fix (hM : R.MetaOK) (hπ : ∀ a b, π a = π b → a = b) :
+    ∀ (ops : List (MetaOpP Fm Qm)), (∀ i ∈ litsP L ops, π i = i) →
+      ∀ (prev : List (List Nat)) (k : Nat) (M : List Nat),
+      resolveGo L prev k (ops.map R.mopP) M = resolveGo L prev k ops M
+  | [], _, _, _, _ => rfl
+  | op :: ops, h, prev, k, M => by
+    have h1 : ∀ i ∈ op.litIdents L, π i = i := fun i hi => h i (by simp [litsP, hi])
+    have h2 : ∀ i ∈ litsP L ops, π i = i := fun i hi => h i (by
+      simp only [litsP, List.flatMap_cons, List.mem_append] at hi ⊢; exact Or.inr hi)
+    simp only [List.map_cons, resolveGo, R.nMints_ren, resolveOne_fix hF hM hπ h1, resolveGo_fix hM hπ ops h2]
+
+/-- **Slot alpha for a meta-commit** (C-4.12 `metaCommitR_slot_alpha`): if π fixes `litsP ops`,
+`π·ops` and `ops` give the same result for every mint list. -/
+theorem metaCommitP_slot_alpha (hM : R.MetaOK) (hπ : ∀ a b, π a = π b → a = b) (σ : State Fm Qm) (p : Nat)
+    (ops : List (MetaOpP Fm Qm)) (M : List Nat) (h : ∀ i ∈ litsP L ops, π i = i) :
+    metaCommitP L σ p (ops.map R.mopP) M = metaCommitP L σ p ops M := by
+  have hl : litsP L (ops.map R.mopP) = litsP L ops := by rw [R.litsP_ren hπ]; exact map_self5 h
+  have hn : ((ops.map R.mopP).map MetaOpP.nMints).sum = (ops.map MetaOpP.nMints).sum := by
+    simp only [List.map_map, Function.comp_def, R.nMints_ren]
+  unfold metaCommitP admissibleMP resolveP
+  rw [hl, hn, resolveGo_fix hF hM hπ ops h]
 
 /-- **RC-10 / MC-T2b(a), meta-commits: mint renaming.** If ζ (injective, fixing `Gen`) fixes
 `σ.alloc`, `live(σ.F)` and `litsP ops`, then the mint list `ζ·M` gives the ζ-image of the result
-of `M`. -/
+of `M`. (Phase 9: ζ need not fix slot names inside codes or constraints; `metaCommitP_slot_alpha`.) -/
 theorem mintRenamingMeta (hM : R.MetaOK) (hπ : ∀ a b, π a = π b → a = b) (hG : ∀ i ∈ genesisIds, π i = i)
     (σ : State Fm Qm) (p : Nat) (ops : List (MetaOpP Fm Qm)) (M : List Nat)
     (hfix : ∀ i ∈ σ.alloc ++ live L σ.F ++ litsP L ops, π i = i) :
     metaCommitP L σ p ops (M.map π) = R.mres (metaCommitP L σ p ops M) := by
   have hst : R.st σ = σ := st_fix hF fun i hi => hfix i (List.mem_append_left _ hi)
-  have hops : ops.map R.mopP = ops := map_self5 fun op hop => mopP_fix hF fun i hi =>
-    hfix i (List.mem_append_right _ (List.mem_flatMap.2 ⟨op, hop, hi⟩))
+  have hops : ∀ M', metaCommitP L σ p (ops.map R.mopP) M' = metaCommitP L σ p ops M' := fun M' =>
+    metaCommitP_slot_alpha hF hM hπ σ p ops M' fun i hi => hfix i (List.mem_append_right _ hi)
   have := R.metaCommitP_ren hM hπ hG σ p ops M
   rwa [hst, hops] at this
 

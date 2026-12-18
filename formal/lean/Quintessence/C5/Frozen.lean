@@ -608,7 +608,7 @@ theorem sovereignty (L : Logic5 Fm Qm) (σ : State Fm Qm) {g : Nat} {e : GrantP}
       simp [admissibleM, fresh, MetaOp.mints]
     have hadmP : admissibleMP L σ [(MetaOpP.revoke (.lit g) : MetaOpP Fm Qm)] [] = true := by
       simp [admissibleMP, admissible, fresh, MetaOpP.nMints]
-    have hres : resolveP [(MetaOpP.revoke (.lit g) : MetaOpP Fm Qm)] [] = .ok [.revoke g] := rfl
+    have hres : resolveP L [(MetaOpP.revoke (.lit g) : MetaOpP Fm Qm)] [] = .ok [.revoke g] := rfl
     simp only [metaCommitP, hadmP, hres, Bool.not_true, Bool.false_eq_true, ite_false]
     simp only [metaCommit, hadm, Bool.not_true, Bool.false_eq_true, ite_false, applyOps, applyOp, hg,
       hrev, decide_true, Bool.and_true, ite_true]
@@ -707,7 +707,7 @@ theorem removal_admitted (L : Logic5 Fm Qm) (σ : State Fm Qm) {c q g : Nat} {κ
     simp [admissibleM, fresh, MetaOp.mints]
   have hadmP : admissibleMP L σ [(MetaOpP.removeGuard (.lit c) : MetaOpP Fm Qm)] [] = true := by
     simp [admissibleMP, admissible, fresh, MetaOpP.nMints]
-  have hres : resolveP [(MetaOpP.removeGuard (.lit c) : MetaOpP Fm Qm)] [] = .ok [.removeGuard c] := rfl
+  have hres : resolveP L [(MetaOpP.removeGuard (.lit c) : MetaOpP Fm Qm)] [] = .ok [.removeGuard c] := rfl
   simp only [metaCommitP, hadmP, hres, Bool.not_true, Bool.false_eq_true, ite_false]
   simp only [metaCommit, hadm, Bool.not_true, Bool.false_eq_true, ite_false, applyOps, applyOp, hf, hc,
     ite_true]
@@ -730,7 +730,7 @@ theorem removal_by_grantor (L : Logic5 Fm Qm) (σ : State Fm Qm) {c q g p : Nat}
     simp [admissibleM, fresh, MetaOp.mints]
   have hadmP : admissibleMP L σ [(MetaOpP.removeGuard (.lit c) : MetaOpP Fm Qm)] [] = true := by
     simp [admissibleMP, admissible, fresh, MetaOpP.nMints]
-  have hres : resolveP [(MetaOpP.removeGuard (.lit c) : MetaOpP Fm Qm)] [] = .ok [.removeGuard c] := rfl
+  have hres : resolveP L [(MetaOpP.removeGuard (.lit c) : MetaOpP Fm Qm)] [] = .ok [.removeGuard c] := rfl
   simp only [metaCommitP, hadmP, hres, Bool.not_true, Bool.false_eq_true, ite_false]
   simp only [metaCommit, hadm, Bool.not_true, Bool.false_eq_true, ite_false, applyOps, applyOp, hf, hc,
     ite_true]
@@ -758,7 +758,7 @@ theorem no_store_wide_brick (L : Logic5 Fm Qm) (σ : State Fm Qm) : ∃ σ', Ste
     Step.mc 0 [.register [[]] .owner] [z] ?_, ?_⟩
   · have hadmP : admissibleMP L σ [(MetaOpP.register [[]] .owner : MetaOpP Fm Qm)] [z] = true := by
       simp [admissibleMP, admissible, fresh, MetaOpP.nMints, litsP, MetaOpP.litIdents, hz, hzl]
-    have hres : resolveP [(MetaOpP.register [[]] .owner : MetaOpP Fm Qm)] [z] =
+    have hres : resolveP L [(MetaOpP.register [[]] .owner : MetaOpP Fm Qm)] [z] =
         .ok [.register [z] [[]] .owner] := rfl
     simp only [metaCommitP, hadmP, hres, Bool.not_true, Bool.false_eq_true, ite_false]
     simp [metaCommit, admissibleM, applyOps, applyOp, fresh, hz, MetaOp.mints, installFails, guardIdx]

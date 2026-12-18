@@ -21,8 +21,11 @@ import Quintessence.C5.InvType
 import Quintessence.C5.Vec5
 import Quintessence.C5.Utv5
 import Quintessence.C5.Resp5
+import Quintessence.C5.RespI5
+import Quintessence.C5.FrozenCor5
+import Quintessence.C5.Safe5
 
-/-! Axiom audit for the C-5 phase-1 to phase-8 key theorems (expected: at most `propext`,
+/-! Axiom audit for the C-5 phase-1 to phase-9 key theorems (expected: at most `propext`,
 `Classical.choice`, `Quot.sound`; no `sorryAx`). -/
 
 open Quintessence.C5
@@ -246,5 +249,37 @@ open Quintessence.C5
 #print axioms Quintessence.C5.Resp.s1_no_remint5
 #print axioms Quintessence.C5.Resp.fail_meta_instance5
 #print axioms Quintessence.C5.Vec.q1_checks5
-#print axioms Quintessence.C5.Vec.q1_frozen_seal_blocked5
+#print axioms Quintessence.C5.Vec.q1_frozen_sealed5
 #print axioms Quintessence.C5.Vec.rel_arg_run5
+-- phase 9
+#print axioms Quintessence.C5.LRen.code_subst_ren
+#print axioms Quintessence.C5.LRen.resolveP_ren
+#print axioms Quintessence.C5.LRen.resolveOne_fix
+#print axioms Quintessence.C5.LRen.metaCommitP_slot_alpha
+#print axioms Quintessence.C5.Vec.q1_setup_stepR5
+#print axioms Quintessence.C5.Vec.Q1s_reachable5
+#print axioms Quintessence.C5.Resp.invoke_label_generic5
+#print axioms Quintessence.C5.Resp.invoke_fail_label_bound5
+#print axioms Quintessence.C5.Resp.resp_idents_alloc_inv5
+#print axioms Quintessence.C5.Resp.relabel5
+#print axioms Quintessence.C5.Resp.fail_label_choice_indep_inv5
+#print axioms Quintessence.C5.Resp.resp_idents_alloc_inv_L5E
+#print axioms Quintessence.C5.Resp.fail_label_choice_indep_inv_L5E
+#print axioms Quintessence.C5.Resp.fail_inv_instance5
+#print axioms Quintessence.C5.G.self_guard_persists5
+#print axioms Quintessence.C5.G.frozen_guards_constant5
+#print axioms Quintessence.C5.runScript5_steps
+#print axioms Quintessence.C5.kreach5_steps
+#print axioms Quintessence.C5.frozen_guards_constant_acc5
+#print axioms Quintessence.C5.frozen_guards_constant_acc5₂
+#print axioms Quintessence.C5.Vec.frozen_self_guard_literal5
+#print axioms Quintessence.C5.Vec.frozen_guards_constant_nonvacuous5
+#print axioms Quintessence.C5.let_transfer5
+#print axioms Quintessence.C5.letCat_transfer5
+#print axioms Quintessence.C5.stateC_letSum5
+#print axioms Quintessence.C5.evalD_eq_of_safe5
+#print axioms Quintessence.C5.safe_of_tcFree5
+#print axioms Quintessence.C5.eval_eq_of_safe5
+#print axioms Quintessence.C5.eval_eq_of_tcFree5
+#print axioms Quintessence.C5.wfSeq_safe5
+#print axioms Quintessence.C5.safe5_let_start

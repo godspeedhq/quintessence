@@ -146,7 +146,8 @@ theorem st_rt (σ : State Fm Qm) : R'.st (R.st σ) = σ := by
   | mk F alloc => simp only [LRen.st, hI.facts_rt, nats_rt5 hI.ρπ]
 
 theorem mopP_rt (op : MetaOpP Fm Qm) : R'.mopP (R.mopP op) = op := by
-  cases op <;> simp only [LRen.mopP, MetaOpP.ren5, hI.code_rt, hI.F1, ph_rt5 hI.ρπ, phs_rt5 hI.ρπ]
+  cases op <;> simp only [LRen.mopP, MetaOpP.ren5, hI.code_rt, hI.F1, ph_rt5 hI.ρπ, phs_rt5 hI.ρπ,
+    List.map_map, Function.comp_def, hI.ρπ, List.map_id']
 
 theorem ops_rt : ∀ ops : List (MetaOpP Fm Qm), (ops.map R.mopP).map R'.mopP = ops
   | [] => rfl
@@ -656,7 +657,7 @@ theorem k1_mc_ok (H : Str → Str) (M : List Nat)
     unfold metaCommitP
     rw [hM]
     simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-    have hr : resolveP [MetaOpP.register (Fm := Formula) (Qm := Query) [[Srt.int]] Mode.frozen] [m] =
+    have hr : resolveP (L5 H (cost5 H)) [MetaOpP.register (Fm := Formula) (Qm := Query) [[Srt.int]] Mode.frozen] [m] =
         .ok [MetaOp.register [m] [[Srt.int]] Mode.frozen] := rfl
     rw [hr]
     unfold metaCommit
