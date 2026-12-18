@@ -35,8 +35,9 @@ import Quintessence.C5.ThGCl5
 import Quintessence.C5.Persist5
 import Quintessence.C5.MetaSetext5
 import Quintessence.C5.WRho5
+import Quintessence.C5.KMapNV5
 
-/-! Axiom audit for the C-5 phase-1 to phase-11 key theorems (expected: at most `propext`,
+/-! Axiom audit for the C-5 phase-1 to phase-12 key theorems (expected: at most `propext`,
 `Classical.choice`, `Quot.sound`; no `sorryAx`). -/
 
 open Quintessence.C5
@@ -402,3 +403,15 @@ open Quintessence.C5
 #print axioms Quintessence.C5.WRho.wRep5_unique
 #print axioms Quintessence.C5.WRho.TR5_single
 #print axioms Quintessence.C5.WRho.x4_narrowing
+#print axioms Quintessence.C5.KM.invoke_put5
+#print axioms Quintessence.C5.KM.invoke_remove_present5
+#print axioms Quintessence.C5.KM.invoke_remove_absent5
+#print axioms Quintessence.C5.KM.invoke_malformed5
+#print axioms Quintessence.C5.KM.mc_script5
+#print axioms Quintessence.C5.KM.instantiate_KMap5
+#print axioms Quintessence.C5.KM.kinv5
+#print axioms Quintessence.C5.KM.func_inv5
+#print axioms Quintessence.C5.KM.accKFull5_KMap
+#print axioms Quintessence.C5.KM.accK5_KMap
+#print axioms Quintessence.C5.KM.kmap_run05
+#print axioms Quintessence.C5.KM.thG_op_nonvacuous_KMap
