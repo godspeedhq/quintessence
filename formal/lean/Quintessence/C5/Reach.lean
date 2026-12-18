@@ -762,7 +762,7 @@ theorem metaOK_L5 {π : Nat → Nat} (hπ : ∀ a b, π a = π b → a = b) (H :
   outSorts asig q := Query.outSorts_ren5 asig q
   progOK asig nW ars b φ := Formula.progOK_ren5 asig nW ars b φ
   progOKQ asig nW ars b q := Query.progOK_ren5 asig nW ars b q
-  cvocab φ := by simp [renL5, L5]
+  cvocab φ := by simp [renL5, L5, Formula.letOK_ren5]
   stateC φ := Formula.stateC_ren5 φ
   rF_eq φ := rfl
   rQ_eq q := rfl

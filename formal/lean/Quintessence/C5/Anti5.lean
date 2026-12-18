@@ -249,7 +249,7 @@ theorem costQU5_anti (H : Str → Str) (q : Query) (S : Struct) (P : Params) :
   refine Nat.add_le_add (Nat.add_le_add_left (costE5_anti hu h H _ _ S P q.φ _ _ _ _) 1)
     (sumL_mono fun b _ => ?_)
   split
-  · exact sumL_mono fun a _ => Nat.add_le_add_left (sumL_mono fun t _ => tcost5_anti hu h H P a t) 1
+  · exact sumL_mono fun a _ => Nat.add_le_add_left (sumL_mono fun t _ => tcost5_anti hu h H P _ t) 1
   · exact Nat.le_refl _
 
 end Anti

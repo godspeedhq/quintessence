@@ -541,8 +541,8 @@ theorem metaOK_L0E (H : Str → Str) (cost5 : Formula → Struct → Params → 
       Formula.args_up, Formula.wits_up, Formula.usesInvk_up, Terms.args_up]
   cvocab φ := by
     show ((Formula.up φ).args.isEmpty && (Formula.up φ).argRels.isEmpty && (Formula.up φ).mints.isEmpty &&
-      (Formula.up φ).wits.isEmpty) = (φ.args.isEmpty && φ.mints.isEmpty && φ.wits.isEmpty)
-    simp [Formula.args_up, Formula.argRels_up, Formula.mints_up, Formula.wits_up]
+      (Formula.up φ).wits.isEmpty && (Formula.up φ).letOK []) = (φ.args.isEmpty && φ.mints.isEmpty && φ.wits.isEmpty)
+    simp [Formula.args_up, Formula.argRels_up, Formula.mints_up, Formula.wits_up, Formula.letOK_up]
   stateC φ := by
     show Formula.stateC (Formula.up φ) = C43.Formula.stateC φ
     simp only [Formula.stateC, C43.Formula.stateC, Formula.refs_up, Formula.usesPrin_up, Formula.usesInvk_up]

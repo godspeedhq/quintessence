@@ -913,7 +913,10 @@ def Query.progOK (asig : List ASrt) (nW : Nat) (mintArs : List Nat) (mintOK : Bo
      else (Terms.mintAr q.out).isEmpty)
 
 /-- **L₅(H)** as a core logic. `cost` is supplied by the caller: E₅ (Δ10) is not ported in
-phase 1. Constraint vocabulary (Δ2): no `$i`, `ARG_i`, `WIT_j`, `z_j`. -/
+phase 1. Constraint vocabulary (Δ2): no `$i`, `ARG_i`, `WIT_j`, `z_j`. [C-5.6: V17-2, Δ15, M-17]
+MO5's constraint-sentence test also includes Δ9's let-variable test with empty scope
+(`letOK []`); `guardAuth` reads `cvocab` on the installed (placeholder-resolved) constraint, so
+every MO5 path, `installGuardS` included, applies it. -/
 def L5 (H : Str → Str) (cost : Formula → Struct → Params → Nat) : Logic5 Formula Query where
   eval := eval H
   cost := cost
@@ -926,7 +929,8 @@ def L5 (H : Str → Str) (cost : Formula → Struct → Params → Nat) : Logic5
   arity := fun q => q.out.length
   progOK := Formula.progOK
   progOKQ := Query.progOK
-  cvocab := fun φ => φ.args.isEmpty && φ.argRels.isEmpty && φ.mints.isEmpty && φ.wits.isEmpty
+  cvocab := fun φ => φ.args.isEmpty && φ.argRels.isEmpty && φ.mints.isEmpty && φ.wits.isEmpty &&
+    φ.letOK []
   stateC := Formula.stateC
   renF := Formula.ren
   renQ := Query.ren

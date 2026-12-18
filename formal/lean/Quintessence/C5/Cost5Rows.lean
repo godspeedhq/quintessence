@@ -93,4 +93,45 @@ theorem sumL_ge {α : Type} (l : List α) (f : α → Nat) (a : α) (ha : a ∈ 
 
 end Rows
 
+/-! ## [C-5.6: V17-1, M-16] The query cost charges output terms under the let prefix
+
+`costQU5pre` is C-5.5's query cost (output terms charged under `a`, without the prefix values),
+kept only for this comparison. On Δ10's example shape `{y·y : [y := Σ_{x:Int}[x : R(x)]] (0 = 0)}`
+with `R = {(c)}`, `c = 2²⁰` (`cells₁(c) = 22`), the new cost charges the product `22·22` that the
+evaluator computes; the old one charged `cells₁(⊥)·cells₁(⊥) = 1`. -/
+
+/-- C-5.5's query cost (superseded by `costQU5`; for comparison only). -/
+def costQU5pre (u : Nat) (H : Str → Str) (q : Query) (S : Struct) (P : Params) : Nat :=
+  let D := dom q.φ q.out S P
+  let N := numBound D q.φ
+  let Γ := setGL C43.Γ0 q.xs
+  1 + costE5 u H D N S P q.φ [] Γ C43.env0 C43.ρ0 +
+    sumL (enumE D N Γ (Uf5 [] Γ C43.env0 q.φ) C43.env0) (fun b =>
+      if evalD H D N S P q.φ b C43.ρ0 then
+        sumL (enumE D N Γ (unb5 [] Γ b ((q.xs.map Prod.fst).filter (fun x => !decide (x ∈ q.φ.fv)))) b)
+          (fun a => 1 + sumL q.out (fun t => tcost5 u H P a t))
+      else 0)
+
+namespace LetCostEx
+
+/-- `{y·y : [y := Σ_{x:Int}[x : R(x)]] (0 = 0)}` with `x = 0`, `y = 1`, `R = pre(5)`. -/
+def q : Query :=
+  ⟨[], [.mul (.var 1) (.var 1)],
+    .letSum 1 [(0, .int)] (.var 0) (.rel (.pre 5) [.var 0]) (.eq (.const (.int 0)) (.const (.int 0)))⟩
+
+def S : Struct := fun r => if r = .pre 5 then [[.int (2 ^ 20)]] else []
+
+def P : Params := ⟨[], [], [], .prin 0, none⟩
+
+/-- The answer is `{(c·c)}`: the evaluator computes the product of the prefix value. -/
+theorem evalQ_q : evalQ id q S P = [[.int (2 ^ 40)]] := by decide
+
+/-- **M-16, concretely**: the new cost is C-5.5's plus `22·22 − 1·1`, the product's own charge. -/
+theorem costQU5_q : costQU5 1 id q S P = costQU5pre 1 id q S P + 483 := by decide
+
+theorem costQU5_q_gt : costQU5pre 1 id q S P < costQU5 1 id q S P := by
+  rw [costQU5_q]; omega
+
+end LetCostEx
+
 end Quintessence.C5

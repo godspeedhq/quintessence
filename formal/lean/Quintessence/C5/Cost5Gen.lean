@@ -423,7 +423,8 @@ theorem costQU5_rel (u : Nat) (H : Str → Str) (q : Query)
   · apply C43.sumL_enumE hπ hd _ _
     intro a
     congr 1
-    rw [C43.sumL_map]; apply C43.sumL_congr; intro t _; exact tcost5_rel hP H u a t
+    rw [letEnv_rel hπ H hd _ hP q.φ hS _ ρ0 ρ0 (C43.RRel.ρ0 hπ)]
+    rw [C43.sumL_map]; apply C43.sumL_congr; intro t _; exact tcost5_rel hP H u _ t
   · rfl
 
 end Top

@@ -450,3 +450,8 @@ open Quintessence.C5
 #print axioms Quintessence.C5.Reg.rows_step5
 #print axioms Quintessence.C5.Reg.regVal_step5
 #print axioms Quintessence.C5.Reg.getR5
+-- C-5.6 freeze conditions: M-16 (query cost under the let prefix), M-17 (MO5 let test)
+#print axioms Quintessence.C5.constraint_letOK5
+#print axioms Quintessence.C5.LetCostEx.evalQ_q
+#print axioms Quintessence.C5.LetCostEx.costQU5_q
+#print axioms Quintessence.C5.LetCostEx.costQU5_q_gt

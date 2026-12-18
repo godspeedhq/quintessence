@@ -1,4 +1,32 @@
-# C-5 RECHECK status (Lean, phases 1–13), tracked against `C-5.4.md` (draft 5)
+# C-5 RECHECK status (Lean, phases 1–14), tracked against `C-5.4.md` (draft 5); phase 14 applies `C-5.6.md`'s freeze conditions C1 (M-16) and C2 (M-17)
+
+**Phase 14 (2026-12-18): C-5.6 freeze conditions C1 and C2 done (M-16, M-17).** Two model
+definitions changed, exactly as `C-5.6.md` §1.0M2 states; **no theorem statement changed**.
+**M-16 (V17-1, Δ10 "Query cost"; F-31):** `Cost5.costQU5` now charges each output term as
+`tcost5 u H P (letEnv H D N S P q.φ a ρ0) t` (was `tcost5 u H P a t`), with `D`, `N` its own —
+the assignment under which `evalQ` reads the outputs, i.e. Δ10's `tc(uᵢ, (b ∪ a)⁺)`. Proofs
+adjusted: `costQU5_up` (adds `letEnv_up`; statement unchanged), `costQU5_anti` (`tcost5_anti` at
+the extended assignment; `letEnv` does not read `u`), `costQU5_rel` (rewrites with `letEnv_rel`
+before `tcost5_rel`); `costQU5_generic`, `costQU5_congr`, `costQ_locality5`, `obsH` and every
+user (`SetExt`, `Coop5`) re-checked unchanged. Concrete witness (`Cost5Rows`, `LetCostEx`, all by
+`decide`): on `{y·y : [y := Σ_{x:Int}[x : R(x)]] (0 = 0)}` with `R = {(2²⁰)}`, `u = 1`, `H = id`,
+`evalQ_q` (answer `{(2⁴⁰)}`), **`costQU5_q`**: `costQU5 = costQU5pre + 483` (= `22·22 − 1·1`; the
+product is now charged on `cells₁(c) = 22` instead of `cells₁(⊥) = 1`), `costQU5_q_gt`;
+`costQU5pre` is C-5.5's formula, kept for this comparison only. **M-17 (V17-2, Δ15; F-35):** `L5`'s
+`cvocab` adds `φ.letOK []` (empty scope). `guardAuth` reads `cvocab` on the constraint it installs;
+`installGuardS` resolves its placeholders (`resolveOne`, `L.renF`) to an `installGuard` before
+`applyOp` calls `guardAuth`, so every MO5 path applies the test after resolution. Proofs adjusted:
+`renL5`'s `cvocab` field (`Reach`, adds `Formula.letOK_ren5`), `metaOK_L0E`'s `cvocab` field
+(`MetaUp`, adds `Formula.letOK_up`: an embedded C-4.12 constraint passes), `argctx_constraint5`
+(projection indices only; statement unchanged). New: **`constraint_letOK5`** (a constraint `cvocab`
+accepts passes `letOK []`). `guardAuth_iff5`, `G.good_reachable`, `Emb.metaCommitR_up`,
+`metaCommitR_up_L0E5`, `reachableR_up_L0E5`, `Vec.t9_vectors5`, `Vec.frozen_guards_constant_nonvacuous5`
+and all MO5 vectors re-checked unchanged (their constraints have no lets). **Faithfulness:** with
+these changes `costQU5` is Δ10's query cost and the model's MO5 applies Δ15's test, so **F-31 and
+F-35 match the C-5.6 text exactly (EXACT)**, giving §1.0F's expected 45 EXACT / 19 DEV / 6 ABSENT;
+the M-15 name check on the tagged commit (§3.7 C3) is still to be run. All 47 C5 modules downstream
+of `Core`/`Cost5` re-checked and rebuilt one at a time; `Axioms.lean`: 400 names, all within
+`propext`, `Classical.choice`, `Quot.sound`, no `sorryAx`.
 
 **Phase 13 (2026-12-18): RC-22 done (cost teeth: MC-T22(a-coop) for `K_map`, MC-T22(c) for
 `K_slowfail`, both on C-5's machine with Δ7's additive allowance).** No existing definition or
@@ -312,6 +340,11 @@ machine-checked, the rest open; **open** = not ported (definitions may exist).
 | `C5/Coop5KMap.lean` (phase 13, new) | RC-22: **`kmap_grade_coop5`**, `kmap_coop5_nonvacuous`; `K_slowfail` on C-5, **`slowfail_grade_false5`** | 281 (3 s) |
 | `C5/Reg5.lean` (phase 13, new) | RC-19 (partial): `RegF (· + 1)`'s `step` on L₅/E₅, `invoke_step5`, `regVal_step5`, `getR5` | 333 (33 s) |
 | `C5/Axioms.lean` | `#print axioms` (phases 1–13; 396 names; the 33 new ones: 28 `[propext, Classical.choice, Quot.sound]`, 4 `[propext, Quot.sound]`, 1 `[propext]`; no `sorryAx`) | 293 (3 s) |
+| `C5/Core.lean`, `C5/Cost5.lean` (phase 14 edits) | M-17: `L5.cvocab` adds `letOK []`; M-16: `costQU5` under `letEnv`, `costQU5_up` proof | 356 / 323 (6 / 6 s) |
+| `C5/Cost5Gen.lean`, `Anti5`, `Reach`, `MetaUp`, `AllocWF5` (phase 14 proof edits) | `costQU5_rel`, `costQU5_anti`, `renL5.cvocab`, `metaOK_L0E.cvocab`, `argctx_constraint5`; new `constraint_letOK5` | 307 / 245 / 370 / 360 / 256 (5 / 2 / 10 / 7 / 2 s) |
+| `C5/Cost5Rows.lean` (phase 14 edit) | M-16 witness `LetCostEx` (`evalQ_q`, `costQU5_q`, `costQU5_q_gt`), `costQU5pre` | 258 (3 s) |
+| other C5 modules downstream of Core (phase 14 re-check, unchanged) | InvokeUp 337, InvokeEq 357, ObsGen 251, ThG 254, ThGA 338, ThGOp 248, SetExt 327, Perm 321, Good 405, Frozen 320, ThNV 299, Exposure 252, Mint 307, Fuel 301, InvType 327, Run 294, Vec5 315, FrozenCor5 258, ThGW5 260, Lemmas5 313, WF 297, Utv5 323, Resp5 254, RespI5 310, Safe5 309, MetaUpR 262, Vec9 257, Slot5 260, ThGCl5 255, Persist5 344, MetaSetext5 261, WRho5 251, KMap5 340, KMapAcc5 358, KMapNV5 230, Coop5 1011, Coop5KMap 276, Reg5 334 | ≤ 1011 (2–45 s; Coop5 45 s, KMap5 31 s, Reg5 33 s) |
+| `C5/Axioms.lean` | `#print axioms` (phases 1–14; 400 names: 347 `[propext, Classical.choice, Quot.sound]`, 31 `[propext, Quot.sound]`, 22 `[propext]`; no `sorryAx`) | 279 (2 s) |
 
 (*) ObsGen finished within one 1 s watchdog sample; the true peak was not sampled. Peaks are
 from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed. Dependency
@@ -319,6 +352,14 @@ from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed
 InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 
 ## Results outside the RC table
+
+### Phase 14 (C-5.6 freeze conditions C1, C2)
+
+| Claim | Lean name | Status |
+|---|---|---|
+| **M-16** (V17-1, Δ10 "Query cost", F-31): output terms charged under `(b ∪ a)⁺` | `Cost5.costQU5` (changed definition); `costQU5_up`, `costQU5_anti`, `costQU5_rel`, `costQU5_generic`, `costQU5_congr`, `costQ_locality5`, `obsH` (statements unchanged) | done; **F-31 EXACT** |
+| M-16 witness: a let-prefix product is charged on its operands' cells | `LetCostEx.evalQ_q`, **`LetCostEx.costQU5_q`**, `LetCostEx.costQU5_q_gt`, `costQU5pre` | done |
+| **M-17** (V17-2, Δ15, F-35): MO5 applies the let test with empty scope, after placeholder resolution, on every MO5 path | `L5.cvocab` (changed definition), **`constraint_letOK5`**; `guardAuth_iff5`, `argctx_constraint5`, `metaOK_L0E`, `slotOK_L0E`, `Emb.metaCommitR_up`, `metaCommitR_up_L0E5`, `G.good_reachable`, `Vec.t9_vectors5`, `Vec.frozen_guards_constant_nonvacuous5` (statements unchanged) | done; **F-35 EXACT** |
 
 ### Phase 13 (C-5.4)
 
@@ -545,7 +586,7 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | NO-7, NO-8, NO-10 | open | NO-10 necessity only: `e7_alone`, `e7_conj` |
 | NO-9 | partial | `≤_val` total order done; path order and `ret` open |
 | NO-13 | **done** (C-4.4/C-4.5 batches; phase 10: C-4.12 repaired batches) | **Phase 10** (MetaUpR): `Emb.metaCommitR_up`, `Emb.reachableR_up`, `metaCommitR_up_L0E5`, `reachableR_up_L0E5` against `C49.metaCommitRL L` (slots in codes/constraints; spec issue 33 repaired); `Emb.metaCommitR_up_base` contains the phase-4/8 statement. **Phase 4** (M-4): `Emb.metaCommitP_up`, `Emb.reachable_up`, `metaCommitP_up_L0E5`, `reachable_up_L0E5` (MetaUp) |
-| **NO-14** | **partial** | test: `Formula.letOK` in both `progOK`s (M-1, done); harmlessness: `letOK_noShadow`, `letOK_prefix`, `query_prefix_distinct`, `dropB_self`; every earlier theorem is stated for all formulas, so it holds for well-formed ones. Open: the linear-time bound (with RC-1) |
+| **NO-14** | **partial** | test: `Formula.letOK` in both `progOK`s (M-1, done) and, phase 14 (M-17), in MO5's `cvocab` (`constraint_letOK5`); harmlessness: `letOK_noShadow`, `letOK_prefix`, `query_prefix_distinct`, `dropB_self`; every earlier theorem is stated for all formulas, so it holds for well-formed ones. Open: the linear-time bound (with RC-1) |
 | FT | open | faithfulness table (M-5) not started |
 Outside the table, phase 2 adds as done: CAT/LET-Σ order-independence, set-form genericity,
 invoke-level conservativity over L0E (with E₅, no hypothesis), E₅ conservativity over E₀.

@@ -110,6 +110,14 @@ theorem argctx_constraint5 (H : Str → Str) (c : Formula → Struct → Params 
     (h : (L5 H c).cvocab φ = true) :
     φ.args = [] ∧ φ.argRels = [] ∧ φ.mints = [] ∧ φ.wits = [] := by
   simp only [L5, Bool.and_eq_true, List.isEmpty_iff] at h
-  exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
+  exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2⟩
+
+/-- [C-5.6: Δ15, M-17] **MO5's let test**: a constraint that `cvocab` accepts (so every constraint
+`guardAuth` installs, the slot form after resolution included) passes Δ9's let-variable test with
+empty scope. -/
+theorem constraint_letOK5 (H : Str → Str) (c : Formula → Struct → Params → Nat) {φ : Formula}
+    (h : (L5 H c).cvocab φ = true) : φ.letOK [] = true := by
+  simp only [L5, Bool.and_eq_true] at h
+  exact h.2
 
 end Quintessence.C5

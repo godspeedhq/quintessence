@@ -265,7 +265,9 @@ def costU5 (u : Nat) (H : Str → Str) (φ : Formula) (S : Struct) (P : Params) 
 /-- Fuel cost `E₅^{64}`. -/
 def cost5 (H : Str → Str) (φ : Formula) (S : Struct) (P : Params) : Nat := costU5 64 H φ S P
 
-/-- **Query cost**; a let prefix is charged by its rows on the body (Δ10 "Query cost"). -/
+/-- **Query cost**; a let prefix is charged by its rows on the body (Δ10 "Query cost"). [C-5.6:
+V17-1, M-16] Each output term is charged under the assignment **extended by the let-prefix
+values** (`letEnv`, Δ10's `(b ∪ a)⁺`), the assignment under which `evalQ` reads the outputs. -/
 def costQU5 (u : Nat) (H : Str → Str) (q : Query) (S : Struct) (P : Params) : Nat :=
   let D := dom q.φ q.out S P
   let N := numBound D q.φ
@@ -274,7 +276,7 @@ def costQU5 (u : Nat) (H : Str → Str) (q : Query) (S : Struct) (P : Params) : 
     sumL (enumE D N Γ (Uf5 [] Γ env0 q.φ) env0) (fun b =>
       if evalD H D N S P q.φ b ρ0 then
         sumL (enumE D N Γ (unb5 [] Γ b ((q.xs.map Prod.fst).filter (fun x => !decide (x ∈ q.φ.fv)))) b)
-          (fun a => 1 + sumL q.out (fun t => tcost5 u H P a t))
+          (fun a => 1 + sumL q.out (fun t => tcost5 u H P (letEnv H D N S P q.φ a ρ0) t))
       else 0)
 
 /-! ## Run-level charges (Δ7) -/
@@ -401,7 +403,8 @@ theorem cost5_up (H : Str → Str) (φ : C43.Formula) (S : Struct) (P : C43.Para
 theorem costQU5_up (u : Nat) (H : Str → Str) (q : C43.Query) (S : Struct) (P : C43.Params) :
     costQU5 u H (Query.up q) S (Params.up P) = C412.costQUC u q S P := by
   have hd := dom_up q.φ q.out S P
-  simp [costQU5, C412.costQUC, Query.up, hd, numBound_up, costE5_up, evalD_up, C43.sumL_map, Function.comp_def]
+  simp [costQU5, C412.costQUC, Query.up, hd, numBound_up, costE5_up, evalD_up, letEnv_up, C43.sumL_map,
+    Function.comp_def]
 
 /-- **Invoke-level conservativity with E₅, no hypothesis**: C-5's machine over `L5 H E₅^{64}`
 embeds C-4.12's L0E machine at the invocation level, for every `H`. -/
