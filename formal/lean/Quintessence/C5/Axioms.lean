@@ -24,8 +24,14 @@ import Quintessence.C5.Resp5
 import Quintessence.C5.RespI5
 import Quintessence.C5.FrozenCor5
 import Quintessence.C5.Safe5
+import Quintessence.C5.MetaUpR
+import Quintessence.C5.ThGW5
+import Quintessence.C5.Lemmas5
+import Quintessence.C5.Vec9
+import Quintessence.C5.Cost5Rows
+import Quintessence.C5.AllocWF5
 
-/-! Axiom audit for the C-5 phase-1 to phase-9 key theorems (expected: at most `propext`,
+/-! Axiom audit for the C-5 phase-1 to phase-10 key theorems (expected: at most `propext`,
 `Classical.choice`, `Quot.sound`; no `sorryAx`). -/
 
 open Quintessence.C5
@@ -283,3 +289,63 @@ open Quintessence.C5
 #print axioms Quintessence.C5.eval_eq_of_tcFree5
 #print axioms Quintessence.C5.wfSeq_safe5
 #print axioms Quintessence.C5.safe5_let_start
+#print axioms Quintessence.C5.Emb.metaCommitR_up
+#print axioms Quintessence.C5.Emb.metaCommitRL_base
+#print axioms Quintessence.C5.Emb.metaCommitR_up_base
+#print axioms Quintessence.C5.Emb.stepR_up
+#print axioms Quintessence.C5.Emb.reachableR_up
+#print axioms Quintessence.C5.slotOK_L0E
+#print axioms Quintessence.C5.metaCommitR_up_L0E5
+#print axioms Quintessence.C5.reachableR_up_L0E5
+#print axioms Quintessence.C5.Formula.up_ren
+#print axioms Quintessence.C5.AccKFull5.toAccK5
+#print axioms Quintessence.C5.thG_op5_full
+#print axioms Quintessence.C5.invoke_code0
+#print axioms Quintessence.C5.evalQ_q0
+#print axioms Quintessence.C5.kid_mc_ok
+#print axioms Quintessence.C5.findOp_Kid
+#print axioms Quintessence.C5.accKFull5_Kid
+#print axioms Quintessence.C5.thG_op_nonvacuous5
+#print axioms Quintessence.C5.thnv_nonvacuous5
+#print axioms Quintessence.C5.invoke_inadmissible_iff5
+#print axioms Quintessence.C5.invoke_outs5
+#print axioms Quintessence.C5.invoke_ctx5
+#print axioms Quintessence.C5.invoke_sealed_spec5
+#print axioms Quintessence.C5.invoke_dead_spec5
+#print axioms Quintessence.C5.installFails_spec5
+#print axioms Quintessence.C5.guardAuth_iff5
+#print axioms Quintessence.C5.KReach5_spec
+#print axioms Quintessence.C5.runs_frozen5
+#print axioms Quintessence.C5.runC5_spec
+#print axioms Quintessence.C5.instantiate5_spec
+#print axioms Quintessence.C5.instantiate5_reachable
+#print axioms Quintessence.C5.kreach5_reachable
+#print axioms Quintessence.C5.allowedR5_frozen
+#print axioms Quintessence.C5.allowedR5_owner
+#print axioms Quintessence.C5.A2_5_def
+#print axioms Quintessence.C5.A3_5_def
+#print axioms Quintessence.C5.A4_5_def
+#print axioms Quintessence.C5.A4D_5_def
+#print axioms Quintessence.C5.A5_5_def
+#print axioms Quintessence.C5.ctx_o_instance5
+#print axioms Quintessence.C5.Vec.ρG1_reachable
+#print axioms Quintessence.C5.Vec.t9_vectors5
+#print axioms Quintessence.C5.Vec.t9a_generic5
+#print axioms Quintessence.C5.Vec.t9b_generic5
+#print axioms Quintessence.C5.tcost5_mul
+#print axioms Quintessence.C5.tcost5_cat
+#print axioms Quintessence.C5.tcost5_ser
+#print axioms Quintessence.C5.tcost5_hash_str
+#print axioms Quintessence.C5.hcU_pos
+#print axioms Quintessence.C5.costE5_argRel
+#print axioms Quintessence.C5.costE5_letSum
+#print axioms Quintessence.C5.costE5_letCat
+#print axioms Quintessence.C5.catCharge_ge_out
+#print axioms Quintessence.C5.mem_litsI_rel
+#print axioms Quintessence.C5.admissible_lit_false
+#print axioms Quintessence.C5.adm5_iff
+#print axioms Quintessence.C5.adm5_cost_indep
+#print axioms Quintessence.C5.sigOK_iff
+#print axioms Quintessence.C5.argctx_prog5
+#print axioms Quintessence.C5.argctx_query5
+#print axioms Quintessence.C5.argctx_constraint5
