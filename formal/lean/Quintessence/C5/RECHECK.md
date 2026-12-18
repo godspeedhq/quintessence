@@ -1,4 +1,19 @@
-# C-5 RECHECK status (Lean, phases 1–5), tracked against `C-5.4.md` (draft 5)
+# C-5 RECHECK status (Lean, phases 1–6), tracked against `C-5.4.md` (draft 5)
+
+**Phase 6 (2026-12-18).** New modules `ThGA.lean` (RC-20: FS-0's allocator class `Adm5`, its closure
+under conjugation, Th-G observer half over the class, over D1 domains, clean G1b form, non-vacuity),
+`ThGOp.lean` (RC-20: FS-14 A0–A3, A5, T1 on C-5's machine, Th-G operation half), `Good.lean` (RC-13:
+port of C-4.12 `Inversion`/`Invariants`/`Preservation`, namespace `C5.G`), `Frozen.lean` (RC-13,
+RC-17, RC-16: port of C-4.12 `Identity`/`Sealing`/`Sovereignty`), `Exposure.lean` (RC-16: exposure
+bound, verdict capping, L₅/E₅ instances), `ThNV.lean` (RC-19 core). **One definition changed:**
+`ThG.Tmpl5.Q` is now `Theta5 → S.Ob → Qm` (`Q_q[θ]`, as C-4.12's `Query.ren (K.inst θ)`), with
+`KFix5.Q` and `A4_5` adjusted; without it no template could observe a minted head (the
+non-vacuity witness needs it). `ThG.lean` and every dependent module were re-checked; `Axioms.lean`
+gained 6 imports and 51 names (168 in all). The C-4.12 ports were made by copying the C-4.12
+proofs onto C-5's definitions; the only adaptations were `Logic → Logic5`, `List Val → List AVal`
+for arguments, `Fact.subj` (added), `QSound` (argument match per Δ4, `Rel` tuple by tuple), and
+three `open`/dot-notation fixes. No proof needed a new idea: C-5's FS-6 and FS-8 are C-4.12's, and
+C-5's `invoke` has C-4.12's step structure.
 
 **Phase 3 (2026-12-18), §1.0M M-1 and M-3.** The tracking target is now
 **`foundations/candidates/C-5.4.md`** (§3.3 RC-1..RC-37, §3.5 NO-1..NO-14, §3.6 freeze list). Per
@@ -83,6 +98,14 @@ machine-checked, the rest open; **open** = not ported (definitions may exist).
 | `C5/Fuel.lean` | **phase 5.** RC-18 fuel (MC-T14′(b, c, d)), RC-16 state-local verdict dependence | 299 (4 s) |
 | `C5/ThG.lean` | **phase 5.** RC-20 FS-14 bookkeeping, Th-G observer half | 260 (2 s) |
 | `C5/Axioms.lean` | `#print axioms` (phases 1–5; 117 names; all within `propext`, `Classical.choice`, `Quot.sound`) | 279 (3 s) |
+| `C5/ThG.lean` (phase 6 edit) | `Tmpl5.Q` θ-dependent; `KFix5.Q`, `A4_5`, `thG_obs5` adjusted | 254 (3 s) |
+| `C5/ThGA.lean` | **phase 6.** RC-20: `Adm5`, `LInv`, `conjA5`, `LInv.adm5_conj`, Th-G over the class / over D1 domains / clean form; `Alloc05`; non-vacuity (`S1`, `K1`) | 337 (7 s) |
+| `C5/ThGOp.lean` | **phase 6.** RC-20: `TmplOp5`, A0–A3, A5, T1, `AccK5`, Th-G operation half | 274 (3 s) |
+| `C5/Good.lean` | **phase 6.** RC-13: `G.Good`, `G.good_reachable` (port of C-4.12 Inversion/Invariants/Preservation, 1.4 k lines) | 402 (12 s) |
+| `C5/Frozen.lean` | **phase 6.** RC-13/16/17: Identity, Sealing (MC-T3), Sovereignty (Inv-CONSENT, MC-T8′(b)) ports | 328 (4 s) |
+| `C5/Exposure.lean` | **phase 6.** RC-16: exposure bound, `classify_capped`, L₅/E₅ instances | 309 (4 s) |
+| `C5/ThNV.lean` | **phase 6.** RC-19: Th-NV core on C-5's machine | 305 (5 s) |
+| `C5/Axioms.lean` | `#print axioms` (phases 1–6; 168 names; all within `propext`, `Classical.choice`, `Quot.sound`) | 262 (3 s) |
 
 (*) ObsGen finished within one 1 s watchdog sample; the true peak was not sampled. Peaks are
 from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed. Dependency
@@ -90,6 +113,29 @@ from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed
 InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 
 ## Results outside the RC table
+
+### Phase 6 (C-5.4)
+
+| Claim | Lean name | Status |
+|---|---|---|
+| **FS-0's allocator class on C-5's machine** (C-4.12 `AdmE`): meta choices pass `admissibleMP`, invocation choices never `inadmissible`; **non-empty** (`Alloc05`, any logic) | `Adm5`, `Alloc05`, `adm5_Alloc05`, `invoke_inadm5` | done |
+| Inverse logic renamings (π, ρ with ρ∘π = π∘ρ = id on Idents, formulas, queries) and round trips; L₅/E₅ instance for any permutation | `LInv`, `LInv.st_rt`, `LInv.mopP_rt`, `LInv.code_rt`, `linvL5E`, `inj_of_linv5` | done |
+| **Conjugate allocator** is a π-conjugate (`Conj5`) and **FS-0's class is closed under conjugation** (C-4.12 `conjA`, `admE_conj`) — removes phase 5's `hA'`/`hc` | `conjA5`, `LInv.conj5`, **`LInv.adm5_conj`** | done |
+| **Th-G observer half over FS-0's class** (frozen run class), no allocator hypothesis | `thG_obsA5G`, `thG_obsA5`, **`thG_obsA5_L5E`** | done |
+| Th-G observer half **over domains** (Δ6: A4 only on `arg ∈ Dom_q`; NO-2 closure for D1 domain guards) | `A4D_5`, `AccObsD5`, `thG_obsD5`, `domD1`, `domD1_closed`, **`thG_obsD5_L5E`** | done (atom spec arguments; spec issue 24) |
+| **G1b clean form** (A1(iii) equivariance + `ObsResp`) (C-4.12 `thG_obs_cleanE`) | `ObsResp5`, `RenFam`, `A1e5`, `AccObsA5`, `thG_obs_cleanA5`, **`thG_obs_cleanA5_L5E`** | done |
+| **Non-vacuity** (C-4.12 `thG_kv_nonvacuousE`): spec `S1`, template `K1` (script = one `REGISTER`, observer over the minted head); every hypothesis of `thG_obs_cleanA5_L5E` holds **for every allocator of `Adm5`**; concrete run `instantiate5 … Alloc05 = some ([[7]], σ1)` by `rfl`; π = (7 5000) moves σ1 (`decide`) | `accObsA5_K1`, `k1_mc_ok`, `a1_K1`, `a4_K1`, `kfix_K1`, `k1_run`, **`thG_nonvacuous5`** | done (observer half; `K1`'s α is read off its observer query, spec issue 26) |
+| **FS-14 A0, A1 (i, iii, iv), A2, A3, A5, T1 on C-5's machine**; per-template body over a class; projection to the observer body | `TmplOp5`, `A0_5`, `A1_5`, `A2_5`, `A3_5`, `A5_5`, `T1_5`, `AccK5`, `AccK5.toObs` | definitions (T2, A1(ii) not modelled) |
+| **Th-G operation half** (MC-T10b′(i), C-4.12 `thG_op_okEE`): realised `ok` outcomes, `s₂ ≡ π·s₁`, `r₂ ≡ π·r₁`, over FS-0's class, ν = strict | `Dec.runO_ren5`, `SEq.ren5`, `thG_op5`, **`thG_op5_L5E`** | done |
+| **FS-8 bundled invariant on every reachable C-5 state**, every logic (Inv-META, ID, ENT, UNIQ, **CONSENT**, GPG; facts for TYPE) | `G.Good`, `G.good_genesis`, `G.step_good`, **`G.good_reachable`**, `good_reachable_L5E`; inversion `G.invoke_ok`, `G.metaCommit_ok`, `G.metaCommitP_ok` | done |
+| Inv-META, Inv-ID, Inv-ENT, Inv-UNIQ, Inv-FRESH/NOABA/NORES, Inv-SEAL | `G.MetaInv_reachable`, `G.inv_id`, `G.inv_ent`, `G.inv_uniq`, `G.defined_of_present`, `G.inv_fresh_invoke`, `G.inv_fresh_meta`, `G.never_reminted`, `G.minted_once_invoke`, `G.minted_once_meta`, `G.no_resurrection`, `G.inv_seal` | done |
+| Inv-TYPE | `G.QSound` (adapted to `Rel` arguments), `G.typed_reachable` | done **given `QSound L`**; `QSound (L5 H c)` open (spec issue 26) |
+| **MC-T3** (Inv-FROZEN), corollary, MC-T8′(f) | **`G.inv_frozen`**, `G.frozen_steps`, **`G.frozen_writer_set_fixed`**, `G.frozen_noninterference`, `inv_frozen_L5E`, `frozen_writer_set_fixed_L5E` | done |
+| **Inv-CONSENT** (MC-T8′(a)), no orphaned veto, MC-T7 on reachable states, removal | **`G.inv_consent`**, `inv_consent_L5E`, `G.no_orphaned_veto`, `G.sovereignty_reachable`, `G.removal_admitted`, `G.removal_by_grantor`, `G.no_store_wide_brick` | done |
+| **MC-T8′(b), reachable form** (FS-4.4 locality of L₅/E₅ + Inv-CONSENT) | `local_L5E`, `G.foreign_verdict_dependence`, **`foreign_verdict_dependence_reach_L5E`** | done |
+| **MC-T8′(g)(ii) exposure bound** (admitted invocations, every K) | `G.GK`, `G.memG`, `G.deltaG`, **`G.exposure_bound`**, **`exposure_bound_L5E`** | done (no concrete instance on L₅) |
+| **MC-T8′(g)(iii) verdict capping** (`fuel_g + 1` classification), every state | `G.classify_capped_guard`, **`G.classify_capped`** | done |
+| **Th-NV core** (MC-T11(ii), ν = strict; up-to-veto given X7 at σ₀), any logic and L₅/E₅ (C-4.12 `thnv_coreRL`) | `Traj5`, `traj5_kreach`, `thnv_alpha5`, `thnv_traj5`, `invoke_veto_ne5`, `NoGrantedGuard5`, `thnv_traj_exists5`, **`thnv_core5`**, **`thnv_core5_L5E`** | done (core); owner/up-to-veto variant and non-vacuity open |
 
 ### Phase 5 (C-5.4)
 
@@ -172,14 +218,14 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | RC-10 | Determinism / mint renaming | **done** | **Phase 4.** Determinism: `invoke`, `metaCommitP`, `step` are functions (by definition). Mint renaming: `LRen.mintRenaming`, `LRen.mintRenamingMeta`, `mintRenaming_L5E`, `mintRenamingMeta_L5E` (Mint) |
 | RC-11 | Invocation set-ext. and equivariance; reachability under renaming | **done** | Phase 3: `LRen.invoke_ren`, `invoke_ren_L5E`, `LRen.stepInv_ren`, `stepInv_ren_L5E`. Phase 4: `LRen.metaCommitP_ren`, `LRen.reachable_ren`, `metaCommitP_ren_L5E`, `reachable_ren_L5E` (Reach). **Phase 5: invocation set-extensionality** (C-4.12 `Dependence.invoke_setext` / C-4.13 `DepE` form, `ResEquiv`): `LSet.invoke_setext` (any logic with `LSet`), `invoke_setext_L5E` (L₅/E₅, every `H`, no hypothesis), MC-T2b(c) `same_state_same_result_L5E` (SetExt) |
 | RC-12 | Response guarantees MC-T28 | open | |
-| RC-13 | FS-8 invariants | open | Phase 5 (Perm): only the Inv-META frame halves `invoke_nonuser5`, `meta_user5`; no reachable invariant (`Good`) ported |
+| RC-13 | FS-8 invariants | partial | **Phase 6** (Good, Frozen; port of C-4.12 `Inversion`/`Invariants`/`Preservation`/`Identity`/`Sealing`/`Sovereignty`, every logic): `G.good_reachable` (Inv-META, ID, ENT, UNIQ, CONSENT, GPG bundled), `G.MetaInv_reachable`, `G.inv_id`, `G.inv_ent`, `G.inv_uniq`, `G.inv_fresh_invoke`, `G.inv_fresh_meta`, `G.never_reminted`, `G.no_resurrection`, `G.inv_seal`, `G.inv_frozen`, `G.inv_consent`; L₅/E₅: `good_reachable_L5E`, `inv_consent_L5E`. Phase 5: `invoke_nonuser5`, `meta_user5`. Open: **Inv-STATE** (C-4.12 `C413.inv_stateE`), Inv-TYPE for L₅ (`G.typed_reachable` needs `G.QSound (L5 H c)`, not proved: computed values and let outputs, spec issue 26), vector B-T2-chk |
 | RC-14 | FS-9.1 frame | **done** | **Phase 5** (SetExt): `LSet.frame`, `LSet.frame_progS` (any logic with `LSet`, any two fact lists agreeing on the user facts of `scope(φ)`), `frame_L5E` (`eval` and every `E₅^u`) |
 | RC-15 | FS-9.2 outcome dependence | **done** | **Phase 5** (SetExt): hypotheses (a)–(g) `DepHyp5` ((f) over every Ident in `Rel` argument tuples and witnesses, `argIdents`); `LSet.outcome_dependence` (generic: `LabelEquiv5`, `Δ⁻`, `Δ⁺`, step-9 cost/verdict/fuel of every guard of `𝒢_W`, step-5 guard costs); `outcome_dependence_L5E` adds every `E₅^u` charge of each step-5 guard and each query of `N`, `Dl`, `In`, `Out`. Step lemmas `DepHyp05.*` (`tb`, `ff`, `Tset`, `P12`, `del`, `ins`, `dm`, `dp`, `Hset`, `I`, `trigS`, `guard`, `hits`, `BV`, `outs`) |
-| RC-16 | Foreign verdict dependence | partial | **Phase 5** (Fuel): state-local MC-T8′(b): `foreign_verdict_dependence5` (any logic with `LSet`), `foreign_verdict_dependence_L5E` — given Inv-CONSENT's conclusion for the guard (`scope(κ) ⊆ H_g`). Open: Inv-CONSENT on C-5 reachable states (RC-13), exposure bound, `fuel_g + 1` classification |
-| RC-17 | Permanence, revocation | partial | **Phase 5** (Perm), every logic, every state: FS-3 permanence `perm_op5`, `perm_grant_irrev5`, `steps_perm_op5`, `steps_perm_grant_irrev5`; MC-T7 revocation `sovereignty5`. Open: MC-T3 `inv_frozen`, `frozen_writer_set_fixed` (need FS-8 reachable invariants, RC-13) |
+| RC-16 | Foreign verdict dependence, exposure bound, `fuel_g + 1` classification | **done** | **Phase 6** (Frozen, Exposure): MC-T8′(b) reachable form `G.foreign_verdict_dependence` (any `Local` logic), `local_L5E`, `foreign_verdict_dependence_reach_L5E`; MC-T8′(g)(ii) `G.exposure_bound`, `exposure_bound_L5E`; MC-T8′(g)(iii) `G.classify_capped_guard`, `G.classify_capped` (C-4.12 `C44.classify_capped`). Phase 5: state-local `foreign_verdict_dependence5`, `foreign_verdict_dependence_L5E`. No concrete L₅ instance of the exposure bound (C-4.12's `exposure_bound_instance` is on L0) |
+| RC-17 | Permanence, revocation | **done** | **Phase 6** (Frozen): MC-T3 `G.inv_frozen`, `G.frozen_steps`, `G.frozen_writer_set_fixed`, MC-T8′(f) `G.frozen_noninterference`; L₅/E₅ `inv_frozen_L5E`, `frozen_writer_set_fixed_L5E`; MC-T7 on reachable states `G.sovereignty_reachable`. Phase 5 (Perm): `perm_op5`, `perm_grant_irrev5`, `steps_perm_op5`, `steps_perm_grant_irrev5`, `sovereignty5` |
 | RC-18 | Fuel | **done** | **Phase 5** (Fuel): Inv-CON / MC-T14′(b) `fuel_respected5`, `fuel_respected_L5E`; MC-T14′(d) fuel invariance under minting `fuel_mint_invariant_L5E` (via `mintRenaming_L5E`; `vetoB_live5`, `invoke_veto_live5`); also MC-T14′(c) `fuel_exhaustion5`, `fuel_exhaustion_L5E` |
-| RC-19 | Th-NV | open | |
-| RC-20 | Th-G over domains; NO-1; NO-2; non-vacuity | partial | NO-1: `inC_ren`, `inArgs_ren`. NO-2 (domain closure): `d1_equivariant`. **G1b observer half at the observer level**: `g1b_observer` (ObsGen), for any two states with `RowsRel π`, with set-form arguments (`observe_generic`). Phase 3: invocation steps commute with π (`stepInv_ren_L5E`). **Phase 4: reachability of π·σ** (`reachable_ren_L5E`). **Phase 5** (ThG): FS-14 bookkeeping on C-5's machine, generic over `LRen` + `MetaOK`: `Commit5`, `Alloc5`, `runC5`, `runScript5`, `instantiate5`, `KReach5`, `Conj5`, `Tmpl5`, `KFix5`, `A4_5`, `AccObs5`; closure lemmas `LRen.runC5_conj`, `LRen.runScript5_conj`, `LRen.kreach5_conj`; **Th-G observer half (MC-T10b raw form)** `thG_obs5`, `thG_obs5_L5E`. Open: closure of FS-0's allocator class under conjugation (hypothesis `Conj5`/`hA'`, C-4.12 `admE_conj`), operation half `thG_op_okEE`, the G1b clean form (`thG_obs_cleanE`, needs A1), A0–A3/A5/T1/T2, non-vacuity (`thG_kv_nonvacuousE`) |
+| RC-19 | Th-NV | partial | **Phase 6** (ThNV): MC-T11(ii) core on C-5's machine, any logic, FS-0's class, ν = strict (and up-to-veto given X7's `NoGrantedGuard5` at σ₀): `thnv_core5`, `thnv_core5_L5E`, `thnv_traj_exists5`, `thnv_traj5`, `thnv_alpha5`. Open: the owner/up-to-veto variant (C-4.13 `thnv_regFI_utv_ownerE`, needs `ScriptByOwner` and `utv_sigma0_no_granted_guard` on C-5), non-vacuity (a `RegF` template with `AccK5` on C-5's machine) |
+| RC-20 | Th-G over domains; NO-1; NO-2; non-vacuity | partial | **Phase 6** (ThGA, ThGOp): FS-0's class `Adm5` (non-empty: `adm5_Alloc05`) **closed under conjugation** `LInv.adm5_conj` (`conjA5`, `LInv.conj5`), so `hA'`/`Conj5` are gone: `thG_obsA5`, `thG_obsA5_L5E`; **over D1 domains** `thG_obsD5`, `thG_obsD5_L5E` (`domD1_closed`); **clean G1b form** `thG_obs_cleanA5`, `thG_obs_cleanA5_L5E`; **operation half** `thG_op5`, `thG_op5_L5E`; FS-14 A0–A3, A5, T1 (`A0_5` … `T1_5`, `AccK5`); **non-vacuity** `thG_nonvacuous5` (`accObsA5_K1`, `k1_run`). Still open: T2 and A1(ii) not modelled; spec arguments of collection sort (FS-13 side, spec issue 24); non-vacuity of the operation half (`S1` has no operations). Earlier phases: NO-1: `inC_ren`, `inArgs_ren`. NO-2 (domain closure): `d1_equivariant`. **G1b observer half at the observer level**: `g1b_observer` (ObsGen), for any two states with `RowsRel π`, with set-form arguments (`observe_generic`). Phase 3: invocation steps commute with π (`stepInv_ren_L5E`). **Phase 4: reachability of π·σ** (`reachable_ren_L5E`). **Phase 5** (ThG): FS-14 bookkeeping on C-5's machine, generic over `LRen` + `MetaOK`: `Commit5`, `Alloc5`, `runC5`, `runScript5`, `instantiate5`, `KReach5`, `Conj5`, `Tmpl5`, `KFix5`, `A4_5`, `AccObs5`; closure lemmas `LRen.runC5_conj`, `LRen.runScript5_conj`, `LRen.kreach5_conj`; **Th-G observer half (MC-T10b raw form)** `thG_obs5`, `thG_obs5_L5E`. (phase-5 open items now closed as above) |
 | RC-21 | G1b′ | open | |
 | RC-22 | Cost teeth | open | |
 | RC-23 | Four visible accommodations | open | |
@@ -198,8 +244,8 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | RC-36 | E-Alloc | open | `litsI` includes Idents in `Rel` tuples (definition) |
 | RC-37 | MC-T16 / G1c truth | open | |
 
-**Counts (phase 5): done 10 (RC-2, RC-3, RC-4, RC-6, RC-8, RC-10, RC-11, RC-14, RC-15, RC-18), partial 3 (RC-16, RC-17, RC-20), open 24.**
-(Phase 4: 6 / 2 / 29; phase 3: 4 / 3 / 30; phase 2: 1 / 4 / 32; phase 1: 1 / 2 / 34.) NO-13 done in phase 4.
+**Counts (phase 6): done 12 (RC-2, RC-3, RC-4, RC-6, RC-8, RC-10, RC-11, RC-14, RC-15, RC-16, RC-17, RC-18), partial 3 (RC-13, RC-19, RC-20), open 22.**
+(Phase 5: 10 / 3 / 24; phase 4: 6 / 2 / 29; phase 3: 4 / 3 / 30; phase 2: 1 / 4 / 32; phase 1: 1 / 2 / 34.) NO-13 done in phase 4.
 
 ### New obligations (C-5.4 §3.5) and FT
 
@@ -336,3 +382,28 @@ invoke-level conservativity over L0E (with E₅, no hypothesis), E₅ conservati
     proof (`foreign_verdict_dependence5`) needs only `scope(κ) ⊆ H_g` for the guard; constraints get
     `π̄_c` with no arguments (Δ4), so `Rel` arguments cannot enter. The reachable form is reduced to
     Inv-CONSENT (RC-13).
+
+24. **Spec-side collection arguments in Th-G (phase 6).** The Lean FS-14/Th-G statements use
+    C-4.12's FS-13 `Spec` (`argS`/`argQ : List Srt`, arguments `List Val`); M-in (`inp`, `inpQ`) maps
+    them to machine arguments `List AVal`, so `Rel` arguments are allowed on the machine side and
+    renamed by π, but a spec operation or observer whose **spec** argument is a `Set`/`Seq`/`Map`
+    value is not modelled. C-5.4 should state FS-13's argument sorts for collections, π's action on
+    them (the model's `CVal.ren`), and how `sortsMatch`/`argIds` in A2–A4 extend; the Lean proofs
+    would then go through unchanged (they use only `inp(π·arg) = π·inp(arg)` and closure of `Dom`).
+25. **Conjugation needs a two-sided inverse (phase 6, observation; resolves issue 22).** FS-0's
+    class (C-4.12 FS-0, unchanged by Δ0) is closed under conjugation by every **permutation** π fixing
+    `Gen` (`LInv.adm5_conj`); the proof uses only an inverse ρ with logic renamings for π and ρ
+    (`LInv`), for any `Logic5`. For injective, non-onto π the conjugate allocator is not defined on
+    states outside `π·State`; G1b quantifies over permutations, so no spec change is needed.
+26. **Inv-TYPE on L₅ needs a sort-soundness lemma (phase 6).** `G.typed_reachable` holds for every
+    logic with `QSound` (query answers have their static output sorts when arguments match `Asig`,
+    `Rel` arguments tuple by tuple). `QSound (L5 H c)` is not proved: the output-sort test must
+    agree with evaluation on `·`, `++`, `ser`, `H`, `ARG_i` atoms and let-bound outputs. Until then Inv-TYPE (and anything reading sorts of stored values)
+    is conditional on L₅. Consequently the Th-G non-vacuity witness `K1` reads α off its observer
+    query (A4 by construction); a template whose α is the head's rows would need typed rows.
+27. **`Fact.subj` and `QSound` (phase 6, model).** C-5's `Core` had no `Fact.subj`; it is added in
+    `Good.lean` with C-4.12's definition. `QSound`'s argument premise is C-5's step-2 test (length
+    and per-argument `AVal.matches`), not C-4.12's `sortsMatch asig args`.
+28. **Th-G operation half reads only realised outcomes (phase 6, observation, as C-4.12).** A2/A3 pin
+    the realised `ok` outcome only; full outcome-set equivariance for nondeterministic (minting) spec
+    operations is not derivable from A0–A5 (C-4.4 `ThGOp` note); `thG_op5` is the C-4.12 form.

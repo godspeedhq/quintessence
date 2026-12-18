@@ -11,8 +11,14 @@ import Quintessence.C5.SetExt
 import Quintessence.C5.Perm
 import Quintessence.C5.Fuel
 import Quintessence.C5.ThG
+import Quintessence.C5.ThGA
+import Quintessence.C5.ThGOp
+import Quintessence.C5.Good
+import Quintessence.C5.Frozen
+import Quintessence.C5.Exposure
+import Quintessence.C5.ThNV
 
-/-! Axiom audit for the C-5 phase-1 to phase-5 key theorems (expected: at most `propext`,
+/-! Axiom audit for the C-5 phase-1 to phase-6 key theorems (expected: at most `propext`,
 `Classical.choice`, `Quot.sound`; no `sorryAx`). -/
 
 open Quintessence.C5
@@ -138,3 +144,56 @@ open Quintessence.C5
 #print axioms Quintessence.C5.LRen.runScript5_conj
 #print axioms Quintessence.C5.thG_obs5
 #print axioms Quintessence.C5.thG_obs5_L5E
+
+-- phase 6
+#print axioms Quintessence.C5.LInv.conj5
+#print axioms Quintessence.C5.LInv.adm5_conj
+#print axioms Quintessence.C5.adm5_Alloc05
+#print axioms Quintessence.C5.thG_obsA5
+#print axioms Quintessence.C5.thG_obsA5_L5E
+#print axioms Quintessence.C5.thG_obs_cleanA5
+#print axioms Quintessence.C5.thG_obs_cleanA5_L5E
+#print axioms Quintessence.C5.thG_obsD5
+#print axioms Quintessence.C5.thG_obsD5_L5E
+#print axioms Quintessence.C5.domD1_closed
+#print axioms Quintessence.C5.accObsA5_K1
+#print axioms Quintessence.C5.k1_run
+#print axioms Quintessence.C5.thG_nonvacuous5
+#print axioms Quintessence.C5.AccK5.toObs
+#print axioms Quintessence.C5.thG_op5
+#print axioms Quintessence.C5.thG_op5_L5E
+#print axioms Quintessence.C5.G.invoke_ok
+#print axioms Quintessence.C5.G.metaCommitP_ok
+#print axioms Quintessence.C5.G.good_reachable
+#print axioms Quintessence.C5.G.MetaInv_reachable
+#print axioms Quintessence.C5.G.typed_reachable
+#print axioms Quintessence.C5.G.meta_user
+#print axioms Quintessence.C5.G.invoke_nonuser
+#print axioms Quintessence.C5.G.inv_id
+#print axioms Quintessence.C5.G.inv_ent
+#print axioms Quintessence.C5.G.inv_uniq
+#print axioms Quintessence.C5.G.never_reminted
+#print axioms Quintessence.C5.G.no_resurrection
+#print axioms Quintessence.C5.G.inv_seal
+#print axioms Quintessence.C5.G.inv_frozen
+#print axioms Quintessence.C5.G.frozen_steps
+#print axioms Quintessence.C5.G.frozen_writer_set_fixed
+#print axioms Quintessence.C5.G.frozen_noninterference
+#print axioms Quintessence.C5.G.inv_consent
+#print axioms Quintessence.C5.G.no_orphaned_veto
+#print axioms Quintessence.C5.G.foreign_verdict_dependence
+#print axioms Quintessence.C5.G.exposure_bound
+#print axioms Quintessence.C5.G.classify_capped_guard
+#print axioms Quintessence.C5.G.classify_capped
+#print axioms Quintessence.C5.local_L5E
+#print axioms Quintessence.C5.good_reachable_L5E
+#print axioms Quintessence.C5.inv_consent_L5E
+#print axioms Quintessence.C5.foreign_verdict_dependence_reach_L5E
+#print axioms Quintessence.C5.exposure_bound_L5E
+#print axioms Quintessence.C5.inv_frozen_L5E
+#print axioms Quintessence.C5.frozen_writer_set_fixed_L5E
+#print axioms Quintessence.C5.thnv_alpha5
+#print axioms Quintessence.C5.thnv_traj5
+#print axioms Quintessence.C5.thnv_traj_exists5
+#print axioms Quintessence.C5.thnv_core5
+#print axioms Quintessence.C5.thnv_core5_L5E

@@ -27,10 +27,10 @@ The C-5 versions are **generic in the logic** (any `LRen L π` with `MetaOK`, as
   π-conjugate of each member, every K-reachable σ and every observer argument,
   `Obs_q(α(π·θ, π·σ), π·arg) ≡ π·Obs_q(α(θ, σ), arg)`; L₅/E₅ instance `thG_obs5_L5E`.
 
-**Open (RC-20):** (i) closure of FS-0's allocator class under conjugation is a **hypothesis**
-(`hconj`), not proved (C-4.12: `admE_conj`); (ii) non-vacuity (a C-5 template satisfying every
-hypothesis, C-4.12 `thG_kv_nonvacuousE`) is not attempted; (iii) A0–A3, A5, T1, T2 are not
-modelled (Th-G's observer half reads only A4 and the instantiation).
+**Phase 6:** `Tmpl5.Q` now depends on θ (`Q_q[θ]`, as C-4.12's `Query.ren (K.inst θ)`), so an
+observer may read a minted head; the open items of phase 5 are closed in `ThGA.lean` (conjugation
+closure of FS-0's class `Adm5`, clean G1b form, domains, non-vacuity) and `ThGOp.lean` (A0–A3, A5,
+T1, operation half). T2 is not modelled.
 -/
 
 set_option linter.unusedVariables false
@@ -172,7 +172,9 @@ structure Tmpl5 (Fm Qm : Type) (S : Spec) where
   script : List (Theta5 → Commit5 Fm Qm)
   VK : Theta5 → List Nat
   alpha : Theta5 → State Fm Qm → SSt
-  Q : S.Ob → Qm
+  /-- `Q_q[θ]`: the observer query, instantiated by the script's mints (phase 6: θ-dependent, as
+  C-4.12's `Query.ren (K.inst θ) (K.Q q)`) -/
+  Q : Theta5 → S.Ob → Qm
   /-- M-in: the observer's argument list from the spec argument (`Rel` values allowed) -/
   inpQ : S.Ob → List Val → List AVal
   decQ : S.Ob → Dec
@@ -185,14 +187,14 @@ def instantiate5 {S : Spec} (L : Logic5 Fm Qm) (Γ : State Fm Qm) (K : Tmpl5 Fm 
 structure KFix5 {S : Spec} {L : Logic5 Fm Qm} {π : Nat → Nat} (R : LRen L π) (K : Tmpl5 Fm Qm S) : Prop where
   script : ∀ c ∈ K.script, ∀ θ, c (thetaRen5 π θ) = R.commit (c θ)
   VK : ∀ θ, K.VK (thetaRen5 π θ) = (K.VK θ).map π
-  Q : ∀ q, R.rQ (K.Q q) = K.Q q
+  Q : ∀ θ q, R.rQ (K.Q θ q) = K.Q (thetaRen5 π θ) q
   inpQ : ∀ q arg, K.inpQ q (arg.map (Val.ren π)) = (K.inpQ q arg).map (AVal.ren π)
 
 /-- FS-14 **A4** over a reach set: on every reachable state, for every well-sorted argument whose
 Idents are allocated, the decoded observer answer equals the spec observer. -/
 def A4_5 {S : Spec} (L : Logic5 Fm Qm) (K : Tmpl5 Fm Qm S) (θ : Theta5) (reach : State Fm Qm → Prop) : Prop :=
   ∀ σ, reach σ → ∀ q arg, sortsMatch (S.argQ q) arg = true → (∀ i ∈ arg.filterMap Val.ident?, i ∈ σ.alloc) →
-    OutEq ((K.decQ q).runQ (L.evalQ (K.Q q) (progS σ.F (K.VK θ)) (obsParams (K.inpQ q arg))))
+    OutEq ((K.decQ q).runQ (L.evalQ (K.Q θ q) (progS σ.F (K.VK θ)) (obsParams (K.inpQ q arg))))
       (S.obs q (K.alpha θ σ) arg)
 
 /-- The observer-relevant part of FS-14's per-template body, over an allocator class `Adm` and an
@@ -248,10 +250,10 @@ theorem thG_obs5 {S : Spec} {L : Logic5 Fm Qm} {π : Nat → Nat} (R : LRen L π
     rw [identsV_ren5] at hi
     obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hi
     exact (List.mem_map.2 ⟨j, ha j hj, rfl⟩ : π j ∈ σ.alloc.map π))
-  have hR : L.evalQ (K.Q q) (progS (R.st σ).F (K.VK (thetaRen5 π θ))) (obsParams (K.inpQ q (arg.map (Val.ren π)))) =
-      renLL π (L.evalQ (K.Q q) (progS σ.F (K.VK θ)) (obsParams (K.inpQ q arg))) := by
-    have e := R.evalQ (K.Q q) _ _ (obsParams (K.inpQ q arg)) (R.progS_ren hπ σ.F (K.VK θ))
-    rw [hF.Q q] at e
+  have hR : L.evalQ (K.Q (thetaRen5 π θ) q) (progS (R.st σ).F (K.VK (thetaRen5 π θ))) (obsParams (K.inpQ q (arg.map (Val.ren π)))) =
+      renLL π (L.evalQ (K.Q θ q) (progS σ.F (K.VK θ)) (obsParams (K.inpQ q arg))) := by
+    have e := R.evalQ (K.Q θ q) _ _ (obsParams (K.inpQ q arg)) (R.progS_ren hπ σ.F (K.VK θ))
+    rw [hF.Q θ q] at e
     rw [hF.VK, hF.inpQ, ← obsParams_ren]
     exact e
   rw [hR, Quintessence.C44.ThG.Dec.runQ_ren hπ] at h2
