@@ -761,7 +761,7 @@ theorem no_store_wide_brick (L : Logic5 Fm Qm) (σ : State Fm Qm) : ∃ σ', Ste
     have hres : resolveP [(MetaOpP.register [[]] .owner : MetaOpP Fm Qm)] [z] =
         .ok [.register [z] [[]] .owner] := rfl
     simp only [metaCommitP, hadmP, hres, Bool.not_true, Bool.false_eq_true, ite_false]
-    simp [metaCommit, admissibleM, applyOps, applyOp, fresh, hz, MetaOp.mints, installFails]
+    simp [metaCommit, admissibleM, applyOps, applyOp, fresh, hz, MetaOp.mints, installFails, guardIdx]
   · intro he
     have := congrArg (fun s : State Fm Qm => s.alloc.length) he
     simp at this

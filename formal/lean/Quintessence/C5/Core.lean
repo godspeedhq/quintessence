@@ -377,7 +377,8 @@ def metaParams (p : Nat) : Params := ⟨[], [], [], .prin p, none⟩
 inductive MRes (Fm Qm : Type) where
   | ok (σ' : State Fm Qm) (M : List Nat)
   | unauthorized (i : Nat)
-  | install (C : List Nat)
+  /-- FS-6 `install(I)`: 0-based operation indices (`guardIdx`), never Idents. -/
+  | install (I : List Nat)
   | inadmissible
 
 def admissibleM (alloc : List Nat) (ops : List (MetaOp Fm Qm)) : Bool :=
@@ -387,7 +388,129 @@ def installFails (L : Logic5 Fm Qm) (p : Nat) (ws : WS Fm Qm) : List Nat :=
   dedup ((ws.newGuards.filter (fun e => decide (Fact.guard e.1 p e.2.1 e.2.2 ∈ ws.F) &&
     !L.eval e.2.2 (idS ws.F) (metaParams p))).map Prod.fst)
 
+/-- **`I := {i : op_i is an MO5 whose minted guard is in C′}`** (FS-6, C-4.5 S1, unchanged in
+C-5.4), as the increasing list of 0-based operation indices (`Lean i = FS i − 1`), counting from
+`i`. Ported from `C45.guardIdx` (phase 8, spec issue 31). -/
+def guardIdx (C : List Nat) : Nat → List (MetaOp Fm Qm) → List Nat
+  | _, [] => []
+  | i, .installGuard c _ _ :: ops => if c ∈ C then i :: guardIdx C (i + 1) ops else guardIdx C (i + 1) ops
+  | i, _ :: ops => guardIdx C (i + 1) ops
+
+/-- **FS-6 meta-commit** (C-4.5 S1 form, as C-4.12's `C45.metaCommit5`): after the operations,
+`C′ := installFails` (the failing guards minted by this commit and present in `F_ws`) and
+`I := guardIdx C′ 0 ops`; "if `I ≠ ∅` the commit fails with `install(I)`". The label carries
+operation indices, never an Ident (phase 8 repair of spec issue 31; before it the label was
+`C′` itself, C-4.4's `install(C′)`). -/
 def metaCommit (L : Logic5 Fm Qm) (σ : State Fm Qm) (p : Nat) (ops : List (MetaOp Fm Qm)) :
+    MRes Fm Qm :=
+  if !admissibleM σ.alloc ops then .inadmissible else
+  match applyOps L p ⟨σ.F, σ.alloc, [], []⟩ ops 0 with
+  | .error i => .unauthorized i
+  | .ok ws =>
+    if guardIdx (installFails L p ws) 0 ops ≠ [] then .install (guardIdx (installFails L p ws) 0 ops)
+    else .ok ⟨ws.F, ws.alloc⟩ (ops.flatMap MetaOp.mints)
+
+/-! ### FS-6's install label: lemmas (ported from `C45/Model.lean`) -/
+
+/-- The guard an operation mints and records in `newGuards` (MO5 only). -/
+def opGuards : MetaOp Fm Qm → List (Nat × Nat × Fm)
+  | .installGuard c code g => [(c, g, code)]
+  | _ => []
+
+theorem applyOp_newGuards {L : Logic5 Fm Qm} {p : Nat} {ws ws' : WS Fm Qm} {op : MetaOp Fm Qm}
+    (h : applyOp L p ws op = some ws') : ws'.newGuards = ws.newGuards ++ opGuards op := by
+  cases op <;> simp only [applyOp] at h <;>
+    (try split at h) <;> (try split at h) <;> (try cases h) <;> simp_all [opGuards] <;>
+    (try split at h) <;> (try cases h) <;> simp_all
+
+theorem applyOps_newGuards {L : Logic5 Fm Qm} {p : Nat} :
+    ∀ {ops : List (MetaOp Fm Qm)} {ws ws' : WS Fm Qm} {i : Nat},
+    applyOps L p ws ops i = .ok ws' → ws'.newGuards = ws.newGuards ++ ops.flatMap opGuards
+  | [], ws, ws', i, h => by simp only [applyOps, Except.ok.injEq] at h; subst h; simp
+  | op :: ops, ws, ws', i, h => by
+    simp only [applyOps] at h
+    split at h
+    · rename_i ws1 h1
+      rw [applyOps_newGuards h, applyOp_newGuards h1, List.flatMap_cons, List.append_assoc]
+    · cases h
+
+theorem guardIdx_nil_iff (C : List Nat) : ∀ (i : Nat) (ops : List (MetaOp Fm Qm)),
+    guardIdx C i ops = [] ↔ ∀ e ∈ ops.flatMap opGuards, e.1 ∉ C
+  | _, [] => by simp [guardIdx]
+  | i, op :: ops => by
+    have ih := guardIdx_nil_iff C (i + 1) ops
+    cases op with
+    | installGuard c code g =>
+      simp only [guardIdx, List.flatMap_cons, opGuards, List.mem_append, List.mem_singleton]
+      by_cases hc : c ∈ C
+      · simp only [hc, ↓reduceIte, reduceCtorEq, false_iff]
+        intro h; exact h (c, g, code) (Or.inl rfl) hc
+      · simp only [hc, ↓reduceIte, ih]
+        constructor
+        · rintro h e (rfl | he)
+          · exact hc
+          · exact h e he
+        · intro h e he; exact h e (Or.inr he)
+    | _ => simp only [guardIdx, List.flatMap_cons, opGuards, List.nil_append, ih]
+
+/-- `I` depends on `C′` only through membership. -/
+theorem guardIdx_congr {C1 C2 : List Nat} (h : ∀ x, x ∈ C1 ↔ x ∈ C2) :
+    ∀ (i : Nat) (ops : List (MetaOp Fm Qm)), guardIdx C1 i ops = guardIdx C2 i ops
+  | _, [] => rfl
+  | i, op :: ops => by
+    cases op <;> simp only [guardIdx, guardIdx_congr h (i + 1) ops]
+    rename_i c _ _
+    by_cases hc : c ∈ C1
+    · simp [hc, (h c).1 hc]
+    · have : c ∉ C2 := fun h2 => hc ((h c).2 h2)
+      simp [hc, this]
+
+/-- Every index of `I` is below the batch length (so `install(I)` carries no Ident). -/
+theorem guardIdx_lt (C : List Nat) : ∀ (i : Nat) (ops : List (MetaOp Fm Qm)) (j : Nat),
+    j ∈ guardIdx C i ops → i ≤ j ∧ j < i + ops.length
+  | _, [], j, h => by simp [guardIdx] at h
+  | i, op :: ops, j, h => by
+    have ih := guardIdx_lt C (i + 1) ops j
+    have key : j = i ∨ j ∈ guardIdx C (i + 1) ops := by
+      cases op <;> simp only [guardIdx] at h <;> (try split at h) <;>
+        (try simp only [List.mem_cons] at h) <;> first | exact h | exact Or.inr h
+    simp only [List.length_cons]
+    rcases key with rfl | hk
+    · omega
+    · have := ih hk; omega
+
+/-- `c ∈ C′` iff it is a guard of `newGuards` that is present and false. -/
+theorem mem_installFails {L : Logic5 Fm Qm} {p : Nat} {ws : WS Fm Qm} {c : Nat} :
+    c ∈ installFails L p ws ↔ ∃ e ∈ ws.newGuards, e.1 = c ∧ Fact.guard e.1 p e.2.1 e.2.2 ∈ ws.F ∧
+      L.eval e.2.2 (idS ws.F) (metaParams p) = false := by
+  unfold installFails
+  rw [Quintessence.C43.mem_dedup]
+  simp only [List.mem_map, List.mem_filter, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true']
+  constructor
+  · rintro ⟨e, ⟨he, h1, h2⟩, rfl⟩; exact ⟨e, he, rfl, h1, h2⟩
+  · rintro ⟨e, he, rfl, h1, h2⟩; exact ⟨e, ⟨he, h1, h2⟩, rfl⟩
+
+/-- **`installIdx_ne_nil_iff`**: after the operations of a meta-commit (starting with no new
+guards), `I ≠ ∅` iff `C′ ≠ ∅`: the repair changes the payload, not the admission decision. -/
+theorem installIdx_ne_nil_iff {L : Logic5 Fm Qm} {p : Nat} {σ : State Fm Qm} {ops : List (MetaOp Fm Qm)}
+    {ws : WS Fm Qm} (h : applyOps L p ⟨σ.F, σ.alloc, [], []⟩ ops 0 = .ok ws) :
+    guardIdx (installFails L p ws) 0 ops ≠ [] ↔ installFails L p ws ≠ [] := by
+  have hng := applyOps_newGuards h
+  simp only [List.nil_append] at hng
+  rw [Ne, Ne, guardIdx_nil_iff]
+  constructor
+  · intro h1 h2; apply h1; intro e _ he; rw [h2] at he; cases he
+  · intro h1 h2; apply h1
+    match hC : installFails L p ws with
+    | [] => rfl
+    | c :: _ =>
+      have hc : c ∈ installFails L p ws := by rw [hC]; exact List.mem_cons_self
+      obtain ⟨e, he, rfl, _, _⟩ := mem_installFails.1 hc
+      rw [hng] at he
+      exact absurd hc (h2 e he)
+
+/-- The pre-repair (C-4.4-labelled) meta-commit, kept only to state the relation. -/
+def metaCommitC (L : Logic5 Fm Qm) (σ : State Fm Qm) (p : Nat) (ops : List (MetaOp Fm Qm)) :
     MRes Fm Qm :=
   if !admissibleM σ.alloc ops then .inadmissible else
   match applyOps L p ⟨σ.F, σ.alloc, [], []⟩ ops 0 with
@@ -395,6 +518,33 @@ def metaCommit (L : Logic5 Fm Qm) (σ : State Fm Qm) (p : Nat) (ops : List (Meta
   | .ok ws =>
     if installFails L p ws ≠ [] then .install (installFails L p ws)
     else .ok ⟨ws.F, ws.alloc⟩ (ops.flatMap MetaOp.mints)
+
+/-- Relabel `install(C′)` as `install(I)`. -/
+def liftIdx (ops : List (MetaOp Fm Qm)) : MRes Fm Qm → MRes Fm Qm
+  | .install C => .install (guardIdx C 0 ops)
+  | r => r
+
+/-- **`metaCommit_eq_liftIdx`**: the repaired meta-commit is the pre-repair one with the
+install label relabelled; admission, post-states, mint lists and `unauthorized(i)` are unchanged. -/
+theorem metaCommit_eq_liftIdx (L : Logic5 Fm Qm) (σ : State Fm Qm) (p : Nat) (ops : List (MetaOp Fm Qm)) :
+    metaCommit L σ p ops = liftIdx ops (metaCommitC L σ p ops) := by
+  unfold metaCommit metaCommitC
+  by_cases hadm : admissibleM σ.alloc ops = true
+  · simp only [hadm, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    cases h : applyOps L p ⟨σ.F, σ.alloc, [], []⟩ ops 0 with
+    | error i => rfl
+    | ok ws =>
+      simp only
+      have hiff := installIdx_ne_nil_iff h
+      by_cases hC : installFails L p ws ≠ []
+      · simp only [hiff.2 hC, hC, ne_eq, not_false_eq_true, ↓reduceIte, liftIdx]
+      · have hI : ¬ guardIdx (installFails L p ws) 0 ops ≠ [] := fun h' => hC (hiff.1 h')
+        simp only [hI, hC, ↓reduceIte, liftIdx]
+  · simp [hadm, liftIdx]
+
+theorem liftIdx_ok {ops : List (MetaOp Fm Qm)} {r : MRes Fm Qm} {σ' : State Fm Qm} {M : List Nat} :
+    liftIdx ops r = .ok σ' M ↔ r = .ok σ' M := by
+  cases r <;> simp [liftIdx]
 
 /-! ## FS-6 placeholders (C43.PH reused) -/
 

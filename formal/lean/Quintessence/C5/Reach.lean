@@ -115,10 +115,10 @@ def mopP : MetaOpP Fm Qm → MetaOpP Fm Qm := MetaOpP.ren5 R.rF R.code π
 /-- π on a working copy. -/
 def ws (w : WS Fm Qm) : WS Fm Qm := ⟨w.F.map R.fact, w.alloc.map π, w.regc.map π, w.newGuards.map R.Gg⟩
 
-/-- π on a meta-commit result. -/
+/-- π on a meta-commit result. `install(I)` carries operation indices, which π fixes (phase 8,
+spec issue 31; before the repair this clause was `.install C => .install (C.map π)`). -/
 def mres : MRes Fm Qm → MRes Fm Qm
   | .ok σ M => .ok (R.st σ) (M.map π)
-  | .install C => .install (C.map π)
   | r => r
 
 section Lookup
@@ -382,6 +382,22 @@ theorem installFails_ren (p : Nat) (w : WS Fm Qm) :
     !L.eval e.2.2 (idS w.F) (metaParams p)) (fun e => by simp only [Gg, hm, he]), List.map_map,
     show (Prod.fst ∘ R.Gg) = π ∘ Prod.fst from rfl, ← List.map_map, C43.dedup_map hπ]
 
+omit hM hG in
+/-- **`I` is invariant under renaming** (operation indices carry no Ident). -/
+theorem guardIdx_ren (C : List Nat) : ∀ (i : Nat) (ops : List (MetaOp Fm Qm)),
+    guardIdx (C.map π) i (ops.map R.mop) = guardIdx C i ops
+  | _, [] => rfl
+  | i, op :: ops => by
+    have ih := guardIdx_ren C (i + 1) ops
+    cases op <;> simp only [List.map_cons, mop, guardIdx, ih]
+    rename_i c _ _
+    have : π c ∈ C.map π ↔ c ∈ C := by
+      simp only [List.mem_map]
+      exact ⟨fun ⟨a, ha, he⟩ => hπ a c he ▸ ha, fun h => ⟨c, h, rfl⟩⟩
+    by_cases hc : c ∈ C
+    · simp [hc, this.2 hc]
+    · simp [hc, mt this.1 hc]
+
 omit hM hπ hG in
 theorem mints_ren (op : MetaOp Fm Qm) : (R.mop op).mints = op.mints.map π := by
   cases op <;> rfl
@@ -405,7 +421,7 @@ theorem metaCommit_ren (σ : State Fm Qm) (p : Nat) (ops : List (MetaOp Fm Qm)) 
     cases applyOps L p ⟨σ.F, σ.alloc, [], []⟩ ops 0 with
     | error i => rfl
     | ok w =>
-      simp only [Except.map, R.installFails_ren hπ hG, ne_eq, List.map_eq_nil_iff]
+      simp only [Except.map, R.installFails_ren hπ hG, R.guardIdx_ren hπ, ne_eq]
       split
       · rfl
       · simp only [mres, st, ws, List.flatMap_map, R.mints_ren, List.map_flatMap]

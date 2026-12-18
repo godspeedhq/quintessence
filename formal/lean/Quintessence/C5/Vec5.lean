@@ -238,4 +238,64 @@ theorem p9_checks5 :
       p9S Prel = false := by
   decide
 
+/-! ## B-T8e (MC-T8′(e), R4's Q1 checks), phase 8: checks (1)–(3); (4) blocked (spec issue 32) -/
+
+/-- C-4.12's `codePut` on C-5: `put(k)` inserts `k` into the frozen `Map = 7`. -/
+def codePut : Code Formula Query :=
+  { Asig := [.atom .int], W := [7], Rd := [7], Wsig := [], β := (0, 0, 0), G := [], N := [], Dl := [],
+    In := [(7, ⟨[], [.arg 0], tt⟩)], Out := [] }
+
+/-- K (principal 1): frozen `Map = 7`, owner-mode `h_a = 8`. -/
+def q1SetupA : List (MetaOpP Formula Query) := [.register [[.int]] .frozen, .register [[.int]] .owner]
+/-- Installing `put` and sealing it on `Map` in a later commit. -/
+def q1SetupB : List (MetaOpP Formula Query) := [.installOp codePut, .seal (.lit 7) (.ph 0 0)]
+/-- The one-batch form: `codePut` names `Map` by the literal 7, so 7 is a literal of the batch. -/
+def q1SetupOne : List (MetaOpP Formula Query) :=
+  [.register [[.int]] .frozen, .register [[.int]] .owner, .installOp codePut, .seal (.ph 0 0) (.ph 2 0)]
+
+def Q00 : St := ⟨[.rel 7 1 .frozen [.int], .rel 8 1 .owner [.int]], [0, 1, 2, 3, 4, 5, 6, 7, 8]⟩
+def Q01 : St := ⟨Q00.F ++ [.grant 9 1 2 [8] .transition 100 0 true], Q00.alloc ++ [9]⟩
+
+/-- `¬∃k. Map^ins(k)`. -/
+def noIns : Formula := .neg (.ex 0 .int (.rel (.ins 7) [.var 0]))
+
+theorem q1_setup_stepA5 : metaCommitP Lv genesis 1 q1SetupA [7, 8] = .ok Q00 [7, 8] := rfl
+theorem q1_grant_step5 :
+    metaCommitP Lv Q00 1 [.grant 2 [.lit 8] .transition 100 0 true] [9] = .ok Q01 [9] := rfl
+theorem Q01_reachable5 : Reachable Lv Q01 :=
+  .tail (.tail (.refl _) (.mc 1 _ _ q1_setup_stepA5)) (.mc 1 _ _ q1_grant_step5)
+
+/-- **B-T8e checks (1)–(3) on C-5/E₅** (C-4.12 `C413.Cex.q1_blocked_repairedE`): with a frozen
+`Map = 7` of principal 1 and an owner head `h_a = 8`, (1) a `grant` with `H = ∅` fails MO7; (2)
+`grant(2, {h_a}, transition, …)` succeeds; (3) the grantee's `installGuard(¬∃k. Map^ins(k), g)`
+fails MO5 (`{7} ⊄ {8}`). -/
+theorem q1_checks5 :
+    metaCommitP Lv genesis 1 q1SetupA [7, 8] = .ok Q00 [7, 8] ∧
+    Fact.rel 7 1 .frozen [.int] ∈ Q00.F ∧
+    metaCommitP Lv Q00 1 [.grant 2 [] .transition 100 0 true] [9] = .unauthorized 0 ∧
+    metaCommitP Lv Q00 1 [.grant 2 [.lit 8] .transition 100 0 true] [9] = .ok Q01 [9] ∧
+    Reachable Lv Q01 ∧
+    metaCommitP Lv Q01 2 [.installGuard noIns (.lit 9)] [10] = .unauthorized 0 :=
+  ⟨rfl, by decide, rfl, rfl, Q01_reachable5, rfl⟩
+
+/-- **Spec issue 32 (model gap), check (4) of B-T8e.** C-5's `MetaOpP` has no batch placeholders
+inside codes or constraints (C-4.12 FS-6 item 37, `MetaOpR.installOpS`). So a frozen head cannot be
+sealed: in its registering batch the code must name it by a literal, which makes it a literal of
+the batch (`inadmissible`); in a later batch MO3 needs owner mode or `regc` (`unauthorized 1`). -/
+theorem q1_frozen_seal_blocked5 :
+    metaCommitP Lv genesis 1 q1SetupOne [7, 8, 9] = .inadmissible ∧
+    metaCommitP Lv Q00 1 q1SetupB [9] = .unauthorized 1 :=
+  ⟨rfl, rfl⟩
+
+/-! ## RC-35: a `Rel`-argument run on C-5/E₅ (phase 8) -/
+
+/-- `Run.lean`'s concrete `Rel`-argument run (`in(seq ["ab","cd"])`, `WF_Seq` guard, `CAT`
+insertion), re-run with the real E₅ cost: same commits, same post-state. -/
+theorem rel_arg_run5 :
+    metaCommitP Lv (genesis : St) 1 Quintessence.C5.Run.commitA [7] = .ok Quintessence.C5.Run.σ0 [7] ∧
+    metaCommitP Lv Quintessence.C5.Run.σ0 1 Quintessence.C5.Run.commitB [8] = .ok Quintessence.C5.Run.σ1 [8] ∧
+    invoke Lv Quintessence.C5.Run.σ1 2 8 [inC Quintessence.C5.Run.argOK] [] Quintessence.C5.Run.zf =
+      .ok Quintessence.C5.Run.σ2 [] [] :=
+  ⟨rfl, rfl, rfl⟩
+
 end Quintessence.C5.Vec

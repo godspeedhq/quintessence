@@ -16,7 +16,10 @@ signature `Asig.map ASrt.atom`, are those of `L` with `|Asig|`: `progOK`, `progO
   `storable`; the signature test on atom-only formulas is C-4.12's index-range test);
 * `Emb.applyOp_up` — MO1–MO10 on embedded working copies;
 * `Emb.metaCommitP_up` — **C-5's `metaCommitP` on an embedded state and embedded operations is
-  the embedding of C-4.12's**, every result, every mint list `M`;
+  the embedding of C-4.12's**, every result, every mint list `M`. Phase 8: C-4.12's side is
+  `metaCommitP45` (C43's placeholder resolution, then `C45.metaCommit5`, the `install(I)` label);
+  before the repair of spec issue 31 it was `C43.metaCommitP` (C-4.4's `install(C′)` label), which
+  agreed with the then-defective C5 label. `metaCommitP45_ok`: both admit the same steps;
 * `Emb.stepMC_up`, `Emb.step_up_any`, `Emb.steps_up`, `Emb.reachable_up` — with `Emb.step_up`
   (invocations, phase 2), **every C-4.12 step is a C-5 step between embedded states**, so every
   C-4.12-reachable state embeds to a C-5-reachable state;
@@ -47,6 +50,30 @@ macro "ifboth" : tactic =>
 /-- As `ifboth`, when the conditions differ inside one lambda (closed by `congr`/`funext`/`cases`). -/
 macro "ifbothN" : tactic =>
   `(tactic| (split <;> rename_i c1 <;> (try (split <;> rename_i c2 <;> first | (exact (bool_mismatch c1 c2 (by congr; funext x; cases x <;> rfl)).elim) | (exact (bool_mismatch c2 c1 (by congr; funext x; cases x <;> rfl)).elim) | skip)) <;> first | rfl | skip))
+
+/-- **C-4.12's FS-6 with placeholders, for a logic `L`**: `C43.metaCommitP` with the C-4.5 S1
+install label, i.e. `C45.metaCommit5` after resolution (for `L0` with `MetaOpR` this is
+`C49.metaCommitRL`'s shape). Phase 8: the conservativity target since the C5 model's label was
+repaired to operation indices (spec issue 31). -/
+def metaCommitP45 (L : C43.Logic Fm Qm) (σ : C43.State Fm Qm) (p : Nat) (ops : List (C43.MetaOpP Fm Qm))
+    (M : List Nat) : C43.MRes Fm Qm :=
+  if !C43.admissibleMP L σ ops M then .inadmissible else
+  match C43.resolveP ops M with
+  | .error i => .unauthorized i
+  | .ok ops' => Quintessence.C45.metaCommit5 L σ p ops'
+
+/-- `metaCommitP45` admits exactly what `C43.metaCommitP` admits (same post-state, same mints). -/
+theorem metaCommitP45_ok {L : C43.Logic Fm Qm} {σ σ' : C43.State Fm Qm} {p : Nat}
+    {ops : List (C43.MetaOpP Fm Qm)} {M M' : List Nat} :
+    metaCommitP45 L σ p ops M = .ok σ' M' ↔ C43.metaCommitP L σ p ops M = .ok σ' M' := by
+  unfold metaCommitP45 C43.metaCommitP
+  cases C43.admissibleMP L σ ops M
+  · simp
+  · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    cases C43.resolveP ops M with
+    | error i => simp
+    | ok ops' => show Quintessence.C45.metaCommit5 L σ p ops' = _ ↔ _
+                 rw [Quintessence.C45.metaCommit5_eq]; exact Quintessence.C45.liftIdx_ok
 
 namespace Emb
 variable {L : C43.Logic Fm Qm} {L' : Logic5 Fm' Qm'} (e : Emb L L')
@@ -328,13 +355,22 @@ theorem installFails_up (p : Nat) (w : C43.WS Fm Qm) :
 omit hM in
 theorem mints_up (op : C43.MetaOp Fm Qm) : (e.mopUp op).mints = op.mints := by cases op <;> rfl
 
+omit hM in
+theorem guardIdx_up (C : List Nat) : ∀ (i : Nat) (ops : List (C43.MetaOp Fm Qm)),
+    guardIdx C i (ops.map e.mopUp) = Quintessence.C45.guardIdx C i ops
+  | _, [] => rfl
+  | i, op :: ops => by
+    cases op <;> simp only [List.map_cons, mopUp, guardIdx, Quintessence.C45.guardIdx, guardIdx_up C (i + 1) ops]
+
+/-- C-5's FS-6 on embedded data is the embedding of C-4.12's (C-4.5 S1 label, `C45.metaCommit5`).
+Phase 8: the right-hand side was `C43.metaCommit` (C-4.4 label) before the repair of issue 31. -/
 theorem metaCommit_up (σ : C43.State Fm Qm) (p : Nat) (ops : List (C43.MetaOp Fm Qm)) :
-    metaCommit L' (e.stUp σ) p (ops.map e.mopUp) = e.mresUp (C43.metaCommit L σ p ops) := by
+    metaCommit L' (e.stUp σ) p (ops.map e.mopUp) = e.mresUp (Quintessence.C45.metaCommit5 L σ p ops) := by
   have h0 : (⟨(e.stUp σ).F, (e.stUp σ).alloc, [], []⟩ : WS Fm' Qm') = e.wsUp ⟨σ.F, σ.alloc, [], []⟩ := rfl
   have hadm : admissibleM σ.alloc (ops.map e.mopUp) = C43.admissibleM σ.alloc ops := by
     unfold admissibleM C43.admissibleM
     rw [List.flatMap_map]; simp only [e.mints_up]; rfl
-  unfold metaCommit C43.metaCommit
+  unfold metaCommit Quintessence.C45.metaCommit5
   rw [h0, e.applyOps_up hM, stUp_alloc, hadm]
   cases C43.admissibleM σ.alloc ops
   · rfl
@@ -342,7 +378,7 @@ theorem metaCommit_up (σ : C43.State Fm Qm) (p : Nat) (ops : List (C43.MetaOp F
     cases C43.applyOps L p ⟨σ.F, σ.alloc, [], []⟩ ops 0 with
     | error i => rfl
     | ok w =>
-      simp only [Except.map, e.installFails_up]
+      simp only [Except.map, e.installFails_up, e.guardIdx_up]
       split
       · rfl
       · simp only [mresUp, stUp, wsUp, List.flatMap_map, e.mints_up]
@@ -401,8 +437,8 @@ theorem litsP_up (ops : List (C43.MetaOpP Fm Qm)) : litsP L' (ops.map e.mopPUp) 
 operations is the embedding of C-4.12's FS-6: same result label, post-state (as the image of
 C-4.12's), mint list, failing-guard set, for every allocator mint list `M`. -/
 theorem metaCommitP_up (σ : C43.State Fm Qm) (p : Nat) (ops : List (C43.MetaOpP Fm Qm)) (M : List Nat) :
-    metaCommitP L' (e.stUp σ) p (ops.map e.mopPUp) M = e.mresUp (C43.metaCommitP L σ p ops M) := by
-  unfold metaCommitP C43.metaCommitP
+    metaCommitP L' (e.stUp σ) p (ops.map e.mopPUp) M = e.mresUp (metaCommitP45 L σ p ops M) := by
+  unfold metaCommitP metaCommitP45
   have hadm : admissibleMP L' (e.stUp σ) (ops.map e.mopPUp) M = C43.admissibleMP L σ ops M := by
     unfold admissibleMP C43.admissibleMP
     rw [e.litsP_up, e.admissible_up, List.map_map]
@@ -419,7 +455,7 @@ theorem metaCommitP_up (σ : C43.State Fm Qm) (p : Nat) (ops : List (C43.MetaOpP
 
 theorem stepMC_up {σ σ' : C43.State Fm Qm} (p : Nat) (ops : List (C43.MetaOpP Fm Qm)) (M : List Nat)
     (h : C43.metaCommitP L σ p ops M = .ok σ' M) : Step L' (e.stUp σ) (e.stUp σ') :=
-  .mc p (ops.map e.mopPUp) M (by rw [e.metaCommitP_up hM, h]; rfl)
+  .mc p (ops.map e.mopPUp) M (by rw [e.metaCommitP_up hM, metaCommitP45_ok.2 h]; rfl)
 
 /-- **Every C-4.12 step is a C-5 step between the embedded states** (invocations and meta-commits). -/
 theorem step_up_any {σ σ' : C43.State Fm Qm} (h : C43.Step L σ σ') : Step L' (e.stUp σ) (e.stUp σ') := by
@@ -517,7 +553,7 @@ theorem metaCommitP_up_L0E5 (H : Str → Str) (σ : C43.State C43.Formula C43.Qu
     (ops : List (C43.MetaOpP C43.Formula C43.Query)) (M : List Nat) :
     metaCommitP (L5 H (cost5 H)) ((embL0E H (cost5 H) (cost5_up H)).stUp σ) p
         (ops.map (embL0E H (cost5 H) (cost5_up H)).mopPUp) M =
-      (embL0E H (cost5 H) (cost5_up H)).mresUp (C43.metaCommitP C412.L0E σ p ops M) :=
+      (embL0E H (cost5 H) (cost5_up H)).mresUp (metaCommitP45 C412.L0E σ p ops M) :=
   (embL0E H (cost5 H) (cost5_up H)).metaCommitP_up (metaOK_L0E H _ _) σ p ops M
 
 /-- **Conservativity for every step**: a C-4.12 (L0E) reachable state embeds to a C-5 reachable

@@ -186,7 +186,7 @@ theorem metaCommit_ok {L : Logic5 Fm Qm} {σ σ' : State Fm Qm} {p : Nat} {ops :
   rename_i hf
   injection h with hσ hM
   refine ⟨ws, hws, hσ.symm, hM.symm, fun e he hmem => ?_, by simpa using hadm⟩
-  have hn : installFails L p ws = [] := Classical.byContradiction hf
+  have hn : installFails L p ws = [] := Classical.byContradiction fun h' => hf ((installIdx_ne_nil_iff hws).2 h')
   unfold installFails at hn
   rw [dedup_eq_nil, List.map_eq_nil_iff, List.filter_eq_nil_iff] at hn
   have := hn e he

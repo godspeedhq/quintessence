@@ -22,7 +22,7 @@ import Quintessence.C5.Vec5
 import Quintessence.C5.Utv5
 import Quintessence.C5.Resp5
 
-/-! Axiom audit for the C-5 phase-1 to phase-7 key theorems (expected: at most `propext`,
+/-! Axiom audit for the C-5 phase-1 to phase-8 key theorems (expected: at most `propext`,
 `Classical.choice`, `Quot.sound`; no `sorryAx`). -/
 
 open Quintessence.C5
@@ -224,4 +224,27 @@ open Quintessence.C5
 #print axioms Quintessence.C5.utv_sigma0_no_granted_guard5
 #print axioms Quintessence.C5.thnv_utv_owner5
 #print axioms Quintessence.C5.thnv_utv_owner5_L5E
-#print axioms Quintessence.C5.Resp.install_label_choice_dep5
+#print axioms Quintessence.C5.installIdx_ne_nil_iff
+#print axioms Quintessence.C5.metaCommit_eq_liftIdx
+#print axioms Quintessence.C5.guardIdx_lt
+#print axioms Quintessence.C5.guardIdx_congr
+#print axioms Quintessence.C5.metaCommitP45_ok
+#print axioms Quintessence.C5.Emb.guardIdx_up
+#print axioms Quintessence.C5.Emb.metaCommit_up
+#print axioms Quintessence.C5.LRen.guardIdx_ren
+#print axioms Quintessence.C5.LRen.metaCommit_ren
+#print axioms Quintessence.C5.G.metaCommit_ok
+#print axioms Quintessence.C5.Resp.resp_idents_alloc_meta5
+#print axioms Quintessence.C5.Resp.relabel_meta5
+#print axioms Quintessence.C5.Resp.fail_label_choice_indep_meta5
+#print axioms Quintessence.C5.Resp.hasRen_L5E
+#print axioms Quintessence.C5.Resp.fail_label_choice_indep_meta_L5E
+#print axioms Quintessence.C5.Resp.gen_alloc5
+#print axioms Quintessence.C5.Resp.obs_idents_alloc5
+#print axioms Quintessence.C5.Resp.install_label_choice_indep5
+#print axioms Quintessence.C5.Resp.install_label_indices5
+#print axioms Quintessence.C5.Resp.s1_no_remint5
+#print axioms Quintessence.C5.Resp.fail_meta_instance5
+#print axioms Quintessence.C5.Vec.q1_checks5
+#print axioms Quintessence.C5.Vec.q1_frozen_seal_blocked5
+#print axioms Quintessence.C5.Vec.rel_arg_run5

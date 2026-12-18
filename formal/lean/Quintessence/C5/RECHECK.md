@@ -1,4 +1,39 @@
-# C-5 RECHECK status (Lean, phases 1–7), tracked against `C-5.4.md` (draft 5)
+# C-5 RECHECK status (Lean, phases 1–8), tracked against `C-5.4.md` (draft 5)
+
+**Phase 8 (2026-12-18): repair of spec issue 31 (model defect).** `C5/Core.lean`'s `metaCommit`
+now fails the installation check with **`install(I)`, `I := guardIdx C′ 0 ops`, the 0-based
+operation indices of the MO5s whose minted guard is in `C′`** (FS-6 as C-4.12 writes it; port of
+`C45.guardIdx` / `C45.metaCommit5`, including the condition "if `I ≠ ∅`"). `installFails` (= `C′`,
+the failing guards' Idents) is unchanged and is now only an intermediate. New in Core:
+`guardIdx`, `opGuards`, `applyOp(s)_newGuards`, `guardIdx_nil_iff`, `guardIdx_congr`, `guardIdx_lt`,
+`mem_installFails`, `installIdx_ne_nil_iff` (`I ≠ ∅ ⟺ C′ ≠ ∅`: admission and post-states are
+unchanged), `metaCommitC` (the pre-repair function, kept for the relation), `liftIdx`,
+**`metaCommit_eq_liftIdx`** (repaired = pre-repair with the label relabelled), `liftIdx_ok`.
+**Definitions that changed:** `Core.metaCommit` (label), `MRes.install`'s field renamed `C → I`;
+`Reach.LRen.mres` no longer renames `install` payloads (indices are fixed by π; new
+`LRen.guardIdx_ren`). **Statements that changed** (no theorem was weakened):
+`Emb.metaCommit_up`, `Emb.metaCommitP_up`, `metaCommitP_up_L0E5` (MetaUp, NO-13) now have C-4.12's
+side as `C45.metaCommit5` / new `metaCommitP45` (C43 placeholder resolution + `metaCommit5`,
+i.e. the `install(I)` label, = `C49.metaCommitRL`'s shape) instead of `C43.metaCommit(P)` (C-4.4's
+`install(C′)`), with `metaCommitP45_ok` (same admitted steps, so `stepMC_up`, `steps_up`,
+`reachable_up` keep their statements). Before the repair both sides carried Idents and agreed; now
+both carry indices. `LRen.metaCommit_ren` / `metaCommitP_ren` keep their statements over the new
+`mres`. Proof edits only: `G.metaCommit_ok` (Good; uses `installIdx_ne_nil_iff`),
+`no_store_wide_brick` (Frozen; `guardIdx` in the simp set). **Every C5 module downstream of Core
+was re-checked and rebuilt one at a time in dependency order** (Core, Run, InvokeUp, ObsGen, WF,
+Cost5, Anti5, MetaUp, Cost5Gen, InvokeEq, Reach, SetExt, Mint, Perm, ThG, Fuel, Good, ThGA, Frozen,
+ThGOp, Exposure, ThNV, InvType, Vec5, Utv5, Resp5); only Core, MetaUp, Reach, Good, Frozen needed
+edits. Then `Resp5.lean` was rewritten (RC-12/RC-30 port, below) and `Vec5.lean` extended (RC-35).
+`Axioms.lean`: 214 names (+23; the counterexample's name removed), all within `propext`,
+`Classical.choice`, `Quot.sound`; no `sorryAx`. **New model gap found: spec issue 32** (no batch
+placeholders inside codes/constraints, so frozen heads can never be sealed).
+
+**Record of the phase-7 counterexample (superseded).** At commit bd9e855 `C5/Resp5.lean` proved
+`Quintessence.C5.Resp.install_label_choice_dep5`: `Reachable Lv ρG ∧ Gen ⊆ ρG.alloc ∧
+admissibleMP Lv ρG [.installGuard post7 (.lit 8)] [9] ∧ … [10] ∧ metaCommitP Lv ρG 2 [.installGuard
+post7 (.lit 8)] [9] = .install [9] ∧ … [10] = .install [10] ∧ 9 ∉ ρG.alloc ∧` the two results differ
+(`post7 := ∃x:Ident. #7^post(x)`). It held on the pre-repair model and is false now; it is replaced
+by `Resp.install_label_choice_indep5` (both choices give `install [0]`).
 
 **Phase 7 (2026-12-18).** New modules `InvType.lean` (RC-13: `qsound_L5`, so Inv-TYPE holds on L₅
 unconditionally; general Inv-STATE `G.inv_state` and `inv_state_L5E`), `Vec5.lean` (concrete
@@ -121,6 +156,14 @@ machine-checked, the rest open; **open** = not ported (definitions may exist).
 | `C5/Utv5.lean` | **phase 7.** RC-19: `UInv`/`WInv` preservation, `ScriptByOwner5`, `utv_sigma0_no_granted_guard5`, `thnv_utv_owner5`, `thnv_utv_owner5_L5E` | 335 (4 s) |
 | `C5/Resp5.lean` | **phase 7.** RC-12/RC-30: `install_label_choice_dep5` (counterexample) | 262 (3 s) |
 | `C5/Axioms.lean` | `#print axioms` (phases 1–7; 191 names; all within `propext`, `Classical.choice`, `Quot.sound`) | 269 (3 s) |
+| `C5/Core.lean` (phase 8 edit) | spec issue 31 repair: `guardIdx`, `metaCommit` label `install(I)`, `installIdx_ne_nil_iff`, `metaCommit_eq_liftIdx` | 342 (6 s) |
+| `C5/MetaUp.lean` (phase 8 edit) | `metaCommitP45`, `metaCommitP45_ok`, `Emb.guardIdx_up`; NO-13 against `C45.metaCommit5` | 361 (6 s) |
+| `C5/Reach.lean` (phase 8 edit) | `LRen.mres` fixes `install`; `LRen.guardIdx_ren` | 354 (7 s) |
+| `C5/Good.lean`, `C5/Frozen.lean` (phase 8 proof edits) | `G.metaCommit_ok`; `no_store_wide_brick` | 395 / 326 (16 / 4 s) |
+| all other C5 modules downstream of Core (phase 8 re-check, unchanged) | Run 315, InvokeUp 337, ObsGen 251, WF 297, Cost5 321, Anti5 270, Cost5Gen 307, InvokeEq 358, SetExt 334, Mint 291, Perm 322, ThG 277, Fuel 298, ThGA 338, ThGOp 266, Exposure 279, ThNV 305, InvType 326, Utv5 327 | ≤ 358 (2–6 s) |
+| `C5/Vec5.lean` (phase 8 edit) | RC-35: B-T8e checks (1)–(3) `q1_checks5`, issue-32 witness `q1_frozen_seal_blocked5`, `Rel`-argument run on E₅ `rel_arg_run5` | 321 (6 s) |
+| `C5/Resp5.lean` (phase 8 rewrite) | RC-12/RC-30: MC-T28(a) meta + observer clause, MC-T28(b) meta half, B-T28c vectors | 261 (3 s) |
+| `C5/Axioms.lean` | `#print axioms` (phases 1–8; 214 names; all within `propext`, `Classical.choice`, `Quot.sound`) | 271 (3 s) |
 
 (*) ObsGen finished within one 1 s watchdog sample; the true peak was not sampled. Peaks are
 from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed. Dependency
@@ -128,6 +171,19 @@ from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed
 InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 
 ## Results outside the RC table
+
+### Phase 8 (C-5.4)
+
+| Claim | Lean name | Status |
+|---|---|---|
+| **FS-6 install label = operation indices** (spec issue 31 repaired); `I ≠ ∅ ⟺ C′ ≠ ∅`; repaired = pre-repair relabelled | `guardIdx`, `metaCommit`, **`installIdx_ne_nil_iff`**, **`metaCommit_eq_liftIdx`**, `guardIdx_lt`, `guardIdx_congr` | done |
+| `I` invariant under renaming; NO-13 against C-4.12's `install(I)` form | `LRen.guardIdx_ren`, `LRen.metaCommit_ren`, `Emb.guardIdx_up`, `Emb.metaCommit_up`, `metaCommitP45_ok`, `Emb.metaCommitP_up`, `metaCommitP_up_L0E5` | done (statements changed, see top) |
+| **MC-T28(a), meta-commits** (every logic, every state): failures carry no Ident; `ok(M)`'s Idents are in `Alloc_σ′` | **`Resp.resp_idents_alloc_meta5`** (`respOf5` into C-4.5's `MResp`) | done |
+| **MC-T28(a), observer clause (repaired)** on `L5 H cost`, every `H`, every cost, `Rel` arguments: reachable σ, `Rd`, `idents(Q)`, argument Idents ⊆ `Alloc` ⇒ every answer Ident ∈ `Alloc` | **`Resp.obs_idents_alloc5`** | done |
+| **MC-T28(b), meta half**: `Gen ⊆ Alloc`, two admissible mint lists, a failure ⇒ equal results (generic over `HasRen`; L₅/E₅ instance with no hypothesis) | `Resp.LRen.mres_fail`, `Resp.relabel_meta5`, **`Resp.fail_label_choice_indep_meta5`**, `Resp.hasRen_L5E`, **`Resp.fail_label_choice_indep_meta_L5E`**, `Resp.gen_alloc5` | done |
+| B-T28c (MC-T28(c)) and the replaced counterexample | `Resp.install_label_indices5` (`install [1]`, no Ident), `Resp.s1_no_remint5`, `Resp.fail_meta_instance5`, **`Resp.install_label_choice_indep5`** | done |
+| B-T8e (MC-T8′(e)) checks (1)–(3); check (4) unreachable on the model (spec issue 32) | `Vec.q1_checks5`, `Vec.q1_frozen_seal_blocked5` | partial |
+| A `Rel`-argument invocation run on E₅ (RC-35) | `Vec.rel_arg_run5` | done |
 
 ### Phase 7 (C-5.4)
 
@@ -140,7 +196,7 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | B-T5c (Inv-STATE attack), B-T6-chk (MC-T6′(i)), B-T8g-i (one guard per grant), B-T8g-neg, B-T14c, B-T21b | `Vec.inv_state_attack_blocked5`, `Vec.dep_pair_agrees5`, `Vec.p11_second_guard5`, `Vec.exposure_every_invocation_false5`, `Vec.fuel_exhaustion_instance5`, `Vec.z4_blocked5` | done |
 | MC-T25 (totality; ill-sorted atoms false; Fix 46 `$i` on `Rel` is ⊥, `ARG_i` on an atom is ∅; `ser(Int)` ⊥; LET-CAT ⊥) | `Vec.eval_total5`, `Vec.atom_illsorted_false5`, `Vec.p9_checks5` | done |
 | **Th-NV owner / up-to-veto variant** (C-4.13 `thnv_regFI_utv_ownerE`): if every script commit is by the template owner, σ₀ has no granted guard on any fresh head, so `thnv_core5` applies for every ν | `Utv.UInv`, `Utv.WInv`, `Utv.runScript5_uinv`, `ScriptByOwner5`, **`utv_sigma0_no_granted_guard5`**, **`thnv_utv_owner5`**, **`thnv_utv_owner5_L5E`** | done |
-| **MC-T28(b) meta half is false on the C5 model**: from reachable `ρG`, two admissible choices `[9]`, `[10]` give `install [9]` ≠ `install [10]` | **`Resp.install_label_choice_dep5`** | counterexample (model defect, spec issue 31) |
+| **MC-T28(b) meta half is false on the C5 model**: from reachable `ρG`, two admissible choices `[9]`, `[10]` give `install [9]` ≠ `install [10]` | `Resp.install_label_choice_dep5` (commit bd9e855) | **superseded in phase 8**: held on the pre-repair model; removed after the repair of spec issue 31, replaced by `Resp.install_label_choice_indep5` |
 
 ### Phase 6 (C-5.4)
 
@@ -245,7 +301,7 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | RC-9 | Hyp-E | paper-only by spec | C-5.4 §3.3: "[IA] only"; note "RC-5 and RC-9 stay [IA]". Not a Lean target |
 | RC-10 | Determinism / mint renaming | **done** | **Phase 4.** Determinism: `invoke`, `metaCommitP`, `step` are functions (by definition). Mint renaming: `LRen.mintRenaming`, `LRen.mintRenamingMeta`, `mintRenaming_L5E`, `mintRenamingMeta_L5E` (Mint) |
 | RC-11 | Invocation set-ext. and equivariance; reachability under renaming | **done** | Phase 3: `LRen.invoke_ren`, `invoke_ren_L5E`, `LRen.stepInv_ren`, `stepInv_ren_L5E`. Phase 4: `LRen.metaCommitP_ren`, `LRen.reachable_ren`, `metaCommitP_ren_L5E`, `reachable_ren_L5E` (Reach). **Phase 5: invocation set-extensionality** (C-4.12 `Dependence.invoke_setext` / C-4.13 `DepE` form, `ResEquiv`): `LSet.invoke_setext` (any logic with `LSet`), `invoke_setext_L5E` (L₅/E₅, every `H`, no hypothesis), MC-T2b(c) `same_state_same_result_L5E` (SetExt) |
-| RC-12 | Response guarantees MC-T28 | open (model defect found) | **Phase 7** (Resp5): **`Resp.install_label_choice_dep5`** — on the C5 model the meta half of MC-T28(b) is **false**: `installFails` (C5/Core) returns guard Idents (C-4.4 `install(C′)`), FS-6 (unchanged in C-5.4) says operation indices (spec issue 31). **Missing:** repair `installFails` to return op indices (then re-check every C5 module), then port C-4.12 `C413.RespE`: (a) `resp_idents_alloc` (invocations and meta), observer clause `obs_idents_alloc` with `Rel` arguments, (b) invocation half via `mintRenaming_L5E` + `permOf` relabelling, meta half via `mintRenamingMeta_L5E` |
+| RC-12 | Response guarantees MC-T28 | partial | **Phase 8** (Core repair of spec issue 31, Resp5): (a) meta `Resp.resp_idents_alloc_meta5`; (a) observer clause (repaired) `Resp.obs_idents_alloc5` (L₅, every `H`/cost, `Rel` arguments); (b) meta half `Resp.fail_label_choice_indep_meta5` (any logic with `HasRen`), **`Resp.fail_label_choice_indep_meta_L5E`**. Phase 7's counterexample `install_label_choice_dep5` is superseded (record at top). **Missing:** invocation half of (a) and (b) (C-4.12 `invoke_label_genericE`, `invoke_fail_label_boundE`, `resp_idents_allocE`, `relabelE`, `fail_label_choice_indepE`): needs C-5 forms of `respOfI`/`Resp` with `Rel` outputs, `ResEquiv` relabelling and the step-9 label decomposition (`core9_*`) for C-5's `invoke` |
 | RC-13 | FS-8 invariants | **done** | **Phase 7** (InvType, Vec5): `qsound_L5` so Inv-TYPE is unconditional on L₅ (`typed_reachable_L5E`); Inv-STATE `G.inv_state`, `inv_state_L5E`; B-T2-chk `Vec.inv_id_attack_blocked5`, `Vec.nores_attack_blocked5`, `Vec.nores_code_constant_blocked5`. **Phase 6** (Good, Frozen; port of C-4.12 `Inversion`/`Invariants`/`Preservation`/`Identity`/`Sealing`/`Sovereignty`, every logic): `G.good_reachable` (Inv-META, ID, ENT, UNIQ, CONSENT, GPG bundled), `G.MetaInv_reachable`, `G.inv_id`, `G.inv_ent`, `G.inv_uniq`, `G.inv_fresh_invoke`, `G.inv_fresh_meta`, `G.never_reminted`, `G.no_resurrection`, `G.inv_seal`, `G.inv_frozen`, `G.inv_consent`; L₅/E₅: `good_reachable_L5E`, `inv_consent_L5E`. Phase 5: `invoke_nonuser5`, `meta_user5` |
 | RC-14 | FS-9.1 frame | **done** | **Phase 5** (SetExt): `LSet.frame`, `LSet.frame_progS` (any logic with `LSet`, any two fact lists agreeing on the user facts of `scope(φ)`), `frame_L5E` (`eval` and every `E₅^u`) |
 | RC-15 | FS-9.2 outcome dependence | **done** | **Phase 5** (SetExt): hypotheses (a)–(g) `DepHyp5` ((f) over every Ident in `Rel` argument tuples and witnesses, `argIdents`); `LSet.outcome_dependence` (generic: `LabelEquiv5`, `Δ⁻`, `Δ⁺`, step-9 cost/verdict/fuel of every guard of `𝒢_W`, step-5 guard costs); `outcome_dependence_L5E` adds every `E₅^u` charge of each step-5 guard and each query of `N`, `Dl`, `In`, `Out`. Step lemmas `DepHyp05.*` (`tb`, `ff`, `Tset`, `P12`, `del`, `ins`, `dm`, `dp`, `Hset`, `I`, `trigS`, `guard`, `hits`, `BV`, `outs`) |
@@ -263,16 +319,16 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | RC-27 | MC-T21 | **done** | **Phase 7**: (a) `G.state_grant_requires_stateC` (Frozen); (b) R3 Z4 `Vec.z4_blocked5`; (c) `inv_state_L5E` (InvType). `Formula.stateC` recurses through lets (definition) |
 | RC-28 | MC-T25 sanity | **done** | **Phase 7** (Vec5): `Vec.eval_total5`, `Vec.atom_illsorted_false5`, `Vec.p9_checks5` (incl. Fix 46 `$i` on `Rel` = ⊥, `ARG_i` on an atom = ∅, `ser(Int)` = ⊥, LET-CAT ⊥) |
 | RC-29 | MC-T8′(f), (g)(i) | partial | **Phase 7**: B-T8g-i `Vec.p11_second_guard5` (second guard per grant fails MO5); (f) `G.frozen_noninterference` (phase 6); one guard per grant on reachable states is Inv-GPG (`G.good_reachable`). **Missing:** B-T8f-cor vector |
-| RC-30 | MC-T28(c) | open (blocked) | **Missing:** B-T28c `install_label_indices`, `fail_meta_instance` are **false** on the current model (labels carry Idents, `Resp.install_label_choice_dep5`); blocked on the `installFails` repair (spec issue 31); `s1_no_remint`, `observer_repaired_instance` not ported |
+| RC-30 | MC-T28(c) | **done** | **Phase 8** (Resp5): B-T28c `Resp.install_label_indices5` (two-op batch from reachable `ρG` fails with `install [1]`, response Idents `[]`), `Resp.s1_no_remint5` (the rolled-back Ident 10 is minted by the next commit), non-vacuity `Resp.fail_meta_instance5`, `Resp.install_label_choice_indep5`. Audit `resp-no-alloc`: by inspection, neither `MRes` (Core) nor `MResp` (C45, used by `respOf5`) has a field of type `State` or an `alloc` list. (`observer_repaired_instance` not ported: the observer clause itself is `obs_idents_alloc5`) |
 | RC-31 | MC-T9′ | open | `G.removal_admitted`, `G.removal_by_grantor`, `G.no_store_wide_brick` (phase 6 ports of the C-4.12 lemmas of the same names) exist. **Missing:** a check that they match MC-T9′(a)–(c) as C-5.4 states them, and vectors B-T9a, B-T9b, B-T9c on L₅ |
 | RC-32 | MC-T14′(c) | **done** | Generic `fuel_exhaustion5`, `fuel_exhaustion_L5E` (Fuel, phase 5); **phase 7** concrete B-T14c `Vec.fuel_exhaustion_instance5` (granted guard with fuel 0 vetoes under E₅) |
 | RC-33 | Template / run-class lemmas | open | Phase 5–6 bookkeeping (`runScript5`, `KReach5`, `Adm5`) exists. **Missing:** the C-4.12 template/run-class lemma list restated on C-5 (not inventoried in phase 7) |
 | RC-34 | Invocation lemmas incl. C-4.1-CTX-O | open | **Missing:** C-4.1-CTX-O (output context) on C-5's `invoke`; other invocation lemmas exist piecemeal (`invoke_core`, `G.invoke_ok`) |
-| RC-35 | Invocation vectors on the new `invoke` | partial | **Phase 7** (Vec5): B-T5c `Vec.inv_state_attack_blocked5`, B-T6-chk `Vec.dep_pair_agrees5`, B-T8g-neg `Vec.exposure_every_invocation_false5`. **Missing:** B-T8e (`q1_blocked`, Q1 with `noIns`) and vectors with `Rel` arguments |
+| RC-35 | Invocation vectors on the new `invoke` | partial | **Phase 8** (Vec5): B-T8e checks (1)–(3) `Vec.q1_checks5`; `Rel`-argument run under E₅ `Vec.rel_arg_run5` (Run.lean's `in(seq …)`, `WF_Seq`, `CAT` run, same results as with zero cost). **Phase 7**: B-T5c `Vec.inv_state_attack_blocked5`, B-T6-chk `Vec.dep_pair_agrees5`, B-T8g-neg `Vec.exposure_every_invocation_false5`. **Missing:** B-T8e check (4) (the honest `put` on a **sealed frozen** head): unreachable on the model, `Vec.q1_frozen_seal_blocked5` (spec issue 32) |
 | RC-36 | E-Alloc | open | `litsI` includes Idents in `Rel` tuples (definition). **Missing:** E-Alloc (C-4.12 claim 4) restated for C-5's `invoke` |
 | RC-37 | MC-T16 / G1c truth | open | **Missing:** MC-T16 / G1c statement on C-5 (not started) |
 
-**Counts (phase 7): done 16 (RC-2, RC-3, RC-4, RC-6, RC-8, RC-10, RC-11, RC-13, RC-14, RC-15, RC-16, RC-17, RC-18, RC-27, RC-28, RC-32), partial 4 (RC-19, RC-20, RC-29, RC-35), paper-only by spec 2 (RC-5, RC-9), open 15 (RC-1, RC-7, RC-12, RC-21, RC-22, RC-23, RC-24, RC-25, RC-26, RC-30, RC-31, RC-33, RC-34, RC-36, RC-37; RC-12 and RC-30 blocked on the model defect of spec issue 31).** Phase 6 was: done 12, partial 3, open 22.
+**Counts (phase 8): done 17 (RC-2, RC-3, RC-4, RC-6, RC-8, RC-10, RC-11, RC-13, RC-14, RC-15, RC-16, RC-17, RC-18, RC-27, RC-28, RC-30, RC-32), partial 5 (RC-12, RC-19, RC-20, RC-29, RC-35), paper-only by spec 2 (RC-5, RC-9), open 13 (RC-1, RC-7, RC-21, RC-22, RC-23, RC-24, RC-25, RC-26, RC-31, RC-33, RC-34, RC-36, RC-37).** Phase 7 was: done 16 (RC-2, RC-3, RC-4, RC-6, RC-8, RC-10, RC-11, RC-13, RC-14, RC-15, RC-16, RC-17, RC-18, RC-27, RC-28, RC-32), partial 4 (RC-19, RC-20, RC-29, RC-35), paper-only by spec 2 (RC-5, RC-9), open 15 (RC-1, RC-7, RC-12, RC-21, RC-22, RC-23, RC-24, RC-25, RC-26, RC-30, RC-31, RC-33, RC-34, RC-36, RC-37; RC-12 and RC-30 blocked on the model defect of spec issue 31).** Phase 6 was: done 12, partial 3, open 22.
 (Phase 5: 10 / 3 / 24; phase 4: 6 / 2 / 29; phase 3: 4 / 3 / 30; phase 2: 1 / 4 / 32; phase 1: 1 / 2 / 34.) NO-13 done in phase 4.
 
 ### New obligations (C-5.4 §3.5) and FT
@@ -456,3 +512,22 @@ invoke-level conservativity over L0E (with E₅, no hypothesis), E₅ conservati
     the operation index (as C-4.12's `guardIdx`) in `newGuards`/`installFails` and re-check every C5
     module that reads `MRes.install` (`Reach.mres` maps `install C` by π and would become the
     identity). The spec is not affected.
+    **Status (phase 8): repaired.** `metaCommit` returns `install(guardIdx C′ 0 ops)` (as C-4.12's
+    `C45.metaCommit5`); `Reach.mres` is the identity on `install`; every downstream module re-checked;
+    MC-T28(b) meta half now holds (`Resp.fail_label_choice_indep_meta_L5E`). NO-13 (`MetaUp`) is now
+    stated against `C45.metaCommit5` / `metaCommitP45` (statement change, see the phase-8 note).
+32. **No batch placeholders inside codes or constraints in the C5 model (phase 8, model gap).**
+    C-4.12 FS-6 item 37 (unchanged by C-5.4) lets a batch placeholder occur at any Ident position,
+    "including inside an MO2 code and an MO5 constraint"; C-4.12's model has `MetaOpR.installOpS`
+    (`resolveR`, `resolveR_slot_alpha`). C5's `MetaOpP` (copied from C-4.3's `C43.MetaOpP`) has
+    `installOp (code)` and `installGuard (κ) g` with **literal** codes/constraints only. Consequence
+    (FS-6's own remark: "for a frozen head this is the only way to seal it"): on the C5 model a frozen
+    head can **never** be sealed — in its registering batch the code must name it by a literal, which
+    makes it a literal of the batch, so the mint list is `inadmissible`; in a later batch MO3 needs
+    owner mode or `regc` (`unauthorized`). Witness: `Vec.q1_frozen_seal_blocked5`. So B-T8e's check
+    (4), C-4.12's `K_map`-style templates (RC-23) and any frozen-head accommodation are unreachable on
+    the model, and the frozen-head theorems (`G.inv_frozen`, `G.frozen_writer_set_fixed`) have no
+    reachable instance with a sealed frozen head (not checked further). The spec is not affected. Repair: port C-4.4's
+    `MetaOpR`/`resolveR` (placeholders `#(i′, j)` inside codes and constraints, as `Code`/`Formula`
+    renamings applied by `resolveOne`), `litsP` excluding placeholders, and re-prove `Reach`
+    (`resolveR_ren`), `Mint` (`resolveR_slot_alpha`), `MetaUp`, `Good` (`resolveP_mints`) on it.
