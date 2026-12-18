@@ -36,6 +36,8 @@ import Quintessence.C5.Persist5
 import Quintessence.C5.MetaSetext5
 import Quintessence.C5.WRho5
 import Quintessence.C5.KMapNV5
+import Quintessence.C5.Coop5KMap
+import Quintessence.C5.Reg5
 
 /-! Axiom audit for the C-5 phase-1 to phase-12 key theorems (expected: at most `propext`,
 `Classical.choice`, `Quot.sound`; no `sorryAx`). -/
@@ -415,3 +417,36 @@ open Quintessence.C5
 #print axioms Quintessence.C5.KM.accK5_KMap
 #print axioms Quintessence.C5.KM.kmap_run05
 #print axioms Quintessence.C5.KM.thG_op_nonvacuous_KMap
+#print axioms Quintessence.C5.Coop.workH5_up
+#print axioms Quintessence.C5.Coop.wbitsH5_up
+#print axioms Quintessence.C5.Coop.spaceH5_up
+#print axioms Quintessence.C5.Coop.inAllow_up
+#print axioms Quintessence.C5.Coop.coopStep5_up
+#print axioms Quintessence.C5.Coop.coopStates5_up
+#print axioms Quintessence.C5.Coop.induced5_up
+#print axioms Quintessence.C5.Coop.evCharges5_up
+#print axioms Quintessence.C5.Coop.coopRecords5_up
+#print axioms Quintessence.C5.Coop.gradeCoop5_sound
+#print axioms Quintessence.C5.Coop.gradeCoop5_of_SE
+#print axioms Quintessence.C5.Coop.rec_up_mem
+#print axioms Quintessence.C5.Coop.gradeCoopE_of_5_zero
+#print axioms Quintessence.C5.Coop.kmapT5_ok
+#print axioms Quintessence.C5.Coop.kmapT5_tau
+#print axioms Quintessence.C5.Coop.kmap_grade_coop5
+#print axioms Quintessence.C5.Coop.kmap_coop5_nonvacuous
+#print axioms Quintessence.C5.Coop.σsf5_op
+#print axioms Quintessence.C5.Coop.scriptSF_run5
+#print axioms Quintessence.C5.Coop.ksft5_ok
+#print axioms Quintessence.C5.Coop.slowfail_work_violation5
+#print axioms Quintessence.C5.Coop.slowfail_grade_false5
+#print axioms Quintessence.C5.Coop.slowfail_large_N5
+#print axioms Quintessence.C5.Coop.slowfail_instance5
+#print axioms Quintessence.C5X.SlowfailCa.slowfail_work_violation_ca
+#print axioms Quintessence.C5X.RegEval.mem_qAll
+#print axioms Quintessence.C5X.RegEval.mem_qInc
+#print axioms Quintessence.C5X.RegEval.mem_qOne
+#print axioms Quintessence.C5X.RegEval.mem_qGetR
+#print axioms Quintessence.C5.Reg.invoke_step5
+#print axioms Quintessence.C5.Reg.rows_step5
+#print axioms Quintessence.C5.Reg.regVal_step5
+#print axioms Quintessence.C5.Reg.getR5
