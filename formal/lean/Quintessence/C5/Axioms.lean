@@ -30,8 +30,13 @@ import Quintessence.C5.Lemmas5
 import Quintessence.C5.Vec9
 import Quintessence.C5.Cost5Rows
 import Quintessence.C5.AllocWF5
+import Quintessence.C5.Slot5
+import Quintessence.C5.ThGCl5
+import Quintessence.C5.Persist5
+import Quintessence.C5.MetaSetext5
+import Quintessence.C5.WRho5
 
-/-! Axiom audit for the C-5 phase-1 to phase-10 key theorems (expected: at most `propext`,
+/-! Axiom audit for the C-5 phase-1 to phase-11 key theorems (expected: at most `propext`,
 `Classical.choice`, `Quot.sound`; no `sorryAx`). -/
 
 open Quintessence.C5
@@ -349,3 +354,51 @@ open Quintessence.C5
 #print axioms Quintessence.C5.argctx_prog5
 #print axioms Quintessence.C5.argctx_query5
 #print axioms Quintessence.C5.argctx_constraint5
+
+-- phase 11
+#print axioms Quintessence.C5.Commit5.subst_congr5
+#print axioms Quintessence.C5.LRen.commit_subst5
+#print axioms Quintessence.C5.instS5_ren
+#print axioms Quintessence.C5.STmpl5.kfix
+#print axioms Quintessence.C5.STmpl5.uniform
+#print axioms Quintessence.C5.STmpl5.uniform_L5E
+#print axioms Quintessence.C5.adm5_AllocB5
+#print axioms Quintessence.C5.allocB5_step
+#print axioms Quintessence.C5.add_step5
+#print axioms Quintessence.C5.not_acc_cl5
+#print axioms Quintessence.C5.not_acc_cl_syn5
+#print axioms Quintessence.C5.not_acc_cl_synK5
+#print axioms Quintessence.C5.not_acc_cl_lt5
+#print axioms Quintessence.C5.Persist5.step_iff_tx5
+#print axioms Quintessence.C5.Persist5.committed_iff_reachable5
+#print axioms Quintessence.C5.Persist5.tsys5_preserves
+#print axioms Quintessence.C5.Persist5.persist_safe5
+#print axioms Quintessence.C5.Persist5.persist_ack_durable5
+#print axioms Quintessence.C5.Persist5.persist_no_reABA5
+#print axioms Quintessence.C5.Persist5.persist_minted_fresh5
+#print axioms Quintessence.C5.Persist5.persist_no_resurrection5
+#print axioms Quintessence.C5.Persist5.persist_reachable_iff5
+#print axioms Quintessence.C5.Persist5.persist_backend_independent5
+#print axioms Quintessence.C5.Persist5.persist_cow_instance5
+#print axioms Quintessence.C5.Persist5.persist_redo_instance5
+#print axioms Quintessence.C5.Persist5.persist_crash_event5
+#print axioms Quintessence.C5.Persist5.serial_D25
+#print axioms Quintessence.C5.Persist5.trace_sysReach5
+#print axioms Quintessence.C5.Persist5.tsys5_respects
+#print axioms Quintessence.C5.Persist5.persist_safe_eq5
+#print axioms Quintessence.C5.Persist5.persist_no_reABA_eq5
+#print axioms Quintessence.C5.Persist5.persist_crash_event_eq5
+#print axioms Quintessence.C5.Persist5.serial_D2_eq5
+#print axioms Quintessence.C5.Persist5.rollback_loses_ack5
+#print axioms Quintessence.C5.Persist5.background_loses_ack5
+#print axioms Quintessence.C5.Persist5.rollback_loses_ack5_instance
+#print axioms Quintessence.C5.Persist5.meta_setext5
+#print axioms Quintessence.C5.Persist5.setext5_L5E
+#print axioms Quintessence.C5.Persist5.persist_safe_eq5_L5E
+#print axioms Quintessence.C5.Persist5.serial_D2_eq5_L5E
+#print axioms Quintessence.C5.WRho.TR5_antitone
+#print axioms Quintessence.C5.WRho.wRep5_spec
+#print axioms Quintessence.C5.WRho.wRep5_spec_fix39
+#print axioms Quintessence.C5.WRho.wRep5_unique
+#print axioms Quintessence.C5.WRho.TR5_single
+#print axioms Quintessence.C5.WRho.x4_narrowing
