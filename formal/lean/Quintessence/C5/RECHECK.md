@@ -1,4 +1,14 @@
-# C-5 RECHECK status (Lean, phases 1–6), tracked against `C-5.4.md` (draft 5)
+# C-5 RECHECK status (Lean, phases 1–7), tracked against `C-5.4.md` (draft 5)
+
+**Phase 7 (2026-12-18).** New modules `InvType.lean` (RC-13: `qsound_L5`, so Inv-TYPE holds on L₅
+unconditionally; general Inv-STATE `G.inv_state` and `inv_state_L5E`), `Vec5.lean` (concrete
+vectors on `L5 Hs (cost5 Hs)`: B-T2-chk, B-T5c, B-T6-chk, B-T8g-i, B-T8g-neg, B-T14c, B-T21b,
+MC-T25 checks), `Utv5.lean` (RC-19: owner-script up-to-veto variant of Th-NV, every ν),
+`Resp5.lean` (RC-12/RC-30: **counterexample** — the C5 model's `install` label carries rolled-back
+guard Idents, so MC-T28(b)'s meta half is false on the model; spec issue 31). No existing
+definition changed. `Axioms.lean` gained 4 imports and 23 names (191 in all; all within `propext`,
+`Classical.choice`, `Quot.sound`; no `sorryAx`). RC-5 and RC-9 are now marked **paper-only by
+spec** (C-5.4 §3.3: "RC-5 and RC-9 stay [IA]"; §3.6 RC-5 "[IA] only, by design").
 
 **Phase 6 (2026-12-18).** New modules `ThGA.lean` (RC-20: FS-0's allocator class `Adm5`, its closure
 under conjugation, Th-G observer half over the class, over D1 domains, clean G1b form, non-vacuity),
@@ -106,6 +116,11 @@ machine-checked, the rest open; **open** = not ported (definitions may exist).
 | `C5/Exposure.lean` | **phase 6.** RC-16: exposure bound, `classify_capped`, L₅/E₅ instances | 309 (4 s) |
 | `C5/ThNV.lean` | **phase 6.** RC-19: Th-NV core on C-5's machine | 305 (5 s) |
 | `C5/Axioms.lean` | `#print axioms` (phases 1–6; 168 names; all within `propext`, `Classical.choice`, `Quot.sound`) | 262 (3 s) |
+| `C5/InvType.lean` | **phase 7.** RC-13: `qsound_L5`, `typed_reachable_L5E`, `eval_prin5`, `G.meta_new_guards`, `G.StateLogic`, `G.inv_state`, `inv_state_L5E` | 327 (6 s) |
+| `C5/Vec5.lean` | **phase 7.** RC-13/27/28/29/32/35 concrete vectors (`rfl`/`decide`) | 320 (5 s) |
+| `C5/Utv5.lean` | **phase 7.** RC-19: `UInv`/`WInv` preservation, `ScriptByOwner5`, `utv_sigma0_no_granted_guard5`, `thnv_utv_owner5`, `thnv_utv_owner5_L5E` | 335 (4 s) |
+| `C5/Resp5.lean` | **phase 7.** RC-12/RC-30: `install_label_choice_dep5` (counterexample) | 262 (3 s) |
+| `C5/Axioms.lean` | `#print axioms` (phases 1–7; 191 names; all within `propext`, `Classical.choice`, `Quot.sound`) | 269 (3 s) |
 
 (*) ObsGen finished within one 1 s watchdog sample; the true peak was not sampled. Peaks are
 from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed. Dependency
@@ -113,6 +128,19 @@ from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed
 InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 
 ## Results outside the RC table
+
+### Phase 7 (C-5.4)
+
+| Claim | Lean name | Status |
+|---|---|---|
+| **`QSound` for L₅** (every `H`, every cost): query answers have their static output sorts (let-prefix outputs have the let's sort, `catAgg` sorts, terms) | `catAgg_srt`, `letEnv_var`, `term_sound5`, `var_sound5`, **`qsound_L5`** | done (closes spec issue 26) |
+| **Inv-TYPE on L₅/E₅, unconditional** | **`typed_reachable_L5E`**, `typed_reachable_L5` | done |
+| **Inv-STATE** (MC-T5(b), MC-T21(c)): every installed state constraint holds on every reachable state, for any logic with `G.StateLogic` (state constraints local to user facts, blind to `post`, principal and `invoked`); L₅ instance | `eval_prin5`, `G.meta_new_guards`, `G.StateLogic`, `G.rows_iff_seteq`, **`G.inv_state`**, `stateLogic_L5E`, **`inv_state_L5E`** | done |
+| B-T2-chk (MC-T2) | `Vec.inv_id_attack_blocked5`, `Vec.nores_attack_blocked5`, `Vec.nores_code_constant_blocked5` | done |
+| B-T5c (Inv-STATE attack), B-T6-chk (MC-T6′(i)), B-T8g-i (one guard per grant), B-T8g-neg, B-T14c, B-T21b | `Vec.inv_state_attack_blocked5`, `Vec.dep_pair_agrees5`, `Vec.p11_second_guard5`, `Vec.exposure_every_invocation_false5`, `Vec.fuel_exhaustion_instance5`, `Vec.z4_blocked5` | done |
+| MC-T25 (totality; ill-sorted atoms false; Fix 46 `$i` on `Rel` is ⊥, `ARG_i` on an atom is ∅; `ser(Int)` ⊥; LET-CAT ⊥) | `Vec.eval_total5`, `Vec.atom_illsorted_false5`, `Vec.p9_checks5` | done |
+| **Th-NV owner / up-to-veto variant** (C-4.13 `thnv_regFI_utv_ownerE`): if every script commit is by the template owner, σ₀ has no granted guard on any fresh head, so `thnv_core5` applies for every ν | `Utv.UInv`, `Utv.WInv`, `Utv.runScript5_uinv`, `ScriptByOwner5`, **`utv_sigma0_no_granted_guard5`**, **`thnv_utv_owner5`**, **`thnv_utv_owner5_L5E`** | done |
+| **MC-T28(b) meta half is false on the C5 model**: from reachable `ρG`, two admissible choices `[9]`, `[10]` give `install [9]` ≠ `install [10]` | **`Resp.install_label_choice_dep5`** | counterexample (model defect, spec issue 31) |
 
 ### Phase 6 (C-5.4)
 
@@ -206,45 +234,45 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 
 | RC | Item | Status | Lean names / note |
 |---|---|---|---|
-| RC-1 | 𝓛0 well-formedness decidable, linear | open | `Formula.progOK`, `sigOK` (Core) are decidable `Bool` checks; **phase 3: the let-variable test `Formula.letOK` (NO-14) is part of both `progOK`s**. The linear-time claim and the argument-context test are still not stated |
+| RC-1 | 𝓛0 well-formedness decidable, linear | open | `Formula.progOK`, `sigOK` (Core) are decidable `Bool` checks; **phase 3: the let-variable test `Formula.letOK` (NO-14) is part of both `progOK`s**. The linear-time claim and the argument-context test are still not stated  **Missing (phase 7):** a linear-time bound for `progOK`/`sigOK`/`letOK` (decidability is by definition) |
 | RC-2 | 𝓛1 genericity of `eval`, `evalQ`, E₀ | **done** | Evaluation half in the C-4.12 (set) form: `eval_generic_set`, `evalQ_generic_set` (GenericSet). **Cost half (phase 3)**: `costU5_rel`, `costQU5_rel` (E₅, every `u`, `H`, set form), `costU5_generic`, `costQU5_generic`, `cost5_generic` (Cost5Gen) |
 | RC-3 | 𝓛6 locality | **done** | Evaluation half: `locality5`, `query_locality5`, `eval_congr5`. **Cost half (phase 3)**: `cost_locality5`, `costQ_locality5`, `costU5_congr`, `costQU5_congr` |
 | RC-4 | 𝓛6′ set-extensionality (CAT over a set) | **done** | CAT part: `catAgg_setEq` (CatOrder), `set_extensionality5`, `set_extensionalityQ5`. **Cost half (phase 3)**: `cost_setext5`, `costU5_congr`, `costQU5_congr` (relations, `Rel` arguments, witnesses, minted triples as sets; Fix 55's charge via `catCharge_perm`) |
-| RC-5 | 𝓛2 polynomial data complexity | open | [IA] only by spec |
+| RC-5 | 𝓛2 polynomial data complexity | paper-only by spec | C-5.4 §3.3 note "RC-5 and RC-9 stay [IA]"; §3.6 RC-5 "[IA] only, by design". Not a Lean target |
 | RC-6 | E₀ properties | **done** | E₅ defined (`Cost5.costE5`), conservative over E₀ (`costE5_up`); `hc_u` antitone (`hc_antitone`). **Phase 3: locality, set-extensionality and renaming invariance of E₅** (`costE5_rel`, `costU5_rel`, `costQU5_rel`, `costU5_congr`, `costQU5_congr`). **Phase 4: antitone in `u`** (`costE5_anti`, `costU5_anti`, `costQU5_anti`, `cost5_le`; needs `u ≥ 1`, spec issue 16). Determinism/computability are by definition (total functions) |
-| RC-7 | FS-12.7 row lemmas | open | rows defined (`costE5`); old rows equal C-4.12's on C-4.12 formulas (`costE5_up`); no row lemmas for the new rows |
+| RC-7 | FS-12.7 row lemmas | open | rows defined (`costE5`); old rows equal C-4.12's on C-4.12 formulas (`costE5_up`). **Missing:** per-row lemmas for the new rows (LET-Σ, LET-CAT, `ARG_i`, `·`, `++`, `ser`, `H`) stating the cost each row charges |
 | RC-8 | Evaluator totality / termination; `decide` on concrete runs | done | `evalT`, `evalD`, `eval`, `evalQ` (L5) are total structural definitions with `H` a parameter; let bound to ⊥ by `setE`; concrete runs by `rfl` in `Run.lean` (kernel, ~4 s) |
-| RC-9 | Hyp-E | open | [IA] only |
+| RC-9 | Hyp-E | paper-only by spec | C-5.4 §3.3: "[IA] only"; note "RC-5 and RC-9 stay [IA]". Not a Lean target |
 | RC-10 | Determinism / mint renaming | **done** | **Phase 4.** Determinism: `invoke`, `metaCommitP`, `step` are functions (by definition). Mint renaming: `LRen.mintRenaming`, `LRen.mintRenamingMeta`, `mintRenaming_L5E`, `mintRenamingMeta_L5E` (Mint) |
 | RC-11 | Invocation set-ext. and equivariance; reachability under renaming | **done** | Phase 3: `LRen.invoke_ren`, `invoke_ren_L5E`, `LRen.stepInv_ren`, `stepInv_ren_L5E`. Phase 4: `LRen.metaCommitP_ren`, `LRen.reachable_ren`, `metaCommitP_ren_L5E`, `reachable_ren_L5E` (Reach). **Phase 5: invocation set-extensionality** (C-4.12 `Dependence.invoke_setext` / C-4.13 `DepE` form, `ResEquiv`): `LSet.invoke_setext` (any logic with `LSet`), `invoke_setext_L5E` (L₅/E₅, every `H`, no hypothesis), MC-T2b(c) `same_state_same_result_L5E` (SetExt) |
-| RC-12 | Response guarantees MC-T28 | open | |
-| RC-13 | FS-8 invariants | partial | **Phase 6** (Good, Frozen; port of C-4.12 `Inversion`/`Invariants`/`Preservation`/`Identity`/`Sealing`/`Sovereignty`, every logic): `G.good_reachable` (Inv-META, ID, ENT, UNIQ, CONSENT, GPG bundled), `G.MetaInv_reachable`, `G.inv_id`, `G.inv_ent`, `G.inv_uniq`, `G.inv_fresh_invoke`, `G.inv_fresh_meta`, `G.never_reminted`, `G.no_resurrection`, `G.inv_seal`, `G.inv_frozen`, `G.inv_consent`; L₅/E₅: `good_reachable_L5E`, `inv_consent_L5E`. Phase 5: `invoke_nonuser5`, `meta_user5`. Open: **Inv-STATE** (C-4.12 `C413.inv_stateE`), Inv-TYPE for L₅ (`G.typed_reachable` needs `G.QSound (L5 H c)`, not proved: computed values and let outputs, spec issue 26), vector B-T2-chk |
+| RC-12 | Response guarantees MC-T28 | open (model defect found) | **Phase 7** (Resp5): **`Resp.install_label_choice_dep5`** — on the C5 model the meta half of MC-T28(b) is **false**: `installFails` (C5/Core) returns guard Idents (C-4.4 `install(C′)`), FS-6 (unchanged in C-5.4) says operation indices (spec issue 31). **Missing:** repair `installFails` to return op indices (then re-check every C5 module), then port C-4.12 `C413.RespE`: (a) `resp_idents_alloc` (invocations and meta), observer clause `obs_idents_alloc` with `Rel` arguments, (b) invocation half via `mintRenaming_L5E` + `permOf` relabelling, meta half via `mintRenamingMeta_L5E` |
+| RC-13 | FS-8 invariants | **done** | **Phase 7** (InvType, Vec5): `qsound_L5` so Inv-TYPE is unconditional on L₅ (`typed_reachable_L5E`); Inv-STATE `G.inv_state`, `inv_state_L5E`; B-T2-chk `Vec.inv_id_attack_blocked5`, `Vec.nores_attack_blocked5`, `Vec.nores_code_constant_blocked5`. **Phase 6** (Good, Frozen; port of C-4.12 `Inversion`/`Invariants`/`Preservation`/`Identity`/`Sealing`/`Sovereignty`, every logic): `G.good_reachable` (Inv-META, ID, ENT, UNIQ, CONSENT, GPG bundled), `G.MetaInv_reachable`, `G.inv_id`, `G.inv_ent`, `G.inv_uniq`, `G.inv_fresh_invoke`, `G.inv_fresh_meta`, `G.never_reminted`, `G.no_resurrection`, `G.inv_seal`, `G.inv_frozen`, `G.inv_consent`; L₅/E₅: `good_reachable_L5E`, `inv_consent_L5E`. Phase 5: `invoke_nonuser5`, `meta_user5` |
 | RC-14 | FS-9.1 frame | **done** | **Phase 5** (SetExt): `LSet.frame`, `LSet.frame_progS` (any logic with `LSet`, any two fact lists agreeing on the user facts of `scope(φ)`), `frame_L5E` (`eval` and every `E₅^u`) |
 | RC-15 | FS-9.2 outcome dependence | **done** | **Phase 5** (SetExt): hypotheses (a)–(g) `DepHyp5` ((f) over every Ident in `Rel` argument tuples and witnesses, `argIdents`); `LSet.outcome_dependence` (generic: `LabelEquiv5`, `Δ⁻`, `Δ⁺`, step-9 cost/verdict/fuel of every guard of `𝒢_W`, step-5 guard costs); `outcome_dependence_L5E` adds every `E₅^u` charge of each step-5 guard and each query of `N`, `Dl`, `In`, `Out`. Step lemmas `DepHyp05.*` (`tb`, `ff`, `Tset`, `P12`, `del`, `ins`, `dm`, `dp`, `Hset`, `I`, `trigS`, `guard`, `hits`, `BV`, `outs`) |
 | RC-16 | Foreign verdict dependence, exposure bound, `fuel_g + 1` classification | **done** | **Phase 6** (Frozen, Exposure): MC-T8′(b) reachable form `G.foreign_verdict_dependence` (any `Local` logic), `local_L5E`, `foreign_verdict_dependence_reach_L5E`; MC-T8′(g)(ii) `G.exposure_bound`, `exposure_bound_L5E`; MC-T8′(g)(iii) `G.classify_capped_guard`, `G.classify_capped` (C-4.12 `C44.classify_capped`). Phase 5: state-local `foreign_verdict_dependence5`, `foreign_verdict_dependence_L5E`. No concrete L₅ instance of the exposure bound (C-4.12's `exposure_bound_instance` is on L0) |
 | RC-17 | Permanence, revocation | **done** | **Phase 6** (Frozen): MC-T3 `G.inv_frozen`, `G.frozen_steps`, `G.frozen_writer_set_fixed`, MC-T8′(f) `G.frozen_noninterference`; L₅/E₅ `inv_frozen_L5E`, `frozen_writer_set_fixed_L5E`; MC-T7 on reachable states `G.sovereignty_reachable`. Phase 5 (Perm): `perm_op5`, `perm_grant_irrev5`, `steps_perm_op5`, `steps_perm_grant_irrev5`, `sovereignty5` |
 | RC-18 | Fuel | **done** | **Phase 5** (Fuel): Inv-CON / MC-T14′(b) `fuel_respected5`, `fuel_respected_L5E`; MC-T14′(d) fuel invariance under minting `fuel_mint_invariant_L5E` (via `mintRenaming_L5E`; `vetoB_live5`, `invoke_veto_live5`); also MC-T14′(c) `fuel_exhaustion5`, `fuel_exhaustion_L5E` |
-| RC-19 | Th-NV | partial | **Phase 6** (ThNV): MC-T11(ii) core on C-5's machine, any logic, FS-0's class, ν = strict (and up-to-veto given X7's `NoGrantedGuard5` at σ₀): `thnv_core5`, `thnv_core5_L5E`, `thnv_traj_exists5`, `thnv_traj5`, `thnv_alpha5`. Open: the owner/up-to-veto variant (C-4.13 `thnv_regFI_utv_ownerE`, needs `ScriptByOwner` and `utv_sigma0_no_granted_guard` on C-5), non-vacuity (a `RegF` template with `AccK5` on C-5's machine) |
-| RC-20 | Th-G over domains; NO-1; NO-2; non-vacuity | partial | **Phase 6** (ThGA, ThGOp): FS-0's class `Adm5` (non-empty: `adm5_Alloc05`) **closed under conjugation** `LInv.adm5_conj` (`conjA5`, `LInv.conj5`), so `hA'`/`Conj5` are gone: `thG_obsA5`, `thG_obsA5_L5E`; **over D1 domains** `thG_obsD5`, `thG_obsD5_L5E` (`domD1_closed`); **clean G1b form** `thG_obs_cleanA5`, `thG_obs_cleanA5_L5E`; **operation half** `thG_op5`, `thG_op5_L5E`; FS-14 A0–A3, A5, T1 (`A0_5` … `T1_5`, `AccK5`); **non-vacuity** `thG_nonvacuous5` (`accObsA5_K1`, `k1_run`). Still open: T2 and A1(ii) not modelled; spec arguments of collection sort (FS-13 side, spec issue 24); non-vacuity of the operation half (`S1` has no operations). Earlier phases: NO-1: `inC_ren`, `inArgs_ren`. NO-2 (domain closure): `d1_equivariant`. **G1b observer half at the observer level**: `g1b_observer` (ObsGen), for any two states with `RowsRel π`, with set-form arguments (`observe_generic`). Phase 3: invocation steps commute with π (`stepInv_ren_L5E`). **Phase 4: reachability of π·σ** (`reachable_ren_L5E`). **Phase 5** (ThG): FS-14 bookkeeping on C-5's machine, generic over `LRen` + `MetaOK`: `Commit5`, `Alloc5`, `runC5`, `runScript5`, `instantiate5`, `KReach5`, `Conj5`, `Tmpl5`, `KFix5`, `A4_5`, `AccObs5`; closure lemmas `LRen.runC5_conj`, `LRen.runScript5_conj`, `LRen.kreach5_conj`; **Th-G observer half (MC-T10b raw form)** `thG_obs5`, `thG_obs5_L5E`. (phase-5 open items now closed as above) |
-| RC-21 | G1b′ | open | |
-| RC-22 | Cost teeth | open | |
-| RC-23 | Four visible accommodations | open | |
-| RC-24 | Persistence | open | |
-| RC-25 | Syntactic predicates through lets; M10-3 `safe` for `δ_o` | open | `refs`, `usesInvk`, `stateC`, `argRels` etc. recurse through lets by definition (L5/Core); no transfer lemma |
-| RC-26 | `w_ρ` existence | open | |
-| RC-27 | MC-T21 | open | `Formula.stateC` recurses through lets (definition) |
-| RC-28 | MC-T25 sanity | open | Fix 46 is `argAtom`/`argRel` by definition; no MC-T25 checks re-run |
-| RC-29 | MC-T8′(f), (g)(i) | open | |
-| RC-30 | MC-T28(c) | open | |
-| RC-31 | MC-T9′ | open | |
-| RC-32 | MC-T14′(c) | open | E₅ now available (`cost5`); not attempted |
-| RC-33 | Template / run-class lemmas | open | |
-| RC-34 | Invocation lemmas incl. C-4.1-CTX-O | open | |
-| RC-35 | Invocation vectors on the new `invoke` | open | |
-| RC-36 | E-Alloc | open | `litsI` includes Idents in `Rel` tuples (definition) |
-| RC-37 | MC-T16 / G1c truth | open | |
+| RC-19 | Th-NV | partial | **Phase 7** (Utv5): owner / up-to-veto variant `thnv_utv_owner5`, `thnv_utv_owner5_L5E` (via `utv_sigma0_no_granted_guard5`, `ScriptByOwner5`). **Phase 6** (ThNV): MC-T11(ii) core `thnv_core5`, `thnv_core5_L5E`, `thnv_traj_exists5`, `thnv_traj5`, `thnv_alpha5`. **Missing:** non-vacuity — a concrete `RegF` template `TmplOp5` with `AccK5` proved for every allocator of `Adm5` (symbolic instantiation as `k1_mc_ok`, `invoke` at every reachable state, A1e5 equivariance, decoders); C-4.12's own witness rests on full K_map accommodation (RC-23 size) |
+| RC-20 | Th-G over domains; NO-1; NO-2; non-vacuity | partial | **Phase 6** (ThGA, ThGOp): FS-0's class `Adm5` (non-empty: `adm5_Alloc05`) **closed under conjugation** `LInv.adm5_conj` (`conjA5`, `LInv.conj5`), so `hA'`/`Conj5` are gone: `thG_obsA5`, `thG_obsA5_L5E`; **over D1 domains** `thG_obsD5`, `thG_obsD5_L5E` (`domD1_closed`); **clean G1b form** `thG_obs_cleanA5`, `thG_obs_cleanA5_L5E`; **operation half** `thG_op5`, `thG_op5_L5E`; FS-14 A0–A3, A5, T1 (`A0_5` … `T1_5`, `AccK5`); **non-vacuity** `thG_nonvacuous5` (`accObsA5_K1`, `k1_run`). Still open: T2 and A1(ii) not modelled; spec arguments of collection sort (FS-13 side, spec issue 24); non-vacuity of the operation half (`S1` has no operations). Earlier phases: NO-1: `inC_ren`, `inArgs_ren`. NO-2 (domain closure): `d1_equivariant`. **G1b observer half at the observer level**: `g1b_observer` (ObsGen), for any two states with `RowsRel π`, with set-form arguments (`observe_generic`). Phase 3: invocation steps commute with π (`stepInv_ren_L5E`). **Phase 4: reachability of π·σ** (`reachable_ren_L5E`). **Phase 5** (ThG): FS-14 bookkeeping on C-5's machine, generic over `LRen` + `MetaOK`: `Commit5`, `Alloc5`, `runC5`, `runScript5`, `instantiate5`, `KReach5`, `Conj5`, `Tmpl5`, `KFix5`, `A4_5`, `AccObs5`; closure lemmas `LRen.runC5_conj`, `LRen.runScript5_conj`, `LRen.kreach5_conj`; **Th-G observer half (MC-T10b raw form)** `thG_obs5`, `thG_obs5_L5E`. (phase-5 open items now closed as above)  **Missing (phase 7):** T2 and A1(ii) in `TmplOp5`; operation-half non-vacuity (needs a template with an operation and `AccK5` for every `Adm5` allocator — same witness as RC-19's); FS-13 collection-sort spec arguments (spec issue 24) |
+| RC-21 | G1b′ | open | **Missing:** G1b′ statement on C-5's machine (observer half with `Rel` arguments over Th-G's run class); `g1b_observer`/`thG_obs_cleanA5_L5E` are the ingredients |
+| RC-22 | Cost teeth | open | **Missing:** concrete E₅ cost-teeth vectors (formula families whose E₅ cost exceeds a fuel bound) |
+| RC-23 | Four visible accommodations | open | **Missing:** port of C-4.12 K_map/visible accommodations (thousands of lines in C-4.12) |
+| RC-24 | Persistence | open | **Missing:** a C-5 transition system for MC-T26 (C-4.12 `C413.PersistE.tsysE`) built from C-5's `invoke`/`metaCommitP` |
+| RC-25 | Syntactic predicates through lets; M10-3 `safe` for `δ_o` | open | `refs`, `usesInvk`, `stateC`, `argRels` etc. recurse through lets by definition (L5/Core); `eval_prin5` (phase 7) shows evaluation ignores principal/`invoked` when the predicate says so, through lets. **Missing:** the general transfer lemma (predicate on `let x := t in ψ` ⇔ predicate on ψ and t) and M10-3 `safe` for `δ_o` |
+| RC-26 | `w_ρ` existence | open | **Missing:** existence of the witness map `w_ρ` for `Rel`-argument invocations in a run (statement not yet written) |
+| RC-27 | MC-T21 | **done** | **Phase 7**: (a) `G.state_grant_requires_stateC` (Frozen); (b) R3 Z4 `Vec.z4_blocked5`; (c) `inv_state_L5E` (InvType). `Formula.stateC` recurses through lets (definition) |
+| RC-28 | MC-T25 sanity | **done** | **Phase 7** (Vec5): `Vec.eval_total5`, `Vec.atom_illsorted_false5`, `Vec.p9_checks5` (incl. Fix 46 `$i` on `Rel` = ⊥, `ARG_i` on an atom = ∅, `ser(Int)` = ⊥, LET-CAT ⊥) |
+| RC-29 | MC-T8′(f), (g)(i) | partial | **Phase 7**: B-T8g-i `Vec.p11_second_guard5` (second guard per grant fails MO5); (f) `G.frozen_noninterference` (phase 6); one guard per grant on reachable states is Inv-GPG (`G.good_reachable`). **Missing:** B-T8f-cor vector |
+| RC-30 | MC-T28(c) | open (blocked) | **Missing:** B-T28c `install_label_indices`, `fail_meta_instance` are **false** on the current model (labels carry Idents, `Resp.install_label_choice_dep5`); blocked on the `installFails` repair (spec issue 31); `s1_no_remint`, `observer_repaired_instance` not ported |
+| RC-31 | MC-T9′ | open | `G.removal_admitted`, `G.removal_by_grantor`, `G.no_store_wide_brick` (phase 6 ports of the C-4.12 lemmas of the same names) exist. **Missing:** a check that they match MC-T9′(a)–(c) as C-5.4 states them, and vectors B-T9a, B-T9b, B-T9c on L₅ |
+| RC-32 | MC-T14′(c) | **done** | Generic `fuel_exhaustion5`, `fuel_exhaustion_L5E` (Fuel, phase 5); **phase 7** concrete B-T14c `Vec.fuel_exhaustion_instance5` (granted guard with fuel 0 vetoes under E₅) |
+| RC-33 | Template / run-class lemmas | open | Phase 5–6 bookkeeping (`runScript5`, `KReach5`, `Adm5`) exists. **Missing:** the C-4.12 template/run-class lemma list restated on C-5 (not inventoried in phase 7) |
+| RC-34 | Invocation lemmas incl. C-4.1-CTX-O | open | **Missing:** C-4.1-CTX-O (output context) on C-5's `invoke`; other invocation lemmas exist piecemeal (`invoke_core`, `G.invoke_ok`) |
+| RC-35 | Invocation vectors on the new `invoke` | partial | **Phase 7** (Vec5): B-T5c `Vec.inv_state_attack_blocked5`, B-T6-chk `Vec.dep_pair_agrees5`, B-T8g-neg `Vec.exposure_every_invocation_false5`. **Missing:** B-T8e (`q1_blocked`, Q1 with `noIns`) and vectors with `Rel` arguments |
+| RC-36 | E-Alloc | open | `litsI` includes Idents in `Rel` tuples (definition). **Missing:** E-Alloc (C-4.12 claim 4) restated for C-5's `invoke` |
+| RC-37 | MC-T16 / G1c truth | open | **Missing:** MC-T16 / G1c statement on C-5 (not started) |
 
-**Counts (phase 6): done 12 (RC-2, RC-3, RC-4, RC-6, RC-8, RC-10, RC-11, RC-14, RC-15, RC-16, RC-17, RC-18), partial 3 (RC-13, RC-19, RC-20), open 22.**
+**Counts (phase 7): done 16 (RC-2, RC-3, RC-4, RC-6, RC-8, RC-10, RC-11, RC-13, RC-14, RC-15, RC-16, RC-17, RC-18, RC-27, RC-28, RC-32), partial 4 (RC-19, RC-20, RC-29, RC-35), paper-only by spec 2 (RC-5, RC-9), open 15 (RC-1, RC-7, RC-12, RC-21, RC-22, RC-23, RC-24, RC-25, RC-26, RC-30, RC-31, RC-33, RC-34, RC-36, RC-37; RC-12 and RC-30 blocked on the model defect of spec issue 31).** Phase 6 was: done 12, partial 3, open 22.
 (Phase 5: 10 / 3 / 24; phase 4: 6 / 2 / 29; phase 3: 4 / 3 / 30; phase 2: 1 / 4 / 32; phase 1: 1 / 2 / 34.) NO-13 done in phase 4.
 
 ### New obligations (C-5.4 §3.5) and FT
@@ -395,7 +423,7 @@ invoke-level conservativity over L0E (with E₅, no hypothesis), E₅ conservati
     `Gen` (`LInv.adm5_conj`); the proof uses only an inverse ρ with logic renamings for π and ρ
     (`LInv`), for any `Logic5`. For injective, non-onto π the conjugate allocator is not defined on
     states outside `π·State`; G1b quantifies over permutations, so no spec change is needed.
-26. **Inv-TYPE on L₅ needs a sort-soundness lemma (phase 6).** `G.typed_reachable` holds for every
+26. **Inv-TYPE on L₅ needs a sort-soundness lemma (phase 6). RESOLVED (phase 7): `qsound_L5`, `typed_reachable_L5E`; see issue 29.** `G.typed_reachable` holds for every
     logic with `QSound` (query answers have their static output sorts when arguments match `Asig`,
     `Rel` arguments tuple by tuple). `QSound (L5 H c)` is not proved: the output-sort test must
     agree with evaluation on `·`, `++`, `ser`, `H`, `ARG_i` atoms and let-bound outputs. Until then Inv-TYPE (and anything reading sorts of stored values)
@@ -407,3 +435,24 @@ invoke-level conservativity over L0E (with E₅, no hypothesis), E₅ conservati
 28. **Th-G operation half reads only realised outcomes (phase 6, observation, as C-4.12).** A2/A3 pin
     the realised `ok` outcome only; full outcome-set equivariance for nondeterministic (minting) spec
     operations is not derivable from A0–A5 (C-4.4 `ThGOp` note); `thG_op5` is the C-4.12 form.
+29. **`QSound` for L₅ needs only the let-sort reading of `outSorts` (phase 7, observation; resolves
+    issue 26).** `qsound_L5` holds for every `H` and every cost once a query's static output sort for
+    a let-prefix output variable is the let's sort (`letEnv_var`), and `catAgg` yields `Str` or ⊥
+    (`catAgg_srt`). No spec text change is needed; Inv-TYPE now holds on L₅ without hypothesis.
+30. **Inv-STATE needs state constraints blind to the principal and `invoked` (phase 7).** The generic
+    `G.inv_state` asks for `G.StateLogic`: the logic is `Local`, every reference of a state constraint
+    (`stateC`) is a `post` reference, and its value is the same under the invoker's and the
+    installer's parameters (principal, `invoked`; `eval_prin5`).
+    L₅'s `stateC` enforces all three through lets (`stateLogic_L5E`). C-5.4 states Inv-STATE without
+    naming the last condition; it holds for L₅ by `stateC`'s definition, so this is a clarification,
+    not a defect.
+31. **`install` label in the C5 model is C-4.4's, not FS-6's (phase 7, model defect).** FS-6 (C-4.12,
+    unchanged by C-5.4 §3.3) fails the installation check with `install(I)`, `I` a set of
+    **operation indices**, carrying no Ident (C-4.5 S1). `C5/Core.lean`'s `installFails` returns
+    the failing new guards' **Idents** `c` (`ws.newGuards …map Prod.fst`). These are rolled-back
+    fresh Idents chosen by the allocator, so the label depends on the choice:
+    `Resp.install_label_choice_dep5` (reachable `ρG`, choices `[9]`/`[10]` give `install [9]` ≠
+    `install [10]`). MC-T28(b)'s meta half and B-T28c are false on the current model. Repair: return
+    the operation index (as C-4.12's `guardIdx`) in `newGuards`/`installFails` and re-check every C5
+    module that reads `MRes.install` (`Reach.mres` maps `install C` by π and would become the
+    identity). The spec is not affected.

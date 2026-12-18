@@ -17,8 +17,12 @@ import Quintessence.C5.Good
 import Quintessence.C5.Frozen
 import Quintessence.C5.Exposure
 import Quintessence.C5.ThNV
+import Quintessence.C5.InvType
+import Quintessence.C5.Vec5
+import Quintessence.C5.Utv5
+import Quintessence.C5.Resp5
 
-/-! Axiom audit for the C-5 phase-1 to phase-6 key theorems (expected: at most `propext`,
+/-! Axiom audit for the C-5 phase-1 to phase-7 key theorems (expected: at most `propext`,
 `Classical.choice`, `Quot.sound`; no `sorryAx`). -/
 
 open Quintessence.C5
@@ -197,3 +201,27 @@ open Quintessence.C5
 #print axioms Quintessence.C5.thnv_traj_exists5
 #print axioms Quintessence.C5.thnv_core5
 #print axioms Quintessence.C5.thnv_core5_L5E
+-- phase 7
+#print axioms Quintessence.C5.qsound_L5
+#print axioms Quintessence.C5.typed_reachable_L5E
+#print axioms Quintessence.C5.typed_reachable_L5
+#print axioms Quintessence.C5.eval_prin5
+#print axioms Quintessence.C5.G.meta_new_guards
+#print axioms Quintessence.C5.G.inv_state
+#print axioms Quintessence.C5.inv_state_L5E
+#print axioms Quintessence.C5.Vec.inv_id_attack_blocked5
+#print axioms Quintessence.C5.Vec.nores_attack_blocked5
+#print axioms Quintessence.C5.Vec.nores_code_constant_blocked5
+#print axioms Quintessence.C5.Vec.inv_state_attack_blocked5
+#print axioms Quintessence.C5.Vec.dep_pair_agrees5
+#print axioms Quintessence.C5.Vec.p11_second_guard5
+#print axioms Quintessence.C5.Vec.exposure_every_invocation_false5
+#print axioms Quintessence.C5.Vec.fuel_exhaustion_instance5
+#print axioms Quintessence.C5.Vec.z4_blocked5
+#print axioms Quintessence.C5.Vec.eval_total5
+#print axioms Quintessence.C5.Vec.atom_illsorted_false5
+#print axioms Quintessence.C5.Vec.p9_checks5
+#print axioms Quintessence.C5.utv_sigma0_no_granted_guard5
+#print axioms Quintessence.C5.thnv_utv_owner5
+#print axioms Quintessence.C5.thnv_utv_owner5_L5E
+#print axioms Quintessence.C5.Resp.install_label_choice_dep5
