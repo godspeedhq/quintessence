@@ -2,8 +2,10 @@ import Quintessence.C5.Conservative
 import Quintessence.C5.Run
 import Quintessence.C5.ObsGen
 import Quintessence.C5.Cost5
+import Quintessence.C5.WF
+import Quintessence.C5.InvokeEq
 
-/-! Axiom audit for the C-5 phase-1 and phase-2 key theorems (expected: at most `propext`,
+/-! Axiom audit for the C-5 phase-1, phase-2 and phase-3 key theorems (expected: at most `propext`,
 `Classical.choice`, `Quot.sound`; no `sorryAx`). -/
 
 open Quintessence.C5
@@ -53,3 +55,24 @@ open Quintessence.C5
 #print axioms Quintessence.C5.evalQ_congr5
 #print axioms Quintessence.C5.locality5
 #print axioms Quintessence.C5.query_locality5
+
+-- phase 3
+#print axioms Quintessence.C5.letOK_noShadow
+#print axioms Quintessence.C5.letOK_prefix
+#print axioms Quintessence.C5.query_prefix_distinct
+#print axioms Quintessence.C5.wfSeq_letOK
+#print axioms Quintessence.C5.rebind_rejected
+#print axioms Quintessence.C5.Run.run_commitB
+#print axioms Quintessence.C5.dropB_self
+#print axioms Quintessence.C5.costE5_rel
+#print axioms Quintessence.C5.costU5_rel
+#print axioms Quintessence.C5.costQU5_rel
+#print axioms Quintessence.C5.cost5_generic
+#print axioms Quintessence.C5.costU5_congr
+#print axioms Quintessence.C5.costQU5_congr
+#print axioms Quintessence.C5.cost_locality5
+#print axioms Quintessence.C5.cost_setext5
+#print axioms Quintessence.C5.LRen.invoke_ren
+#print axioms Quintessence.C5.LRen.stepInv_ren
+#print axioms Quintessence.C5.invoke_ren_L5E
+#print axioms Quintessence.C5.stepInv_ren_L5E

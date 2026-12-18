@@ -1,4 +1,14 @@
-# C-5.2/C-5.3 RECHECK status (Lean, phases 1 and 2)
+# C-5 RECHECK status (Lean, phases 1–3), tracked against `C-5.4.md` (draft 5)
+
+**Phase 3 (2026-12-18), §1.0M M-1 and M-3.** The tracking target is now
+**`foundations/candidates/C-5.4.md`** (§3.3 RC-1..RC-37, §3.5 NO-1..NO-14, §3.6 freeze list). Per
+C-5.4 §1.0L, spec issues 1–12 below are resolved normatively (11 need no model change; issue 2
+needed M-1, now done). Module docstrings of phases 1–2 still cite C-5.2/C-5.3 Δ numbers (M-2,
+editorial, not done). Phase-3 changes: the let-variable test of 𝓛0 (NO-14) in `Core.lean`;
+new modules `WF.lean`, `Cost5Gen.lean`, `InvokeEq.lean`. **No evaluator, E₅ row, FS-7, M-in or
+`WF_T` definition changed**; every module downstream of `Core` was rebuilt and re-checked
+(the concrete run `Run.lean` still reduces by `rfl` with the new test inside `codeOK`).
+
 
 Spec: written against `foundations/candidates/C-5.2.md` (draft 3), §3.3 RC-1..RC-37; now
 tracked against **`C-5.3.md` (draft 4)**, which per the coordinator leaves L₅, Β₅, E₅, FS-7,
@@ -21,7 +31,7 @@ M-in and WF_T unchanged. Module docstrings still cite C-5.2 section numbers (Δ�
   `Str → Str` = `List UInt8 → List UInt8` because FS-1 `Str` is a byte string in the model;
   see spec issue 1. All theorems are for every `H`, so nothing depends on the choice. Lean 4.36 core, no
 `sorry`/`admit`/`axiom`/`native_decide`. Axiom audit: `C5/Axioms.lean` (all phase-1 and phase-2 key
-theorems use only `propext`, `Classical.choice`, `Quot.sound`; checked 2026-12-14).
+theorems use only `propext`, `Classical.choice`, `Quot.sound`; checked 2026-12-14; phase 3 re-run with 63 names, 2026-12-18).
 
 Status legend: **done** = machine-checked here, in the form stated; **partial** = some halves
 machine-checked, the rest open; **open** = not ported (definitions may exist).
@@ -42,9 +52,36 @@ machine-checked, the rest open; **open** = not ported (definitions may exist).
 | `C5/ObsGen.lean` | **phase 2.** G1b observer half at the observer level (RC-20 partial) | 260 |
 | `C5/InvokeUp.lean` | **phase 2.** Invoke-level conservativity: C-5 `invoke` embeds C-4.12's (L0E) | 340 |
 | `C5/Cost5.lean` | **phase 2.** E₅ (Δ10 rows, `hc_u`, Fix 55), conservativity over E₀, `obs_H`, allowance | 325 |
-| `C5/Axioms.lean` | `#print axioms` (phases 1 and 2) | 111 |
+| `C5/Core.lean` (phase 3 edit) | **M-1**: `Formula.binders`, `Formula.letOK`; `Formula.progOK` adds `letOK []`, `Query.progOK` adds `letOK x̄` | 320 (9 s) |
+| `C5/Run.lean` (re-checked) | concrete run, now through the new `codeOK` | 313 (4 s) |
+| `C5/InvokeUp.lean`, `C5/Cost5.lean`, `C5/ObsGen.lean` (re-checked, unchanged) | rebuilt against the new `Core` | 341 / 321 / 29* (5 / 6 / 2 s) |
+| `C5/WF.lean` | **phase 3.** NO-14: no-shadowing, query let prefix, concrete accept/reject instances | 300 (4 s) |
+| `C5/Cost5Gen.lean` | **phase 3.** E₅ renaming invariance, locality, set-extensionality (RC-2/3/4/6 cost halves) | 308 (5 s) |
+| `C5/InvokeEq.lean` | **phase 3.** RC-11 invocation half: `invoke` equivariance, generic logic + L₅/E₅ instance | 358 (5 s) |
+| `C5/Axioms.lean` | `#print axioms` (phases 1–3; 63 names) | 262 (2 s) |
+
+(*) ObsGen finished within one 1 s watchdog sample; the true peak was not sampled. Peaks are
+from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed. Dependency
+`.olean`s were rebuilt one module at a time (`lake build Quintessence.C5.<M>` for Core, Run,
+InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 
 ## Results outside the RC table
+
+### Phase 3 (C-5.4)
+
+| Claim | Lean name | Status |
+|---|---|---|
+| **NO-14 / M-1: the let-variable test of 𝓛0** (Δ9 "No rebinding of a let variable"): `y` not in an enclosing scope, not among its own `x̄`, and bound by no binder inside `φ`, `u`, `k`, `ψ`; part of `progOK` (sentences, scope `[]`) and `Query.progOK` (scope `x̄`) | `Formula.binders`, `Formula.letOK`, `Formula.progOK`, `Query.progOK` (Core); `letOK_dec` (a `Bool`, so decidable) | definitions (linear time not stated) |
+| On a formula passing the test, **no binder rebinds a let variable in scope** (`noShadow`: at every quantifier, IFP/TC, aggregate and let binder, the bound variables avoid the let variables in scope — exactly the places where `setE`/`bindL` would shadow and where `costE5` applies `dropB`); `dropB` is then the identity | `letOK_noShadow`, `letOK_noShadow_nil`, `Formula.noShadow` (WF); `dropB_self` (Cost5Gen) | done |
+| A well-formed query's let prefix: variables pairwise distinct and distinct from `x̄` | `letOK_prefix`, `query_prefix_distinct` | done |
+| Concrete: `WF_Seq` and `qLog` pass; a quantifier rebinding `y` inside `ψ`, and a prefix variable equal to an output variable, are rejected; the run's install (`run_commitB`) passes the new `codeOK` | `wfSeq_letOK`, `qLog_letOK`, `rebind_rejected`, `prefix_clash_rejected`, `Run.run_commitB` | done (concrete) |
+| **E₅ renaming invariance, set form** (D′ ~ π·D, S′(π·r) =_set π·S(r), ρ′ =_set π·ρ, `PRelS`): the new term rows, row (A1) with let-bound variables, LET-Σ, LET-CAT with Fix 55's charge (which reads `P_a` only through its size and key cells) | `tcost5_rel`, `atomCost5_rel`, `catPa_perm`, `catCharge_perm`, `costE5_rel`, `costU5_rel`, `costQU5_rel`, `costU5_generic`, `costQU5_generic`, `cost5_generic` | done |
+| **E₅ locality and set-extensionality** (𝓛6, 𝓛6′ cost halves) | `costU5_congr`, `costQU5_congr`, `cost_setext5`, `cost_locality5`, `costQ_locality5` | done |
+| **Step-by-step `invoke` equivariance (exact)**, for any logic with an `LRen` (renamings of formulas/queries commuting with eval, cost, evalQ, refs, idents), every injective π fixing `Gen`, atom and `Rel` arguments, allocator choices with `zf′(π·e) = π(zf e)` on mint requests: `invoke L (π·σ) p (π o) (π·args) (π·w) zf′ = π·invoke L σ p o args w zf` | `LRen.invoke_ren` (steps 1–10: `wellShaped_ren`, `tooBig_ren`, `allA_ren`, `firstFail_ren`, `Tof_ren`, `Zof_ren`, `admissible_ren`, `FpOf_ren`, `HOf_ren`, `IOf_ren`, `BOf_ren`, `VOf_ren`, `outsOf_ren`, `core9_ren`) | done |
+| An invocation step `σ → σ′` gives an invocation step `π·σ → π·σ′` (π need not be onto: `zf′ := π ∘ zf ∘ π⁻¹` with a left inverse) | `LRen.stepInv_ren` | done |
+| L₅ instance: `renL5` (any `H`, any renaming-invariant cost), `renL5E` (`cost₅ = E₅^{64}`, **no hypothesis**); headline instances | `renL5`, `renL5E`, `invoke_ren_L5E`, `stepInv_ren_L5E`; syntax: `Formula.ren_inj5`, `Query.ren_inj5`, `Formula.idents_ren5`, `Query.idents_ren5` | done |
+
+### Phases 1 and 2
 
 | Claim | Lean name | Status |
 |---|---|---|
@@ -71,17 +108,17 @@ machine-checked, the rest open; **open** = not ported (definitions may exist).
 
 | RC | Item | Status | Lean names / note |
 |---|---|---|---|
-| RC-1 | 𝓛0 well-formedness decidable, linear | open | `Formula.progOK`, `sigOK` (Core) are decidable `Bool` checks; the linear-time claim and the argument-context test are not stated |
-| RC-2 | 𝓛1 genericity of `eval`, `evalQ`, E₀ | partial | Evaluation half **done in the C-4.12 (set) form**: `eval_generic_set`, `evalQ_generic_set` (GenericSet; phase 1's exact-list `eval_generic`/`evalQ_generic` kept). E₅ is now defined (`Cost5`) but its renaming invariance is **not** proved |
-| RC-3 | 𝓛6 locality | partial | Evaluation half: `locality5`, `query_locality5`, `eval_congr5`. C-4.12's `locality` also states the cost half; E₅ locality open |
-| RC-4 | 𝓛6′ set-extensionality (CAT over a set) | partial | **The moderate (CAT) part is done**: `catAgg_setEq` (CatOrder) and `set_extensionality5`, `set_extensionalityQ5` (relations and `Rel` arguments as sets). C-4.12's `set_extensionalityQ` also states the cost half; E₅ set-extensionality open (it is RC-6's) |
+| RC-1 | 𝓛0 well-formedness decidable, linear | open | `Formula.progOK`, `sigOK` (Core) are decidable `Bool` checks; **phase 3: the let-variable test `Formula.letOK` (NO-14) is part of both `progOK`s**. The linear-time claim and the argument-context test are still not stated |
+| RC-2 | 𝓛1 genericity of `eval`, `evalQ`, E₀ | **done** | Evaluation half in the C-4.12 (set) form: `eval_generic_set`, `evalQ_generic_set` (GenericSet). **Cost half (phase 3)**: `costU5_rel`, `costQU5_rel` (E₅, every `u`, `H`, set form), `costU5_generic`, `costQU5_generic`, `cost5_generic` (Cost5Gen) |
+| RC-3 | 𝓛6 locality | **done** | Evaluation half: `locality5`, `query_locality5`, `eval_congr5`. **Cost half (phase 3)**: `cost_locality5`, `costQ_locality5`, `costU5_congr`, `costQU5_congr` |
+| RC-4 | 𝓛6′ set-extensionality (CAT over a set) | **done** | CAT part: `catAgg_setEq` (CatOrder), `set_extensionality5`, `set_extensionalityQ5`. **Cost half (phase 3)**: `cost_setext5`, `costU5_congr`, `costQU5_congr` (relations, `Rel` arguments, witnesses, minted triples as sets; Fix 55's charge via `catCharge_perm`) |
 | RC-5 | 𝓛2 polynomial data complexity | open | [IA] only by spec |
-| RC-6 | E₀ properties | open | E₅ **defined** (`Cost5.costE5`) and conservative over E₀ (`costE5_up`); `hc_u` antitone (`hc_antitone`). Locality, set-extensionality, renaming invariance and antitonicity of E₅ itself are **not** proved. `Logic5.cost` stays a parameter of `L5`; `cost5 H` instantiates it |
+| RC-6 | E₀ properties | partial | E₅ defined (`Cost5.costE5`), conservative over E₀ (`costE5_up`); `hc_u` antitone (`hc_antitone`). **Phase 3: locality, set-extensionality and renaming invariance of E₅** (`costE5_rel`, `costU5_rel`, `costQU5_rel`, `costU5_congr`, `costQU5_congr`). Open: antitonicity of E₅ in `u` (only `hc_antitone`), determinism/computability are by definition |
 | RC-7 | FS-12.7 row lemmas | open | rows defined (`costE5`); old rows equal C-4.12's on C-4.12 formulas (`costE5_up`); no row lemmas for the new rows |
 | RC-8 | Evaluator totality / termination; `decide` on concrete runs | done | `evalT`, `evalD`, `eval`, `evalQ` (L5) are total structural definitions with `H` a parameter; let bound to ⊥ by `setE`; concrete runs by `rfl` in `Run.lean` (kernel, ~4 s) |
 | RC-9 | Hyp-E | open | [IA] only |
 | RC-10 | Determinism / mint renaming | open | |
-| RC-11 | Invocation set-ext. and equivariance; reachability under renaming | open | `inC_ren`/`inArgs_ren` give the argument half; `evalD_rel`/`eval_generic_set`/`evalQ_generic_set` give every evaluator call of FS-7 in set form. The step-by-step `invoke` equivariance is not stated |
+| RC-11 | Invocation set-ext. and equivariance; reachability under renaming | partial | **Phase 3: step-by-step `invoke` equivariance (exact form)**: `LRen.invoke_ren` (any logic with `LRen`), `invoke_ren_L5E` (L₅ with E₅, every `H`, no hypothesis); invocation steps map: `LRen.stepInv_ren`, `stepInv_ren_L5E`. Open: invocation **set-extensionality** (invoke on set-equal states, C-4.12's `ResEquiv` form), meta-commit equivariance (FS-6; C-4.12 `EquivMeta`), hence **reachability of π·σ** |
 | RC-12 | Response guarantees MC-T28 | open | |
 | RC-13 | FS-8 invariants | open | |
 | RC-14 | FS-9.1 frame | open | |
@@ -90,7 +127,7 @@ machine-checked, the rest open; **open** = not ported (definitions may exist).
 | RC-17 | Permanence, revocation | open | FS-6 copied unchanged into `C5/Core.lean`; not re-proved |
 | RC-18 | Fuel | open | |
 | RC-19 | Th-NV | open | |
-| RC-20 | Th-G over domains; NO-1; NO-2; non-vacuity | partial | NO-1: `inC_ren`, `inArgs_ren`. NO-2 (domain closure): `d1_equivariant`. **G1b observer half at the observer level**: `g1b_observer` (ObsGen), for any two states with `RowsRel π`, with set-form arguments (`observe_generic`). Open: reachability of π·σ (needs RC-11), the accommodation bookkeeping (`AccKE`, `KFix`, `instantiateL`), non-vacuity |
+| RC-20 | Th-G over domains; NO-1; NO-2; non-vacuity | partial | NO-1: `inC_ren`, `inArgs_ren`. NO-2 (domain closure): `d1_equivariant`. **G1b observer half at the observer level**: `g1b_observer` (ObsGen), for any two states with `RowsRel π`, with set-form arguments (`observe_generic`). Phase 3: invocation steps commute with π (`stepInv_ren_L5E`). Open: reachability of π·σ (needs the meta-commit half of RC-11), the accommodation bookkeeping (`AccKE`, `KFix`, `instantiateL`), non-vacuity |
 | RC-21 | G1b′ | open | |
 | RC-22 | Cost teeth | open | |
 | RC-23 | Four visible accommodations | open | |
@@ -109,7 +146,22 @@ machine-checked, the rest open; **open** = not ported (definitions may exist).
 | RC-36 | E-Alloc | open | `litsI` includes Idents in `Rel` tuples (definition) |
 | RC-37 | MC-T16 / G1c truth | open | |
 
-**Counts: done 1 (RC-8), partial 4 (RC-2, RC-3, RC-4, RC-20), open 32.** (Phase 1: 1 / 2 / 34.)
+**Counts (phase 3): done 4 (RC-2, RC-3, RC-4, RC-8), partial 3 (RC-6, RC-11, RC-20), open 30.**
+(Phase 2: 1 / 4 / 32; phase 1: 1 / 2 / 34.)
+
+### New obligations (C-5.4 §3.5) and FT
+
+| Item | Status | Lean names / note |
+|---|---|---|
+| NO-1 | done (model) | `inC_inj`, `inArgs_inj`, `seqRel_inj`, `mapRel_inj`, `inC_ren`, `inArgs_ren`, `inC_matches` |
+| NO-2 | done (model) | `d1_equivariant` |
+| NO-5 | not a Lean obligation | — |
+| NO-6 | partial | set-extensionality: `catAgg_setEq`, `catOf_setEq`; E₅ reads `P_a` as a set: `catCharge_perm`; E₅/FS-4.3 agreement on `⊥`-valued lets open |
+| NO-7, NO-8, NO-10 | open | NO-10 necessity only: `e7_alone`, `e7_conj` |
+| NO-9 | partial | `≤_val` total order done; path order and `ret` open |
+| NO-13 | open | meta-commit conservativity (M-4) not attempted |
+| **NO-14** | **partial** | test: `Formula.letOK` in both `progOK`s (M-1, done); harmlessness: `letOK_noShadow`, `letOK_prefix`, `query_prefix_distinct`, `dropB_self`; every earlier theorem is stated for all formulas, so it holds for well-formed ones. Open: the linear-time bound (with RC-1) |
+| FT | open | faithfulness table (M-5) not started |
 Outside the table, phase 2 adds as done: CAT/LET-Σ order-independence, set-form genericity,
 invoke-level conservativity over L0E (with E₅, no hypothesis), E₅ conservativity over E₀.
 
@@ -177,3 +229,24 @@ invoke-level conservativity over L0E (with E₅, no hypothesis), E₅ conservati
     confirms §3.1(d)'s claim that, for atom-only templates, the left-hand sides do not change.
     Meta-commits (FS-6) are not covered (`MetaOpP` carries `Code` with `ASrt`; the embedding of
     `codeOK`'s `asrtOK`/`progOK` tests is not stated).
+
+**Status of 1–12 under C-5.4:** all resolved normatively by C-5.4 §1.0L; issue 2's model change
+(M-1) is done in phase 3 (`Formula.letOK`).
+
+13. **Output variables as an enclosing scope (phase 3).** Δ9 requires prefix let variables to be
+    distinct from the output variables `x̄`, and every let variable distinct from "every variable
+    bound in an enclosing scope". The model reads `x̄` as an enclosing scope of the **whole** query
+    body (`Query.progOK` runs `letOK` with scope `x̄`), so a let **deeper** in the body may not reuse
+    an output variable either. That is the reading the general rule implies, but Δ9's "Queries"
+    sentence names only the prefix; the spec should say that `x̄` is bound in an enclosing scope of
+    every let of the body.
+14. **"IFP or TC variable" (phase 3).** Δ9's prohibition lists "a quantifier, an IFP or TC
+    variable, the bound variables of an aggregate, or another let". The model reads "IFP
+    variable" as the IFP's bound tuple `x̄` (an ordinary variable) and **not** its relation variable
+    `X`, which lives in a separate name space (`Formula.binders`). The spec should say so; with
+    the other reading the test would compare a relation variable with an element variable.
+15. **Step-by-step equivariance needs E₅'s renaming invariance (phase 3, observation).** FS-7
+    step 9's budget test reads `cost`; the exact `invoke` equivariance for L₅ therefore rests on
+    `cost5_generic` (now proved). Any other cost plugged into `L5 H c` must be renaming-invariant
+    (`renL5`'s hypothesis `hc`); a cost that reads Ident values would break MC-T2c at step 9 only.
+

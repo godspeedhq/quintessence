@@ -677,12 +677,44 @@ def Term.sortOf (xs : List (Nat × Srt)) (asig : List ASrt) : Term → Option Sr
 def Query.outSorts (asig : List ASrt) (q : Query) : Option (List Srt) :=
   if (q.xs.map Prod.fst).Nodup then q.out.mapM (Term.sortOf (q.xs ++ q.φ.letSorts) asig) else none
 
+/-- Every ordinary variable bound anywhere inside a formula: quantifier variables, IFP and TC
+variables, the bound variables of `#`/`Σ` aggregates and of aggregate lets, and let variables.
+(Relation variables `X` of IFP are a separate name space and are not included.) -/
+def Formula.binders : Formula → List Nat
+  | .ex x _ φ | .all x _ φ => x :: φ.binders
+  | .ifp _ xs φ _ | .count _ xs φ | .sum _ xs _ φ => xs.map Prod.fst ++ φ.binders
+  | .tc xs ys φ _ _ => xs.map Prod.fst ++ ys.map Prod.fst ++ φ.binders
+  | .neg φ => φ.binders
+  | .conj φ ψ | .disj φ ψ => φ.binders ++ ψ.binders
+  | .letSum y xs _ φ ψ | .letCat y xs _ _ φ ψ => y :: (xs.map Prod.fst ++ φ.binders ++ ψ.binders)
+  | _ => []
+
+/-- **C-5.4 Δ9 / Lean issue 2 / NO-14 (M-1): the let-variable test of 𝓛0.** `sc` is the list of
+variables bound in enclosing scopes. In `[y := A] ψ`, `y` is distinct from every enclosing bound
+variable and from the let's own `x̄` (C-5.3's rule), and no binder inside `φ`, `u`, `k` or `ψ`
+binds `y` (C-5.4's prohibition; terms bind nothing). -/
+def Formula.letOK : List Nat → Formula → Bool
+  | sc, .ex x _ φ | sc, .all x _ φ => φ.letOK (x :: sc)
+  | sc, .ifp _ xs φ _ | sc, .count _ xs φ | sc, .sum _ xs _ φ => φ.letOK (xs.map Prod.fst ++ sc)
+  | sc, .tc xs ys φ _ _ => φ.letOK (xs.map Prod.fst ++ ys.map Prod.fst ++ sc)
+  | sc, .neg φ => φ.letOK sc
+  | sc, .conj φ ψ | sc, .disj φ ψ => φ.letOK sc && ψ.letOK sc
+  | sc, .letSum y xs _ φ ψ | sc, .letCat y xs _ _ φ ψ =>
+    !decide (y ∈ sc) && !decide (y ∈ xs.map Prod.fst) && !decide (y ∈ φ.binders) &&
+      !decide (y ∈ ψ.binders) && φ.letOK (xs.map Prod.fst ++ sc) && ψ.letOK (y :: sc)
+  | _, _ => true
+
+/-- 𝓛0 well-formedness of a program sentence; C-5.4 adds the let-variable test (`letOK []`). -/
 def Formula.progOK (asig : List ASrt) (nW : Nat) (mintArs : List Nat) (mintOK : Bool) (φ : Formula) : Bool :=
   sigOK asig φ.args φ.argRelAr && φ.wits.all (· < nW) && !φ.usesInvk &&
-    (if mintOK then φ.mintAr.all (fun e => decide (mintArs[e.1]? = some e.2)) else φ.mintAr.isEmpty)
+    (if mintOK then φ.mintAr.all (fun e => decide (mintArs[e.1]? = some e.2)) else φ.mintAr.isEmpty) &&
+    φ.letOK []
 
+/-- 𝓛0 well-formedness of a program query; C-5.4 adds the let-variable test with the output
+variables `x̄` as the enclosing scope, so the let prefix's variables are pairwise distinct and
+distinct from `x̄` (`WF.letOK_prefix`). -/
 def Query.progOK (asig : List ASrt) (nW : Nat) (mintArs : List Nat) (mintOK : Bool) (q : Query) : Bool :=
-  q.φ.progOK asig nW mintArs mintOK && sigOK asig (Terms.args q.out) [] &&
+  q.φ.progOK asig nW mintArs mintOK && q.φ.letOK (q.xs.map Prod.fst) && sigOK asig (Terms.args q.out) [] &&
     (if mintOK then (Terms.mintAr q.out).all (fun e => decide (mintArs[e.1]? = some e.2))
      else (Terms.mintAr q.out).isEmpty)
 
