@@ -53,7 +53,8 @@ No case is "machine-checked" because the accommodation clauses A0–A6 of FS-14 
 - **Cost:** no ordered, range, spatial or rank index and no amortised or probabilistic grades (R-COST, R-ORD; C3, I2, I5, I6).
 - **Failure and persistence:** FS-13 failure labels carry no data (I6); FS-16 cannot declare a volatile tier (I8) or state erasure/no residue (I1); no model of silent data corruption; FS-16 FA-1 is an assumption real fsync breaks (C11).
 - **Observers:** observers cannot change state; no I/O.
-- **Relieved:** L-70 (unbounded arguments) bit in no round-3 case. L-12 is relieved by `·` except as listed above.
+- **Relieved, mostly:** L-70 in its original form (unbounded structured arguments) bit in no round-3 case; V3-C1 records a new form of it (function-valued arguments). L-12 is relieved by `·` except as listed above. [Corrected after F-028.]
+- **Stage E grading decisions** (F-028, `research/findings/F-028-stage-e-failure-analysis-C56.md`) move V3-C5 and V3-I1 to "Accommodated at unacceptable cost"; the result files above are left as graded.
 
 ## Open question for Stage E
 
