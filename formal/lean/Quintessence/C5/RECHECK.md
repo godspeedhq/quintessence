@@ -1,4 +1,4 @@
-# C-5 RECHECK status (Lean, phases 1–4), tracked against `C-5.4.md` (draft 5)
+# C-5 RECHECK status (Lean, phases 1–5), tracked against `C-5.4.md` (draft 5)
 
 **Phase 3 (2026-12-18), §1.0M M-1 and M-3.** The tracking target is now
 **`foundations/candidates/C-5.4.md`** (§3.3 RC-1..RC-37, §3.5 NO-1..NO-14, §3.6 freeze list). Per
@@ -9,6 +9,14 @@ new modules `WF.lean`, `Cost5Gen.lean`, `InvokeEq.lean`. **No evaluator, E₅ ro
 `WF_T` definition changed**; every module downstream of `Core` was rebuilt and re-checked
 (the concrete run `Run.lean` still reduces by `rfl` with the new test inside `codeOK`).
 
+
+**Phase 5 (2026-12-18).** New modules `SetExt.lean` (RC-11 invocation set-extensionality,
+RC-15 FS-9.2, RC-14 frame, generic over a new `LSet` abstraction: eval/cost/evalQ read relations
+and `π̄` only as sets), `Perm.lean` (RC-17 permanence and MC-T7), `Fuel.lean` (RC-18, RC-16 state-local
+part), `ThG.lean` (RC-20 FS-14 bookkeeping and Th-G observer half). C-4.12's proofs
+(`C43/Dependence`, `Targets`, `Sovereignty`, `C413/ThGE`) are re-run on C-5's own types. **No
+definition in an existing module changed**; only `Axioms.lean` was edited (4 imports, 30 names).
+New `.olean`s built one module at a time (`lake build Quintessence.C5.{SetExt,Perm,Fuel,ThG}`).
 
 **Phase 4 (2026-12-18).** New modules `Reach.lean` (meta-commit equivariance, reachability under
 renaming), `Mint.lean` (RC-10 mint renaming), `Anti5.lean` (E₅ antitone in `u`), `MetaUp.lean`
@@ -70,6 +78,11 @@ machine-checked, the rest open; **open** = not ported (definitions may exist).
 | `C5/MetaUp.lean` | **phase 4.** NO-13 / M-4: meta-commit, step and reachability conservativity over L0E | 358 (6 s) |
 | all other C5 modules (phase 4 re-check after M-2 docstrings) | unchanged code; peaks 252–358 | ≤ 358 (2–9 s) |
 | `C5/Axioms.lean` | `#print axioms` (phases 1–4; 87 names) | 262 (3 s) |
+| `C5/SetExt.lean` | **phase 5.** RC-11 set-extensionality, RC-15 FS-9.2, RC-14 frame; `LSet`, `DepHyp5`, `lsetL5E` | 332 (4 s) |
+| `C5/Perm.lean` | **phase 5.** RC-17 permanence, MC-T7; `invoke_ok5`, `invoke_nonuser5`, `meta_user5` | 322 (6 s) |
+| `C5/Fuel.lean` | **phase 5.** RC-18 fuel (MC-T14′(b, c, d)), RC-16 state-local verdict dependence | 299 (4 s) |
+| `C5/ThG.lean` | **phase 5.** RC-20 FS-14 bookkeeping, Th-G observer half | 260 (2 s) |
+| `C5/Axioms.lean` | `#print axioms` (phases 1–5; 117 names; all within `propext`, `Classical.choice`, `Quot.sound`) | 279 (3 s) |
 
 (*) ObsGen finished within one 1 s watchdog sample; the true peak was not sampled. Peaks are
 from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed. Dependency
@@ -77,6 +90,23 @@ from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed
 InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 
 ## Results outside the RC table
+
+### Phase 5 (C-5.4)
+
+| Claim | Lean name | Status |
+|---|---|---|
+| **`LSet L`**: eval/cost depend only on the sets `S(r)`, `r ∈ refs(φ)`, and on `π̄` up to `PRelS id`; evalQ set-equal on set-equal structures. L₅/E₅ instance with **no hypothesis** | `LSet`, `lsetL5`, `lsetL5E` | done |
+| **Invocation set-extensionality** (MC-T2b(b′)): set-equal `F`, `Alloc` ⇒ `ResEquiv5` results, every allocator choice; MC-T2b(c) | `LSet.invoke_setext`, `invoke_setext_L5E`, `LSet.same_state_same_result`, `same_state_same_result_L5E` | done |
+| **FS-9.2 outcome dependence** (MC-T6′), any two states, (a)–(g) | `DepHyp05`, `DepHyp5`, `LSet.outcome_dependence0`, `LSet.outcome_dependence`, `outcome_dependence_L5E` | done |
+| **FS-9.1 frame**, any two fact lists; every `E₅^u` | `LSet.frame`, `LSet.frame_progS`, `frame_L5E` | done |
+| Inversion of an admitted invocation / meta-commit | `invoke_ok5`, `metaCommit_ok5`, `metaCommitP_ok5`, `applyOps_induct5` | done |
+| Invocations change only user facts; meta-commits never change user facts | `invoke_nonuser5`, `meta_user5` | done |
+| **FS-3 permanence** (`OP`, irrevocable `GRANT`), every step | `perm_op5`, `perm_grant_irrev5`, `steps_perm_op5`, `steps_perm_grant_irrev5` | done |
+| **MC-T7 revocation**, every state | `sovereignty5` | done |
+| **MC-T14′(b, c, d)** fuel respected / exhaustion / mint invariance | `fuel_respected5`, `fuel_respected_L5E`, `fuel_exhaustion5`, `fuel_exhaustion_L5E`, `fuel_mint_invariant_L5E` | done |
+| MC-T8′(b), given Inv-CONSENT's conclusion | `foreign_verdict_dependence5`, `foreign_verdict_dependence_L5E` | done (state-local) |
+| FS-14 bookkeeping: runs of `A` renamed are runs of a π-conjugate `A′` (commit, script, K-reach) | `LRen.runC5_conj`, `LRen.runScript5_conj`, `LRen.kreach5_conj` | done |
+| **Th-G observer half** (MC-T10b raw form) over `AccObs5` (instantiation + A4), conjugate allocator in the class as hypothesis | `thG_obs5`, `thG_obs5_L5E` | done (conditional on `hA'`/`Conj5`) |
 
 ### Phase 4 (C-5.4)
 
@@ -140,16 +170,16 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | RC-8 | Evaluator totality / termination; `decide` on concrete runs | done | `evalT`, `evalD`, `eval`, `evalQ` (L5) are total structural definitions with `H` a parameter; let bound to ⊥ by `setE`; concrete runs by `rfl` in `Run.lean` (kernel, ~4 s) |
 | RC-9 | Hyp-E | open | [IA] only |
 | RC-10 | Determinism / mint renaming | **done** | **Phase 4.** Determinism: `invoke`, `metaCommitP`, `step` are functions (by definition). Mint renaming: `LRen.mintRenaming`, `LRen.mintRenamingMeta`, `mintRenaming_L5E`, `mintRenamingMeta_L5E` (Mint) |
-| RC-11 | Invocation set-ext. and equivariance; reachability under renaming | partial | **Phase 3: step-by-step `invoke` equivariance (exact form)**: `LRen.invoke_ren` (any logic with `LRen`), `invoke_ren_L5E` (L₅ with E₅, every `H`, no hypothesis); invocation steps map: `LRen.stepInv_ren`, `stepInv_ren_L5E`. **Phase 4: meta-commit equivariance and reachability of π·σ**: `LRen.metaCommitP_ren`, `LRen.reachable_ren`, `metaCommitP_ren_L5E`, `reachable_ren_L5E` (Reach). Open: invocation **set-extensionality** (invoke on set-equal states, C-4.12's `ResEquiv` form) (port of C-4.12 `Dependence.invoke_setext` / C-4.13 `DepE`; not attempted) |
+| RC-11 | Invocation set-ext. and equivariance; reachability under renaming | **done** | Phase 3: `LRen.invoke_ren`, `invoke_ren_L5E`, `LRen.stepInv_ren`, `stepInv_ren_L5E`. Phase 4: `LRen.metaCommitP_ren`, `LRen.reachable_ren`, `metaCommitP_ren_L5E`, `reachable_ren_L5E` (Reach). **Phase 5: invocation set-extensionality** (C-4.12 `Dependence.invoke_setext` / C-4.13 `DepE` form, `ResEquiv`): `LSet.invoke_setext` (any logic with `LSet`), `invoke_setext_L5E` (L₅/E₅, every `H`, no hypothesis), MC-T2b(c) `same_state_same_result_L5E` (SetExt) |
 | RC-12 | Response guarantees MC-T28 | open | |
-| RC-13 | FS-8 invariants | open | |
-| RC-14 | FS-9.1 frame | open | |
-| RC-15 | FS-9.2 outcome dependence | open | |
-| RC-16 | Foreign verdict dependence | open | `conParams` gives constraints no arguments (definition only) |
-| RC-17 | Permanence, revocation | open | FS-6 copied unchanged into `C5/Core.lean`; not re-proved |
-| RC-18 | Fuel | open | |
+| RC-13 | FS-8 invariants | open | Phase 5 (Perm): only the Inv-META frame halves `invoke_nonuser5`, `meta_user5`; no reachable invariant (`Good`) ported |
+| RC-14 | FS-9.1 frame | **done** | **Phase 5** (SetExt): `LSet.frame`, `LSet.frame_progS` (any logic with `LSet`, any two fact lists agreeing on the user facts of `scope(φ)`), `frame_L5E` (`eval` and every `E₅^u`) |
+| RC-15 | FS-9.2 outcome dependence | **done** | **Phase 5** (SetExt): hypotheses (a)–(g) `DepHyp5` ((f) over every Ident in `Rel` argument tuples and witnesses, `argIdents`); `LSet.outcome_dependence` (generic: `LabelEquiv5`, `Δ⁻`, `Δ⁺`, step-9 cost/verdict/fuel of every guard of `𝒢_W`, step-5 guard costs); `outcome_dependence_L5E` adds every `E₅^u` charge of each step-5 guard and each query of `N`, `Dl`, `In`, `Out`. Step lemmas `DepHyp05.*` (`tb`, `ff`, `Tset`, `P12`, `del`, `ins`, `dm`, `dp`, `Hset`, `I`, `trigS`, `guard`, `hits`, `BV`, `outs`) |
+| RC-16 | Foreign verdict dependence | partial | **Phase 5** (Fuel): state-local MC-T8′(b): `foreign_verdict_dependence5` (any logic with `LSet`), `foreign_verdict_dependence_L5E` — given Inv-CONSENT's conclusion for the guard (`scope(κ) ⊆ H_g`). Open: Inv-CONSENT on C-5 reachable states (RC-13), exposure bound, `fuel_g + 1` classification |
+| RC-17 | Permanence, revocation | partial | **Phase 5** (Perm), every logic, every state: FS-3 permanence `perm_op5`, `perm_grant_irrev5`, `steps_perm_op5`, `steps_perm_grant_irrev5`; MC-T7 revocation `sovereignty5`. Open: MC-T3 `inv_frozen`, `frozen_writer_set_fixed` (need FS-8 reachable invariants, RC-13) |
+| RC-18 | Fuel | **done** | **Phase 5** (Fuel): Inv-CON / MC-T14′(b) `fuel_respected5`, `fuel_respected_L5E`; MC-T14′(d) fuel invariance under minting `fuel_mint_invariant_L5E` (via `mintRenaming_L5E`; `vetoB_live5`, `invoke_veto_live5`); also MC-T14′(c) `fuel_exhaustion5`, `fuel_exhaustion_L5E` |
 | RC-19 | Th-NV | open | |
-| RC-20 | Th-G over domains; NO-1; NO-2; non-vacuity | partial | NO-1: `inC_ren`, `inArgs_ren`. NO-2 (domain closure): `d1_equivariant`. **G1b observer half at the observer level**: `g1b_observer` (ObsGen), for any two states with `RowsRel π`, with set-form arguments (`observe_generic`). Phase 3: invocation steps commute with π (`stepInv_ren_L5E`). **Phase 4: reachability of π·σ** (`reachable_ren_L5E`). Open: [was: needs the meta-commit half of RC-11, now done] the accommodation bookkeeping (`AccKE`, `KFix`, `instantiateL`), non-vacuity |
+| RC-20 | Th-G over domains; NO-1; NO-2; non-vacuity | partial | NO-1: `inC_ren`, `inArgs_ren`. NO-2 (domain closure): `d1_equivariant`. **G1b observer half at the observer level**: `g1b_observer` (ObsGen), for any two states with `RowsRel π`, with set-form arguments (`observe_generic`). Phase 3: invocation steps commute with π (`stepInv_ren_L5E`). **Phase 4: reachability of π·σ** (`reachable_ren_L5E`). **Phase 5** (ThG): FS-14 bookkeeping on C-5's machine, generic over `LRen` + `MetaOK`: `Commit5`, `Alloc5`, `runC5`, `runScript5`, `instantiate5`, `KReach5`, `Conj5`, `Tmpl5`, `KFix5`, `A4_5`, `AccObs5`; closure lemmas `LRen.runC5_conj`, `LRen.runScript5_conj`, `LRen.kreach5_conj`; **Th-G observer half (MC-T10b raw form)** `thG_obs5`, `thG_obs5_L5E`. Open: closure of FS-0's allocator class under conjugation (hypothesis `Conj5`/`hA'`, C-4.12 `admE_conj`), operation half `thG_op_okEE`, the G1b clean form (`thG_obs_cleanE`, needs A1), A0–A3/A5/T1/T2, non-vacuity (`thG_kv_nonvacuousE`) |
 | RC-21 | G1b′ | open | |
 | RC-22 | Cost teeth | open | |
 | RC-23 | Four visible accommodations | open | |
@@ -168,8 +198,8 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | RC-36 | E-Alloc | open | `litsI` includes Idents in `Rel` tuples (definition) |
 | RC-37 | MC-T16 / G1c truth | open | |
 
-**Counts (phase 4): done 6 (RC-2, RC-3, RC-4, RC-6, RC-8, RC-10), partial 2 (RC-11, RC-20), open 29.**
-(Phase 3: 4 / 3 / 30; phase 2: 1 / 4 / 32; phase 1: 1 / 2 / 34.) NO-13 done in phase 4.
+**Counts (phase 5): done 10 (RC-2, RC-3, RC-4, RC-6, RC-8, RC-10, RC-11, RC-14, RC-15, RC-18), partial 3 (RC-16, RC-17, RC-20), open 24.**
+(Phase 4: 6 / 2 / 29; phase 3: 4 / 3 / 30; phase 2: 1 / 4 / 32; phase 1: 1 / 2 / 34.) NO-13 done in phase 4.
 
 ### New obligations (C-5.4 §3.5) and FT
 
@@ -285,3 +315,24 @@ invoke-level conservativity over L0E (with E₅, no hypothesis), E₅ conservati
     `stateC` (phase 4, observation).** `Emb.MetaOK` lists them; for L0E all hold by definition
     (`metaOK_L0E`), with C-4.12 atom signatures read as C-5 `ASrt.atom` signatures. No
     hypothesis remains in `reachable_up_L0E5`.
+20. **FS-9.2 (f) and `Rel` arguments (phase 5, observation).** Hypothesis (f) is modelled as
+    agreement of `Alloc` on `argIdents args w`, which includes every Ident inside a `Rel` argument
+    tuple and every witness Ident; with that reading `outcome_dependence_L5E` needs nothing else.
+    Set-extensionality is proved for set-equal **states**; the two invocations take the same `args`
+    list. Arguments that are equal only as sets (a `Rel` value listed in another order) are read as
+    sets by evaluation (`PRelS`), but `wellShaped`/`argCells` on such pairs are not stated here.
+21. **FS-11.1 slots in the C-5 bookkeeping (phase 5).** `ThG.lean` models a script commit as a
+    function of `θ` (the Idents minted by earlier commits) instead of C-4.12's slot table; `KFix5`
+    then asks each script commit to commute with π on `θ`. This is the semantic content of C-4.12's
+    `slotsOK`/`instS`; the spec should confirm FS-11.1 is unchanged by C-5 (no slot inside a `Rel`
+    argument value is mentioned anywhere in Δ).
+22. **Conjugate allocators (phase 5).** Th-G's observer half needs FS-0's allocator class closed
+    under conjugation by π. In the generic C-5 setting (`LRen` only, π injective, not onto) the
+    conjugate is not definable without a left inverse on states and logic syntax; for a
+    permutation π it is. `thG_obs5` takes the conjugate's membership (`hA'`, `Conj5`) as a
+    hypothesis; C-4.12 proved it (`admE_conj`). G1b quantifies over permutations, so nothing in
+    the spec needs changing; the obligation is a Lean one.
+23. **MC-T8′(b) reads reachability only through Inv-CONSENT (phase 5, observation).** The C-5
+    proof (`foreign_verdict_dependence5`) needs only `scope(κ) ⊆ H_g` for the guard; constraints get
+    `π̄_c` with no arguments (Δ4), so `Rel` arguments cannot enter. The reachable form is reduced to
+    Inv-CONSENT (RC-13).
