@@ -2,9 +2,9 @@ import Quintessence.C5.Values
 import Quintessence.C48.TC
 
 /-!
-# C-5.2 Δ2, Δ9: the logic L₅ — syntax, R-DOM and satisfaction (phase 1)
+# C-5.4 Δ2, Δ9: the logic L₅ — syntax, R-DOM and satisfaction (phase 1)
 
-Status: **Definitions.** Spec: `foundations/candidates/C-5.2.md` Δ1, Δ2 (FS-4.1–FS-4.3:
+Status: **Definitions.** Spec: `foundations/candidates/C-5.4.md` (C-5.4's Δ numbering is C-5.2's and C-5.3's; M-2) Δ1, Δ2 (FS-4.1–FS-4.3:
 `ARG_i`, parameter tuple, `mvals`), Δ8 (new terms), Δ9 (aggregate let, Fix 51, Fix 52,
 Fix 56, E-8), and the query let prefix.
 
@@ -55,7 +55,7 @@ inductive AVal where
 
 /-! ## Δ2, Δ8, Δ9: syntax -/
 
-/-- FS-4.2 terms, C-5.2: C-4.12's plus `t · t′`, `t ++ t′`, `ser(t)`, `H(t)`. -/
+/-- FS-4.2 terms, C-5.4 (since C-5.2): C-4.12's plus `t · t′`, `t ++ t′`, `ser(t)`, `H(t)`. -/
 inductive Term where
   | var (x : Nat)
   | const (v : Val)
@@ -71,7 +71,7 @@ inductive Term where
   | hash (a : Term)
   deriving DecidableEq, Repr
 
-/-- FS-4.2 formulas, C-5.2: C-4.12's plus `ARG_i(t̄)` and the aggregate lets. -/
+/-- FS-4.2 formulas, C-5.4 (since C-5.2): C-4.12's plus `ARG_i(t̄)` and the aggregate lets. -/
 inductive Formula where
   | rel (r : Ref) (ts : List Term)
   | wit (j : Nat) (ts : List Term)

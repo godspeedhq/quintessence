@@ -4,7 +4,7 @@ import Quintessence.C5.Core
 # A concrete C-5 run: `Seq(Str)` argument, LET-CAT with `++`, a separate shape guard (E-7)
 
 Status: **Machine-checked** by kernel evaluation (`rfl`), for the stand-in hash
-`Hs v := (v ++ 0³²).take 32` and zero formula cost (E₅ not ported). Spec: C-5.2 Δ4, Δ5 (M-in,
+`Hs v := (v ++ 0³²).take 32` and zero formula cost (E₅ not ported). Spec: C-5.4 Δ4, Δ5 (M-in,
 domain guards), Δ9 (let prefix, LET-CAT), §3.5 E-7.
 
 The run:

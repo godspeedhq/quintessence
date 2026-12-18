@@ -4,8 +4,8 @@ import Quintessence.C5.Core
 /-!
 # Invoke-level conservativity: C-5's `invoke` embeds C-4.12's (L0E) machine
 
-Status: **Machine-checked** (phase 2), with the cost of the L₅ instance as a hypothesis (E₅ is
-not ported; see `RECHECK.md`). Spec: C-5.3 Δ0–Δ4 (FS-7 with `Rel` arguments), §3.1(a)
+Status: **Machine-checked** (phase 2), with the cost of the L₅ instance as a hypothesis (discharged by E₅ in
+`Cost5.invoke_up_L0E5`; meta-commits: `MetaUp.lean`). Spec: C-5.4 Δ0–Δ4 (FS-7 with `Rel` arguments), §3.1(a)
 ("for atom-only templates the left-hand sides do not change").
 
 C-5's core (`C5.Core`) is `C43.Core` copied clause by clause with `Rel` arguments. Here:

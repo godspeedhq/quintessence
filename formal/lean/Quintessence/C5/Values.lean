@@ -1,10 +1,10 @@
 import Quintessence.C43.Logic
 
 /-!
-# C-5.2 Δ8 / FS-1.3: the value algebra Β₅(H), and Fix 61's order `≤_val`
+# C-5.4 Δ8 / FS-1.3: the value algebra Β₅(H), and Fix 61's order `≤_val`
 
 Status: **Definitions + machine-checked lemmas** (phase 1 of the C-5 machine model).
-Spec: `foundations/candidates/C-5.2.md` (draft 3), Δ1 (FS-1.1 last bullet), Δ8 (FS-1.3),
+Spec: `foundations/candidates/C-5.4.md` (draft 5) (C-5.4's Δ numbering is C-5.2's and C-5.3's; M-2), Δ1 (FS-1.1 last bullet), Δ8 (FS-1.3),
 Δ7 / Fix 61 (`≤_val`).
 
 Values are C-4.12's `C43.Val` unchanged (no new sort: `·`, `++`, `ser`, `H` produce `Int`

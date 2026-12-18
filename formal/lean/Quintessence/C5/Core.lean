@@ -2,10 +2,10 @@ import Quintessence.C5.MIn
 
 /-!
 # The C-5 machine, phase 1: FS-2/FS-3 state, FS-6 meta-operations, FS-7 invocation with
-`Rel` arguments (C-5.2 Δ0, Δ3, Δ4)
+`Rel` arguments (C-5.4 Δ0, Δ3, Δ4)
 
 Status: **Definitions.** This file is `C43/Core.lean` (Model-C4.3, the core that the L0E
-machine instantiates) copied clause by clause, with these C-5.2 changes and **no other**:
+machine instantiates) copied clause by clause, with these C-5.4 changes (introduced by C-5.2, unchanged since) and **no other**:
 
 * `Code.Asig : List ASrt` (Δ3 FS-5.1: storable sorts and `Rel(s̄)`); FS-5.2 item 6
   (`asrtOK`): every element is an argument sort, every component sort of a `Rel` element
@@ -25,7 +25,8 @@ Domain guards (Δ5 "Use", E-7) need no core rule: a domain guard is one element 
 program's guard list `G`, evaluated alone (`firstFail`). `C5/Run.lean` checks the E-7
 distinction on concrete formulas.
 
-The cost of a formula is a **field** of `Logic5`: E₅ (Δ10) is not ported in this phase.
+The cost of a formula is a **field** of `Logic5`. (Phase 1 note, now historical: E₅ (Δ10) was
+ported in phase 2, `Cost5.lean`, and is plugged in as `L5 H (cost5 H)`.)
 -/
 
 set_option linter.unusedSectionVars false

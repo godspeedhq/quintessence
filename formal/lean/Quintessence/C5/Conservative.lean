@@ -4,7 +4,7 @@ import Quintessence.C412.Cost
 /-!
 # Conservativity: L₅ evaluation restricted to C-4.12's syntax is L0E's evaluation
 
-Status: **Machine-checked** (phase 1). Spec: C-5.2 Δ12 FS-4.6 ("Clause (ii) holds for every
+Status: **Machine-checked** (phase 1). Spec: C-5.4 Δ12 FS-4.6 ("Clause (ii) holds for every
 L₀ formula [IA]") and §3.1(l).
 
 `Term.up`, `Formula.up`, `Query.up` embed C-4.12's syntax (`C43.Term/Formula/Query`, the

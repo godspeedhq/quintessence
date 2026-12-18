@@ -1,9 +1,9 @@
 import Quintessence.C5.InvokeUp
 
 /-!
-# E₅: the FS-12.7 cost function for L₅ (C-5.3 Δ10), and its conservativity over E₀ (L0E)
+# E₅: the FS-12.7 cost function for L₅ (C-5.4 Δ10), and its conservativity over E₀ (L0E)
 
-Status: **Definitions + machine-checked conservativity** (phase 2). Spec: C-5.3 Δ10 (term-cost
+Status: **Definitions + machine-checked conservativity** (phase 2). Spec: C-5.4 Δ10 (term-cost
 items, rows (LET-Σ), (LET-CAT), Fix 53–56), Δ8 (`hc_u`, Fix 54), Δ7 (FS-12.6 `obs_H`, FS-12.9
 input allowance), RECHECK RC-6, RC-7, RC-32 (definitions only here).
 

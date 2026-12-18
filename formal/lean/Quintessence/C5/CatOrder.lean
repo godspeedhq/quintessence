@@ -2,12 +2,12 @@ import Quintessence.C5.L5
 import Quintessence.C43.LogicInv
 
 /-!
-# C-5.3 Δ9 / Fix 52: CAT and LET-Σ do not depend on the enumeration order (RC-4, spec issue 4)
+# C-5.4 Δ9 / Fix 52: CAT and LET-Σ do not depend on the enumeration order (RC-4, spec issue 4)
 
-Status: **Machine-checked** (phase 2). Spec: `foundations/candidates/C-5.3.md` (draft 4), Δ9
+Status: **Machine-checked** (phase 2). Spec: `foundations/candidates/C-5.4.md` (draft 5) (C-5.4's Δ numbering is C-5.2's and C-5.3's; M-2), Δ9
 "`[y := CAT_{x̄; k}[u : φ]] ψ`" and "`[y := Σ_{x̄}[u : φ]] ψ`", FS-1.3 `<`, Fix 61 `≤_val`.
 
-**Result: CAT is order-independent as written.** C-5.3 defines LET-CAT's value from the
+**Result: CAT is order-independent as written.** C-5.4 (as C-5.3) defines LET-CAT's value from the
 **set** `P` of (key, piece) pairs: `⊥` on a `⊥`/ill-sorted key or piece, on keys of two sorts,
 or on two distinct pairs of `P` with equal keys; otherwise the pieces of `P` in increasing
 key order under FS-1.3's `<`. The model (`L5.catAgg`) computes this from a **list** of
@@ -32,7 +32,7 @@ generated pairs, deduplicates it, and sorts it by insertion (`sortByKey`). Here:
   are **necessary** for order-independence: without them, insertion sort gives different
   strings on the two enumerations of the same two-element set.
 
-So RC-4's CAT obligation holds under the C-5.3 definition, and spec issue 4 is settled in the
+So RC-4's CAT obligation holds under the C-5.4 (= C-5.3) definition, and spec issue 4 is settled in the
 positive (the spec should still *state* the lemma, since its proof uses the one-sort clause).
 -/
 

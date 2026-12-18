@@ -1,18 +1,23 @@
-# C-5 RECHECK status (Lean, phases 1–3), tracked against `C-5.4.md` (draft 5)
+# C-5 RECHECK status (Lean, phases 1–4), tracked against `C-5.4.md` (draft 5)
 
 **Phase 3 (2026-12-18), §1.0M M-1 and M-3.** The tracking target is now
 **`foundations/candidates/C-5.4.md`** (§3.3 RC-1..RC-37, §3.5 NO-1..NO-14, §3.6 freeze list). Per
 C-5.4 §1.0L, spec issues 1–12 below are resolved normatively (11 need no model change; issue 2
-needed M-1, now done). Module docstrings of phases 1–2 still cite C-5.2/C-5.3 Δ numbers (M-2,
-editorial, not done). Phase-3 changes: the let-variable test of 𝓛0 (NO-14) in `Core.lean`;
+needed M-1, now done). Module docstrings now cite C-5.4 (M-2, done in phase 4; C-5.4 keeps
+C-5.2/C-5.3's Δ numbering). Phase-3 changes: the let-variable test of 𝓛0 (NO-14) in `Core.lean`;
 new modules `WF.lean`, `Cost5Gen.lean`, `InvokeEq.lean`. **No evaluator, E₅ row, FS-7, M-in or
 `WF_T` definition changed**; every module downstream of `Core` was rebuilt and re-checked
 (the concrete run `Run.lean` still reduces by `rfl` with the new test inside `codeOK`).
 
 
+**Phase 4 (2026-12-18).** New modules `Reach.lean` (meta-commit equivariance, reachability under
+renaming), `Mint.lean` (RC-10 mint renaming), `Anti5.lean` (E₅ antitone in `u`), `MetaUp.lean`
+(NO-13 / M-4 meta-commit conservativity over L0E). Old modules: docstrings only (M-2); every C5
+module was re-checked and rebuilt one at a time. **No definition changed.**
+
 Spec: written against `foundations/candidates/C-5.2.md` (draft 3), §3.3 RC-1..RC-37; now
 tracked against **`C-5.3.md` (draft 4)**, which per the coordinator leaves L₅, Β₅, E₅, FS-7,
-M-in and WF_T unchanged. Module docstrings still cite C-5.2 section numbers (Δ…).
+M-in and WF_T unchanged. (Phase 4: module docstrings now cite C-5.4, M-2.)
 
 ### Impact of C-5.3 on these definitions
 
@@ -58,7 +63,13 @@ machine-checked, the rest open; **open** = not ported (definitions may exist).
 | `C5/WF.lean` | **phase 3.** NO-14: no-shadowing, query let prefix, concrete accept/reject instances | 300 (4 s) |
 | `C5/Cost5Gen.lean` | **phase 3.** E₅ renaming invariance, locality, set-extensionality (RC-2/3/4/6 cost halves) | 308 (5 s) |
 | `C5/InvokeEq.lean` | **phase 3.** RC-11 invocation half: `invoke` equivariance, generic logic + L₅/E₅ instance | 358 (5 s) |
-| `C5/Axioms.lean` | `#print axioms` (phases 1–3; 63 names) | 262 (2 s) |
+| `C5/Axioms.lean` (phase 3) | `#print axioms` (phases 1–3; 63 names) | 262 (2 s) |
+| `C5/Reach.lean` | **phase 4.** RC-11: meta-commit equivariance (FS-6, M-commit with placeholders), steps, reachability of π·σ; L₅/E₅ instance | 351 (7 s) |
+| `C5/Mint.lean` | **phase 4.** RC-10: mint renaming for `invoke` and meta-commits | 291 (4 s) |
+| `C5/Anti5.lean` | **phase 4.** RC-6 residue: E₅ non-increasing in `u` | 279 (3 s) |
+| `C5/MetaUp.lean` | **phase 4.** NO-13 / M-4: meta-commit, step and reachability conservativity over L0E | 358 (6 s) |
+| all other C5 modules (phase 4 re-check after M-2 docstrings) | unchanged code; peaks 252–358 | ≤ 358 (2–9 s) |
+| `C5/Axioms.lean` | `#print axioms` (phases 1–4; 87 names) | 262 (3 s) |
 
 (*) ObsGen finished within one 1 s watchdog sample; the true peak was not sampled. Peaks are
 from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed. Dependency
@@ -66,6 +77,17 @@ from `scripts/leancheck.ps1` (20 GB cap, 5 GB free-RAM floor); no run was killed
 InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 
 ## Results outside the RC table
+
+### Phase 4 (C-5.4)
+
+| Claim | Lean name | Status |
+|---|---|---|
+| **Meta-commit equivariance** (any logic with `LRen` + `MetaOK`: renaming commutes with `refsQ`, arity, `outSorts`, `progOK`, `cvocab`, `stateC`): MO1–MO10 op by op, `metaCommit`, placeholder resolution, `metaCommitP` | `LRen.applyOp_ren`, `LRen.metaCommit_ren`, `LRen.resolveP_ren`, `LRen.metaCommitP_ren` | done |
+| Steps and **reachability under renaming**: every injective π fixing `genesisIds` maps reachable states to reachable states (π need not be a permutation) | `LRen.step_ren`, `LRen.steps_ren`, `LRen.reachable_ren` | done |
+| L₅/E₅ instance, **no hypothesis** (`metaOK_L5`, `metaOK_L5E`) | `metaCommitP_ren_L5E`, `steps_ren_L5E`, `reachable_ren_L5E` | done |
+| **Mint renaming** (RC-10): if `zf′ = π ∘ zf` and π fixes `alloc`, live Idents and the literal Idents (incl. those in `Rel` args), then `invoke … zf′ = π·(invoke … zf)`; same for meta-commits with mint list `M.map π` | `LRen.mintRenaming`, `LRen.mintRenamingMeta`, `mintRenaming_L5E`, `mintRenamingMeta_L5E` | done |
+| **E₅ antitone in `u`** for `1 ≤ u ≤ u′`; every row; `cost₅ = E₅^{64} ≤ E₅^u` for `1 ≤ u ≤ 64` | `costE5_anti`, `costU5_anti`, `costQU5_anti`, `cost5_le` | done |
+| **Meta-commit conservativity** (NO-13 / M-4): for any `Emb L L′` with `Emb.MetaOK`, C-5's MO1–MO10, `metaCommitP`, steps and reachability on embedded states are C-4.12's; L0E instance with E₅, no hypothesis | `Emb.applyOp_up`, `Emb.metaCommitP_up`, `Emb.step_up_any`, `Emb.reachable_up`, `metaOK_L0E`, `metaCommitP_up_L0E5`, `reachable_up_L0E5` | done |
 
 ### Phase 3 (C-5.4)
 
@@ -113,12 +135,12 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | RC-3 | 𝓛6 locality | **done** | Evaluation half: `locality5`, `query_locality5`, `eval_congr5`. **Cost half (phase 3)**: `cost_locality5`, `costQ_locality5`, `costU5_congr`, `costQU5_congr` |
 | RC-4 | 𝓛6′ set-extensionality (CAT over a set) | **done** | CAT part: `catAgg_setEq` (CatOrder), `set_extensionality5`, `set_extensionalityQ5`. **Cost half (phase 3)**: `cost_setext5`, `costU5_congr`, `costQU5_congr` (relations, `Rel` arguments, witnesses, minted triples as sets; Fix 55's charge via `catCharge_perm`) |
 | RC-5 | 𝓛2 polynomial data complexity | open | [IA] only by spec |
-| RC-6 | E₀ properties | partial | E₅ defined (`Cost5.costE5`), conservative over E₀ (`costE5_up`); `hc_u` antitone (`hc_antitone`). **Phase 3: locality, set-extensionality and renaming invariance of E₅** (`costE5_rel`, `costU5_rel`, `costQU5_rel`, `costU5_congr`, `costQU5_congr`). Open: antitonicity of E₅ in `u` (only `hc_antitone`), determinism/computability are by definition |
+| RC-6 | E₀ properties | **done** | E₅ defined (`Cost5.costE5`), conservative over E₀ (`costE5_up`); `hc_u` antitone (`hc_antitone`). **Phase 3: locality, set-extensionality and renaming invariance of E₅** (`costE5_rel`, `costU5_rel`, `costQU5_rel`, `costU5_congr`, `costQU5_congr`). **Phase 4: antitone in `u`** (`costE5_anti`, `costU5_anti`, `costQU5_anti`, `cost5_le`; needs `u ≥ 1`, spec issue 16). Determinism/computability are by definition (total functions) |
 | RC-7 | FS-12.7 row lemmas | open | rows defined (`costE5`); old rows equal C-4.12's on C-4.12 formulas (`costE5_up`); no row lemmas for the new rows |
 | RC-8 | Evaluator totality / termination; `decide` on concrete runs | done | `evalT`, `evalD`, `eval`, `evalQ` (L5) are total structural definitions with `H` a parameter; let bound to ⊥ by `setE`; concrete runs by `rfl` in `Run.lean` (kernel, ~4 s) |
 | RC-9 | Hyp-E | open | [IA] only |
-| RC-10 | Determinism / mint renaming | open | |
-| RC-11 | Invocation set-ext. and equivariance; reachability under renaming | partial | **Phase 3: step-by-step `invoke` equivariance (exact form)**: `LRen.invoke_ren` (any logic with `LRen`), `invoke_ren_L5E` (L₅ with E₅, every `H`, no hypothesis); invocation steps map: `LRen.stepInv_ren`, `stepInv_ren_L5E`. Open: invocation **set-extensionality** (invoke on set-equal states, C-4.12's `ResEquiv` form), meta-commit equivariance (FS-6; C-4.12 `EquivMeta`), hence **reachability of π·σ** |
+| RC-10 | Determinism / mint renaming | **done** | **Phase 4.** Determinism: `invoke`, `metaCommitP`, `step` are functions (by definition). Mint renaming: `LRen.mintRenaming`, `LRen.mintRenamingMeta`, `mintRenaming_L5E`, `mintRenamingMeta_L5E` (Mint) |
+| RC-11 | Invocation set-ext. and equivariance; reachability under renaming | partial | **Phase 3: step-by-step `invoke` equivariance (exact form)**: `LRen.invoke_ren` (any logic with `LRen`), `invoke_ren_L5E` (L₅ with E₅, every `H`, no hypothesis); invocation steps map: `LRen.stepInv_ren`, `stepInv_ren_L5E`. **Phase 4: meta-commit equivariance and reachability of π·σ**: `LRen.metaCommitP_ren`, `LRen.reachable_ren`, `metaCommitP_ren_L5E`, `reachable_ren_L5E` (Reach). Open: invocation **set-extensionality** (invoke on set-equal states, C-4.12's `ResEquiv` form) (port of C-4.12 `Dependence.invoke_setext` / C-4.13 `DepE`; not attempted) |
 | RC-12 | Response guarantees MC-T28 | open | |
 | RC-13 | FS-8 invariants | open | |
 | RC-14 | FS-9.1 frame | open | |
@@ -127,7 +149,7 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | RC-17 | Permanence, revocation | open | FS-6 copied unchanged into `C5/Core.lean`; not re-proved |
 | RC-18 | Fuel | open | |
 | RC-19 | Th-NV | open | |
-| RC-20 | Th-G over domains; NO-1; NO-2; non-vacuity | partial | NO-1: `inC_ren`, `inArgs_ren`. NO-2 (domain closure): `d1_equivariant`. **G1b observer half at the observer level**: `g1b_observer` (ObsGen), for any two states with `RowsRel π`, with set-form arguments (`observe_generic`). Phase 3: invocation steps commute with π (`stepInv_ren_L5E`). Open: reachability of π·σ (needs the meta-commit half of RC-11), the accommodation bookkeeping (`AccKE`, `KFix`, `instantiateL`), non-vacuity |
+| RC-20 | Th-G over domains; NO-1; NO-2; non-vacuity | partial | NO-1: `inC_ren`, `inArgs_ren`. NO-2 (domain closure): `d1_equivariant`. **G1b observer half at the observer level**: `g1b_observer` (ObsGen), for any two states with `RowsRel π`, with set-form arguments (`observe_generic`). Phase 3: invocation steps commute with π (`stepInv_ren_L5E`). **Phase 4: reachability of π·σ** (`reachable_ren_L5E`). Open: [was: needs the meta-commit half of RC-11, now done] the accommodation bookkeeping (`AccKE`, `KFix`, `instantiateL`), non-vacuity |
 | RC-21 | G1b′ | open | |
 | RC-22 | Cost teeth | open | |
 | RC-23 | Four visible accommodations | open | |
@@ -146,8 +168,8 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | RC-36 | E-Alloc | open | `litsI` includes Idents in `Rel` tuples (definition) |
 | RC-37 | MC-T16 / G1c truth | open | |
 
-**Counts (phase 3): done 4 (RC-2, RC-3, RC-4, RC-8), partial 3 (RC-6, RC-11, RC-20), open 30.**
-(Phase 2: 1 / 4 / 32; phase 1: 1 / 2 / 34.)
+**Counts (phase 4): done 6 (RC-2, RC-3, RC-4, RC-6, RC-8, RC-10), partial 2 (RC-11, RC-20), open 29.**
+(Phase 3: 4 / 3 / 30; phase 2: 1 / 4 / 32; phase 1: 1 / 2 / 34.) NO-13 done in phase 4.
 
 ### New obligations (C-5.4 §3.5) and FT
 
@@ -159,7 +181,7 @@ InvokeUp, Cost5, ObsGen, WF, Cost5Gen, InvokeEq).
 | NO-6 | partial | set-extensionality: `catAgg_setEq`, `catOf_setEq`; E₅ reads `P_a` as a set: `catCharge_perm`; E₅/FS-4.3 agreement on `⊥`-valued lets open |
 | NO-7, NO-8, NO-10 | open | NO-10 necessity only: `e7_alone`, `e7_conj` |
 | NO-9 | partial | `≤_val` total order done; path order and `ret` open |
-| NO-13 | open | meta-commit conservativity (M-4) not attempted |
+| NO-13 | **done** | **Phase 4** (M-4): `Emb.metaCommitP_up`, `Emb.reachable_up`, `metaCommitP_up_L0E5`, `reachable_up_L0E5` (MetaUp) |
 | **NO-14** | **partial** | test: `Formula.letOK` in both `progOK`s (M-1, done); harmlessness: `letOK_noShadow`, `letOK_prefix`, `query_prefix_distinct`, `dropB_self`; every earlier theorem is stated for all formulas, so it holds for well-formed ones. Open: the linear-time bound (with RC-1) |
 | FT | open | faithfulness table (M-5) not started |
 Outside the table, phase 2 adds as done: CAT/LET-Σ order-independence, set-form genericity,
@@ -250,3 +272,16 @@ invoke-level conservativity over L0E (with E₅, no hypothesis), E₅ conservati
     `cost5_generic` (now proved). Any other cost plugged into `L5 H c` must be renaming-invariant
     (`renL5`'s hypothesis `hc`); a cost that reads Ident values would break MC-T2c at step 9 only.
 
+16. **E₅ antitonicity needs `u ≥ 1` (phase 4).** `cells_u(x) = 1 + ⌊x/u⌋` is undefined at `u = 0`
+    (Lean's `x/0 = 0` makes `E₅^0` the smallest cost, so "antitone in `u`" fails between 0 and 1).
+    FS-12.7 should state `u ≥ 1` wherever `E₅^u` is quantified over `u` (`costE5_anti`'s `hu`).
+17. **Reachability under renaming needs only an injective π fixing `Gen` (phase 4, observation).**
+    No surjectivity is used (`reachable_ren_L5E`); the spec's "permutation" may be weakened.
+18. **Mint renaming must fix literal Idents inside `Rel` arguments (phase 4).** RC-10's statement
+    ("ζ′ = π∘ζ with π fixing the pre-state's Idents") needs π also to fix `litsI` (Idents in the
+    argument tuples and witnesses) and, for meta-commits, `litsP` of the ops; otherwise the
+    arguments themselves change. `mintRenaming`'s `hfix` is the exact hypothesis.
+19. **Meta-commit conservativity needs the embedding to preserve `progOK`, `outSorts`, `cvocab`,
+    `stateC` (phase 4, observation).** `Emb.MetaOK` lists them; for L0E all hold by definition
+    (`metaOK_L0E`), with C-4.12 atom signatures read as C-5 `ASrt.atom` signatures. No
+    hypothesis remains in `reachable_up_L0E5`.

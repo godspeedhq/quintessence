@@ -1,9 +1,9 @@
 import Quintessence.C5.Generic
 
 /-!
-# C-5.2 Δ5 / Δ6: M-in's structural input translation `in`, argument types and D1 domains
+# C-5.4 Δ5 / Δ6: M-in's structural input translation `in`, argument types and D1 domains
 
-Status: **Definitions + machine-checked lemmas** (phase 1). Spec: C-5.2 Δ5 (M-in row,
+Status: **Definitions + machine-checked lemmas** (phase 1). Spec: C-5.4 Δ5 (M-in row,
 Fix 48), Δ6 (FS-13 argument types, Ident-equivariant D1 domains), §3.5 NO-1, NO-2.
 
 * `CTy`, `CVal`: FS-13's flat argument types (atom or entity, `Set(c̄)`, `Seq(c̄)`,

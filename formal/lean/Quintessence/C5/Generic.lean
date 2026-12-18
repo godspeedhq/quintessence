@@ -4,9 +4,9 @@ import Quintessence.C43.EquivRen
 import Quintessence.C411.EvalC
 
 /-!
-# 𝓛1 genericity of L₅ evaluation (C-5.2 RC-2, a start on RC-20 / G1b)
+# 𝓛1 genericity of L₅ evaluation (C-5.4 RC-2, a start on RC-20 / G1b)
 
-Status: **Machine-checked** (phase 1). Spec: C-5.2 Δ1 ("no Β₅ operation other than `=`
+Status: **Machine-checked** (phase 1). Spec: C-5.4 Δ1 ("no Β₅ operation other than `=`
 reads an Ident"), §3.1(b), FS-4.4 row 𝓛1, RECHECK RC-2.
 
 For every **injective** renaming π of Idents (constants, head references, `invoked = o`,
@@ -23,7 +23,7 @@ together), and **every `H`**:
 The CAT case uses `catAgg_ren`: CAT's value is `⊥` or a `Str`, and when it is not `⊥` every
 key and piece is an `Int`/`Str`, which π fixes; so CAT reads no Ident.
 
-This is the C-5.2 analogue of `C43.eval_generic` / `C411.evalC_generic` (MC-T10a′), in the
+This is the C-5 analogue of `C43.eval_generic` / `C411.evalC_generic` (MC-T10a′), in the
 **exact** form (`D′ = π·D` as lists, `S′(π·r) = π·S(r)`): the set-extensional form
 (`S′(π·r)` merely set-equal) needs CAT's order-independence (RC-4) and is not proved here.
 -/

@@ -4,8 +4,11 @@ import Quintessence.C5.ObsGen
 import Quintessence.C5.Cost5
 import Quintessence.C5.WF
 import Quintessence.C5.InvokeEq
+import Quintessence.C5.Mint
+import Quintessence.C5.Anti5
+import Quintessence.C5.MetaUp
 
-/-! Axiom audit for the C-5 phase-1, phase-2 and phase-3 key theorems (expected: at most `propext`,
+/-! Axiom audit for the C-5 phase-1 to phase-4 key theorems (expected: at most `propext`,
 `Classical.choice`, `Quot.sound`; no `sorryAx`). -/
 
 open Quintessence.C5
@@ -76,3 +79,28 @@ open Quintessence.C5
 #print axioms Quintessence.C5.LRen.stepInv_ren
 #print axioms Quintessence.C5.invoke_ren_L5E
 #print axioms Quintessence.C5.stepInv_ren_L5E
+#print axioms Quintessence.C5.LRen.applyOp_ren
+#print axioms Quintessence.C5.LRen.metaCommitP_ren
+#print axioms Quintessence.C5.LRen.step_ren
+#print axioms Quintessence.C5.LRen.steps_ren
+#print axioms Quintessence.C5.LRen.reachable_ren
+#print axioms Quintessence.C5.metaOK_L5
+#print axioms Quintessence.C5.metaCommitP_ren_L5E
+#print axioms Quintessence.C5.steps_ren_L5E
+#print axioms Quintessence.C5.reachable_ren_L5E
+#print axioms Quintessence.C5.LRen.mintRenaming
+#print axioms Quintessence.C5.LRen.mintRenamingMeta
+#print axioms Quintessence.C5.mintRenaming_L5E
+#print axioms Quintessence.C5.mintRenamingMeta_L5E
+#print axioms Quintessence.C5.costE5_anti
+#print axioms Quintessence.C5.costU5_anti
+#print axioms Quintessence.C5.costQU5_anti
+#print axioms Quintessence.C5.cost5_le
+#print axioms Quintessence.C5.Emb.codeOK_up
+#print axioms Quintessence.C5.Emb.applyOp_up
+#print axioms Quintessence.C5.Emb.metaCommitP_up
+#print axioms Quintessence.C5.Emb.step_up_any
+#print axioms Quintessence.C5.Emb.reachable_up
+#print axioms Quintessence.C5.metaOK_L0E
+#print axioms Quintessence.C5.metaCommitP_up_L0E5
+#print axioms Quintessence.C5.reachable_up_L0E5

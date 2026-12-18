@@ -5,7 +5,7 @@ import Quintessence.C5.Core
 # Th-G, observer half (G1b), at the observer level of the C-5 machine (RC-20, partial)
 
 Status: **Machine-checked** for what is stated; **the reachability half is open** (see below).
-Spec: C-5.3 Δ5 (M-obs: `π̄ := (in(arg), ∅, ∅, p₀, ⊥)`), Δ6 (argument domains), Δ13 (G1b over
+Spec: C-5.4 Δ5 (M-obs: `π̄ := (in(arg), ∅, ∅, p₀, ⊥)`), Δ6 (argument domains), Δ13 (G1b over
 domains), §3.5 NO-1, NO-2; RECHECK RC-20.
 
 FS-15 G1b says: on a reachable state σ, for a renaming π fixing `Γ`'s Idents, the observer

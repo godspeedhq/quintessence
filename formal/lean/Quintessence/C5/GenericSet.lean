@@ -4,7 +4,7 @@ import Quintessence.C5.CatOrder
 /-!
 # Set-form Ident-genericity and set-extensionality of L₅ evaluation (RC-2, RC-4, RC-20 core)
 
-Status: **Machine-checked** (phase 2). Spec: C-5.3 (draft 4) Δ1, Δ2, Δ9; FS-4.4 rows 𝓛1 and
+Status: **Machine-checked** (phase 2). Spec: C-5.4 Δ1, Δ2, Δ9; FS-4.4 rows 𝓛1 and
 𝓛6′; RECHECK RC-2, RC-4, RC-20.
 
 Phase 1 (`C5.Generic`) proved genericity only in the **exact** form `D′ = D.map π` as lists
