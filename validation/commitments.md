@@ -26,8 +26,11 @@ labelled graph.
 | Candidate | Freeze commit | Tag | SHA-256 of frozen spec | Date | Gate |
 |---|---|---|---|---|---|
 | C-4.12 v1 (`foundations/frozen/C-4.12-v1/`) | `3b97afc17ca7284ece465a72b5623ca7936be6f0` | `freeze/C-4.12-v1` (annotated; pushed to origin 2026-12-11) | `41f8f085e1d68535cfabb55ffce9928ce5f23dcf6c87c6134b5e3b2d82ff743f` | 2026-12-11 | R11 + V-12; `check_table.py --strict` |
+| C-5.6 v1 (`foundations/frozen/C-5.6-v1/`) | `045c877d23ce82efc9d4bcc182ae54b81bbb2d07` | `freeze/C-5.6-v1` (annotated; pushed to origin 2026-12-18) | `31b3bc1dbf31c5469e6988971f206816d9eb39201569376019a20e3351cad72a` (of the committed blob, LF endings) | 2026-12-18 | R15 + V16 + V17 + V18; freeze conditions C1-C3 (C-5.6 section 3.7) |
 
 All four sealed sets were re-hashed immediately before this freeze and matched
 the commitments above. Their contents had not been read.
 
 The v3 sets were sealed on 2026-12-14, **before** any design work on a revision of C-4.12 (see F-027). They are intended as the independent validation sets for the next frozen candidate. The orchestrator verified each hash from the file without reading its contents. The v1 and v2 sets are disclosed: see `validation/disclosed/` and `validation/regression/`.
+
+Both v3 sets were re-hashed immediately before the C-5.6 freeze (2026-12-18) and matched the commitments above. Their contents had not been read.
