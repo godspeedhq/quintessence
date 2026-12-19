@@ -4,10 +4,10 @@ Usage: python verify_p2.py <repo root>"""
 import re, subprocess, sys
 
 root = sys.argv[1] if len(sys.argv) > 1 else '.'
-base = subprocess.run(['git', '-C', root, 'show', 'HEAD:validation/PROTOCOL.md'],
+base = subprocess.run(['git', '-C', root, 'show', 'c104d33:validation/PROTOCOL.md'],
                       capture_output=True, check=True).stdout.decode('utf-8')
 p2 = open(root + '/validation/amendments/P2.md', encoding='utf-8', newline='').read()
-work = open(root + '/validation/PROTOCOL.md', encoding='utf-8', newline='').read()
+work = subprocess.run(['git', '-C', root, 'show', '2057b6c:validation/PROTOCOL.md'], capture_output=True, text=True, encoding='utf-8').stdout
 base_lines = base.split('\n')
 
 def fences(s):

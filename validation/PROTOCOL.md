@@ -6,6 +6,11 @@ grading rules (2026-12-18), by C6-G1 (2026-12-19) and by amendment P2
 items apply to challenge sets sealed after its adoption, its Stage C items
 to freezes after its adoption, and its Stage D rules from round 5 onward.
 It does not regrade rounds 1–4.
+Amended by P3 (2026-12-19, `validation/amendments/P3.md`): the A0–A6 checker
+precondition is read strictly and falls short; under the Stage C amendment route
+the C-7.1 freeze proceeds, and no round-5 case may be graded "Accommodated
+(machine-checked)" (P3-3, with the P3-2 shortfall repeated wherever round-5
+results are reported).
 
 The aim is **out-of-sample** evidence. A candidate foundation should be tested
 against structures that took no part in its design. This protocol lays out how
