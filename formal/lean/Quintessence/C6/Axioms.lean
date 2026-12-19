@@ -12,6 +12,9 @@ import Quintessence.C6.PTrD6
 import Quintessence.C6.PD8_6
 import Quintessence.C6.PRedo6
 import Quintessence.C6.PInst6
+import Quintessence.C6.PTime6Inv
+import Quintessence.C6.PInstD6
+import Quintessence.C6.NcTau6
 
 /-!
 # C-6.2: axioms of the main M6-1, M6-2, M6-3, M6-5, M6-6 and M6-7 theorems
@@ -177,3 +180,16 @@ The `C6/NotInScope/` files (draft 1's `iser` and `MIN`/`MAX`) are deliberately n
 -- (vi) delayed backend
 #print axioms Quintessence.C6.P.redoGroup6_contract
 #print axioms Quintessence.C6.P.redoGroup6_correct
+-- (ii) D2′ for delayed components under strict binding (Fix 106); SF-1
+#print axioms Quintessence.C6.P.tinvT_step
+#print axioms Quintessence.C6.P.release_delayed6
+#print axioms Quintessence.C6.P.closed_binding_fails6
+-- F-87: cow / redo lifted to `DMech`
+#print axioms Quintessence.C6.P.prefixAtomic_none6
+#print axioms Quintessence.C6.P.cowD6_correct
+#print axioms Quintessence.C6.P.redoD6_correct
+#print axioms Quintessence.C6.P.trace_reachable_cow6
+#print axioms Quintessence.C6.P.trace_reachable_redo6
+-- F-86: A2's τ-clause
+#print axioms Quintessence.C6.Coop.rz_tau6
+#print axioms Quintessence.C6.Coop.kmap_grade_nc6_tau

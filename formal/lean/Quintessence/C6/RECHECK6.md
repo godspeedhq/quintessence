@@ -45,7 +45,11 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 | `PD8_6.lean` | M6-6, C6-P(iii) | allocator model with a power-durable reservation record; **`persist_no_reABA_res6`** (D8′ with Fix 103 ⇒ an Ident revealed by containment or by naming is never re-minted), **`reABA_without_res6`** (concrete trace without the guard) | 0 errors, 246 MB |
 | `PRedo6.lean` | M6-6, C6-P(vi) | `redoGroup6` (header + generation-tagged records; delayed commit = one block write; durable commit/repair = new header + flush); **`redoGroup6_contract`** (C-4.12 `Correct` under `HonestFlush` ∧ `CrashSubset`), **`redoGroup6_correct`** (SC-1m) | 0 errors, 303 MB |
 | `PInst6.lean` | M6-6, C6-P(iv)/(v) | **`persist_safe6`** (MC-T26(a) on Core6), **`persist_cow_instance6`**, **`persist_redo_instance6`** (durable classes), **`trace_reachable6`** (MC-T26(a) on `TraceC6`) | 0 errors, 282 MB |
-| `Axioms.lean` | M6-8 | `#print axioms` of the theorems above (108 lines + 29 M6-6 theorems; all within `[propext, Classical.choice, Quot.sound]`) | 0 errors, 292 MB |
+| `PTime6.lean` | M6-6, C6-P(ii) | timed index-level refinement of `TraceC6`: clock, flush in flight, FA-8 and SC-10 as `tick` guards, minimum delay `λ ≤ δ` at release, recoveries as in `rec_index`; `Gr`, `TC`, `TEv`, `TEnabled`, `tstep`, `TRun`, `TLive`, `Covered`; `live_app`, `live_trec`, `fresh_step`, `tbase_step` | 0 errors, 229 MB |
+| `PTime6Inv.lean` | M6-6, C6-P(ii) | `OW`, `OP`, `TInvT`; `tinvT_step`, `tinvT_run`; **`release_delayed6`** (D2′ for delayed and durable components, both kinds, strict binding, Fix 106); **`closed_binding_fails6`** (SF-1: closed binding fails for a compliant run) | 0 errors, 249 MB |
+| `PInstD6.lean` | M6-6, F-87 | `enc6`/`dec6` (index as one more block), `cowD6`, `redoD6` (`DMech`, empty `progD`), `prefixAtomic_none6`; **`cowD6_correct`**, **`redoD6_correct`**; **`trace_reachable_cow6`**, **`trace_reachable_redo6`** (MC-T26(a) on `TraceC6`, Core6, all classes durable) | 0 errors, 295 MB |
+| `NcTau6.lean` | C6-K3, F-86 | **`RzTau6`** (A2's τ-clause as a hypothesis on nc templates); **`rz_tau6`** (`KMapNc6` satisfies it on every `S_KV` step, `o₁ ≠ o₂`); **`kmap_grade_nc6_tau`** (`kmap_grade_nc6` with the τ-clause in its conclusion) | 0 errors, 292 MB |
+| `Axioms.lean` | M6-8 | `#print axioms` of the theorems above (108 lines + 29 M6-6 theorems + 11 C-6.6-phase theorems; all within `[propext, Classical.choice, Quot.sound]`) | 0 errors, 294 MB |
 | `NotInScope/Iser6.lean` | — | **not in C-6.2 scope** (draft 1 Δ-A2): `iserV`, `leb_prefix`, `serIser_prefix`, `ser_ne_iser`, `iserV_inj`, `codes_unique` | 0 errors, 236 MB |
 | `NotInScope/Ext6.lean` | — | **not in C-6.2 scope** (draft 1 Δ-K5): `extAgg`, `extAgg_spec`, `extAgg_setEq` (draft 1's `minOf_setEq`), `extAgg_identPrin` | 0 errors, 244 MB |
 
@@ -111,12 +115,12 @@ C6-K3 (+): `C6.NcQS6` (352 MB), `C6.NcKMap6` (357 MB), `C6.NcInv6` (282 MB), `C6
   requires `iss = buf = []`), implementation-owned `err`/crash outcomes (`recover`). Fix 102 is
   modelled by omission: maintenance writes touch only data `M.recover` does not read (the D8′ record,
   `PD8_6`), so they do not appear in `TraceC6`'s image. **Not formalised:** D2′ for delayed-class
-  components via SC-10 (grace deadlines; see spec finding SF-1).
+  components via SC-10 (grace deadlines; see spec finding SF-1). **C-6.6 update:** done under Fix 106 in the timed refinement `PTime6`/`PTime6Inv` (`release_delayed6`); SF-1 is `closed_binding_fails6`.
 * (iii) D8′: `persist_no_reABA_res6` at the Ident-set level (allocator model, not linked to `tsys5`'s
   `Alloc`); necessity `reABA_without_res6`.
 * (iv) MC-T26(a): `persist_safe6`, `trace_reachable6`.
-* (v) `persist_cow_instance6`, `persist_redo_instance6` (C-4.12 `SysReach` instances; not lifted to
-  `DMech`'s indexed states).
+* (v) `persist_cow_instance6`, `persist_redo_instance6` (C-4.12 `SysReach` instances); lifted to
+  `DMech` in `PInstD6` (F-87: `cowD6_correct`, `redoD6_correct`, `trace_reachable_cow6/redo6`).
 * (vi) `redoGroup6_correct` (+ `redoGroup6_contract`).
 
 Spec findings: **SF-1** (SC-10 + FA-8 with a closed deadline does not give D2′ at the boundary
@@ -126,3 +130,6 @@ Spec findings: **SF-1** (SC-10 + FA-8 with a closed deadline does not give D2′
 M6-6 single-module builds (under the lock): `C6.PFs6` (237 MB), `C6.PSC1m6` (235 MB), `C6.PTr6` (235 MB),
 `C6.PTr6Inv` (308 MB), `C6.PRed6` (228 MB), `C6.PNs6` (247 MB), `C6.PTrD6` (235 MB), `C6.PD8_6` (233 MB),
 `C6.PRedo6` (327 MB), `C6.PInst6` (206 MB).
+
+C-6.6 phase single-module builds (under the lock): `C6.PTime6` (234 MB), `C6.PTime6Inv` (235 MB), `C6.PInstD6` (226 MB),
+`C6.NcTau6` (283 MB). F-79 (D8′ linked to `tsys5`'s `Alloc`) is not done: it needs an implementation allocator inside `TraceC6`.
