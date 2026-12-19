@@ -2,7 +2,7 @@
 
 - **Status:** Engineering decisions by the orchestrator, 2026-12-19. They decide the questions Q-1..Q-9 raised by the independent strictness audit of round 4 (`research/reviews/round4-audit-part1.md`, `round4-audit-part2.md`).
 - **Scope:** the 20 round-4 results in `validation/results/round4/`. The result files are kept as the graders wrote them. The governing outcomes are those in §3 and in `validation/results/round4/SUMMARY.md`.
-- **Why this was needed.** The graders recorded 0 / 14 / 1 / 0 / 5 (machine-checked / informal / unacceptable cost / not accommodated / ill-posed). The audit found 7 grades too lenient and 2 too harsh. In most of the lenient cases, the grader read a protocol rule as permitting something it forbids (G-5, L-136), or left out a cost the base charges (sequence decoders). The orchestrator had flagged the run of informal grades for C1–C6 before the audit.
+- **Why this was needed.** The graders recorded 0 / 14 / 1 / 0 / 5 (machine-checked / informal / unacceptable cost / not accommodated / ill-posed). The audit found 9 grades too lenient (7 in part 1, I5 and I7 in part 2) and 2 too harsh, so 11 of 20 grades changed. [Corrected 2026-12-19 after F-031; the first version said "7 too lenient", omitting part 2's two.] In most of the lenient cases, the grader read a protocol rule as permitting something it forbids (G-5, L-136), or left out a cost the base charges (sequence decoders). The orchestrator had flagged the run of informal grades for C1–C6 before the audit.
 
 ## 1. Decisions
 
