@@ -12,7 +12,7 @@ Scope (F-028): semantic, single-writer tests. Concurrency is out of scope (gap G
 |---|---|---|---|---|
 | `sqlite/`: b-tree file format, rollback journal and WAL crash behaviour | C-5.6 v1 | Accommodated at unacceptable cost (p = 0.50); informal (p = 0.38) | **Accommodated (informal)** — primary prediction missed | 2bf756c / 8c9bebd |
 | `relational-tpcc/`: TPC-C schema, constraints, referential actions, five transactions run serially | C-5.6 v1 | Accommodated at unacceptable cost; TPC-C core alone informal | **Accommodated at unacceptable cost**; core alone informal — as predicted | d7a4122 / d1bf434 |
-| `redis-zset/`: sorted sets, key expiry, RDB/AOF persistence modes | C-5.6 v1 | Accommodated (informal) (p = 0.45); unacceptable cost (p = 0.37) | **Accommodated at unacceptable cost** on the committed SPEC (one row: BYLEX + LIMIT on mixed scores, a SPEC over-specification); informal if that row is set aside | d53a14d / (this commit) |
+| `redis-zset/`: sorted sets, key expiry, RDB/AOF persistence modes | C-5.6 v1 | Accommodated (informal) (p = 0.45); unacceptable cost (p = 0.37) | **Accommodated at unacceptable cost** on the committed SPEC (one row: BYLEX + LIMIT on mixed scores, a SPEC over-specification); informal if that row is set aside | d53a14d / 55eb87c |
 | `rocksdb/`: column families, merge operator, DeleteRange, WAL options and recovery modes, compaction, snapshots | C-5.6 v1 | Accommodated at unacceptable cost (p = 0.60); semantic fit informal (p = 0.85) | **Accommodated at unacceptable cost**; semantic fit informal — as predicted | ddd629f / f30e380 |
 
 Grading rule used here: a test is graded on its SPEC as committed; where a SPEC defect decides the grade, the strict grade is the headline and the alternative reading is noted.
