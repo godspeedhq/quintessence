@@ -1,6 +1,6 @@
 # H-020 — Three storage primitives (T3) cover most structures cost-faithfully
 
-*Opened 2026-12-19, after the research phase closed. Status: **Active (pre-registered, test not yet run)**.*
+*Opened 2026-12-19, after the research phase closed. Status: **Inconclusive** (tested 2026-12-19; see `validation/results/H020/SUMMARY.md`). The registered reading R1 is formally Supported (65/69) but vacuous; the discriminating post-hoc reading R2-strict gives 51–61%.*
 
 ## Statement
 
