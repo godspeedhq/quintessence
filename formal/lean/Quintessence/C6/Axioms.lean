@@ -15,6 +15,7 @@ import Quintessence.C6.PInst6
 import Quintessence.C6.PTime6Inv
 import Quintessence.C6.PInstD6
 import Quintessence.C6.NcTau6
+import Quintessence.C6.RunLen6
 
 /-!
 # C-6.2: axioms of the main M6-1, M6-2, M6-3, M6-5, M6-6 and M6-7 theorems
@@ -24,7 +25,8 @@ axioms). No `sorryAx`, no added axiom, no `native_decide` (`Lean.ofReduceBool`).
 The `C6/NotInScope/` files (draft 1's `iser` and `MIN`/`MAX`) are deliberately not imported.
 -/
 
--- M6-1: Β₆ (Δ-A1)
+-- M6-1: Β₆ (Δ-A1). C-6.6 moves Δ-A1 to the ledger: these `div`/`mod` lemmas are ledger evidence
+-- (NotInScope in FAITH6.md, row F-72), kept and still audited; they are not F₆ clauses.
 #print axioms Quintessence.C6.modV_range_pos
 #print axioms Quintessence.C6.modV_range_neg
 #print axioms Quintessence.C6.divV_mod_recompose
@@ -193,3 +195,18 @@ The `C6/NotInScope/` files (draft 1's `iser` and `MIN`/`MAX`) are deliberately n
 -- F-86: A2's τ-clause
 #print axioms Quintessence.C6.Coop.rz_tau6
 #print axioms Quintessence.C6.Coop.kmap_grade_nc6_tau
+-- F-85: FS-12.1 run length (Fix 99) on the grade checks
+#print axioms Quintessence.C6.Coop.runLenOK_iff
+#print axioms Quintessence.C6.Coop.gradeCoop6L_sound
+#print axioms Quintessence.C6.Coop.gradeNc6L_sound
+#print axioms Quintessence.C6.Coop.coopRecords6_nilRef
+#print axioms Quintessence.C6.Coop.gradeCoop6_nilRef
+#print axioms Quintessence.C6.Coop.gradeCoop6L_nilRef
+#print axioms Quintessence.C6.Coop.gradeNc6L_nilRef
+#print axioms Quintessence.C6.Coop.runLen_rhash7
+#print axioms Quintessence.C6.Coop.kmap_grade_coop6L
+#print axioms Quintessence.C6.Coop.kmap_grade_nc6L
+#print axioms Quintessence.C6.Coop.slowfail_grade_false6L
+#print axioms Quintessence.C6.Coop.slowfail_grade_false_nc6L
+-- C6-FT: cited by FAITH6.md (F-76.co) and not printed above
+#print axioms Quintessence.C6.P.fate_iff

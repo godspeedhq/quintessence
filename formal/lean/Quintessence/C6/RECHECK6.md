@@ -49,7 +49,8 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 | `PTime6Inv.lean` | M6-6, C6-P(ii) | `OW`, `OP`, `TInvT`; `tinvT_step`, `tinvT_run`; **`release_delayed6`** (D2′ for delayed and durable components, both kinds, strict binding, Fix 106); **`closed_binding_fails6`** (SF-1: closed binding fails for a compliant run) | 0 errors, 249 MB |
 | `PInstD6.lean` | M6-6, F-87 | `enc6`/`dec6` (index as one more block), `cowD6`, `redoD6` (`DMech`, empty `progD`), `prefixAtomic_none6`; **`cowD6_correct`**, **`redoD6_correct`**; **`trace_reachable_cow6`**, **`trace_reachable_redo6`** (MC-T26(a) on `TraceC6`, Core6, all classes durable) | 0 errors, 295 MB |
 | `NcTau6.lean` | C6-K3, F-86 | **`RzTau6`** (A2's τ-clause as a hypothesis on nc templates); **`rz_tau6`** (`KMapNc6` satisfies it on every `S_KV` step, `o₁ ≠ o₂`); **`kmap_grade_nc6_tau`** (`kmap_grade_nc6` with the τ-clause in its conclusion) | 0 errors, 292 MB |
-| `Axioms.lean` | M6-8 | `#print axioms` of the theorems above (108 lines + 29 M6-6 theorems + 11 C-6.6-phase theorems; all within `[propext, Classical.choice, Quot.sound]`) | 0 errors, 294 MB |
+| `RunLen6.lean` | C6-FT, F-85 | FS-12.1 run length (Fix 99): **`RunLenOK`** (R's step charges on ρ̂, at `wRep`, number exactly the steps of ρ̂), `gradeCoop6L`, `gradeNc6L` (the grade checks with the test), `gradeCoop6L_sound`, `gradeNc6L_sound`; the gap: `nilRef`, `coopRecords6_nilRef` (`Z6` truncates), `gradeCoop6_nilRef`, **`gradeCoop6L_nilRef`**, **`gradeNc6L_nilRef`**; `runLen_rhash7`; **`kmap_grade_coop6L`**, **`kmap_grade_nc6L`**, `slowfail_grade_false6L`, `slowfail_grade_false_nc6L` | 0 errors, 286 MB |
+| `Axioms.lean` | M6-8 | `#print axioms` of the theorems above (108 lines + 29 M6-6 theorems + 11 C-6.6-phase theorems + 12 F-85 theorems + `fate_iff`, cited by FAITH6; 160 lines: 139 on `[propext, Classical.choice, Quot.sound]`, 15 on `[propext, Quot.sound]`, 6 on `[propext]`; no `sorryAx`, no `Lean.ofReduceBool`). The `div`/`mod` lines are kept and marked ledger (C-6.6 Δ-A1) | 0 errors, 293 MB |
 | `NotInScope/Iser6.lean` | — | **not in C-6.2 scope** (draft 1 Δ-A2): `iserV`, `leb_prefix`, `serIser_prefix`, `ser_ne_iser`, `iserV_inj`, `codes_unique` | 0 errors, 236 MB |
 | `NotInScope/Ext6.lean` | — | **not in C-6.2 scope** (draft 1 Δ-K5): `extAgg`, `extAgg_spec`, `extAgg_setEq` (draft 1's `minOf_setEq`), `extAgg_identPrin` | 0 errors, 244 MB |
 
@@ -70,7 +71,8 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 | `kmap_grade_nc6` (C6-K3 positive half, U-17) | **done** (U-17 answered positively for `K_map`). See "C6-K3 status" below |
 | `probe6` (F-74) | deferred (R17-N8; draft 3 repairs the TC charge) |
 | M6-6 (C6-P) | built; see "C6-P status" below |
-| M6-4, M6-8 table | open |
+| M6-4 | open (K1 is gone; nothing planned) |
+| M6-8 table (C6-FT) | **done**: `FAITH6.md`; see "C6-FT status" below |
 
 ## C6-K3 status (χ = nc) and U-17
 
@@ -133,3 +135,30 @@ M6-6 single-module builds (under the lock): `C6.PFs6` (237 MB), `C6.PSC1m6` (235
 
 C-6.6 phase single-module builds (under the lock): `C6.PTime6` (234 MB), `C6.PTime6Inv` (235 MB), `C6.PInstD6` (226 MB),
 `C6.NcTau6` (283 MB). F-79 (D8′ linked to `tsys5`'s `Alloc`) is not done: it needs an implementation allocator inside `TraceC6`.
+
+## C6-FT status (faithfulness table; target C-6.6 §0.7)
+
+* Table: `C6/FAITH6.md`, 36 rows in C-4.12's checkable format (Status column from `check_table.py`'s
+  closed vocabulary; a separate Fidelity column with C-5.6's EXACT / DEV / NOT-MODELLED, plus
+  NotInScope (ledger)). Status: 28 MATCH, 1 PARTIAL, 7 NOT-MODELLED. Fidelity: 20 EXACT, 8 DEV, 1
+  inherited, 5 NOT-MODELLED, 2 NotInScope (ledger). Every Lean name is cited namespace-qualified.
+* `div`/`mod` (C-6.6 Δ-A1, ledger): row F-72 is NOT-MODELLED / NotInScope (ledger). `Values6`, `Vec6`,
+  `tcost6_div`, `tcost6_mod` are kept and still audited; no Lean was deleted or moved. L6 is a strict
+  superset of F₆'s logic, recorded once as row F-L6 (DEV).
+* F-85 (Fix 99): added to the model (`RunLen6.lean`). The committed checks (`gradeCoop6`'s `Z6` zip,
+  `gradeNc6`'s `getD` zeros, C-5's `coopRecords5`) are unchanged; the residue is stated in the row.
+* `python scripts/check_table.py formal/lean/Quintessence/C6/FAITH6.md --strict`:
+  - on the working tree with `RunLen6.lean` indexed (the checker unchanged; its `git ls-files` list
+    extended by the untracked `.lean` files): "checked 28 claiming rows; 0 fail (0 vacuous); 0
+    ambiguous and 0 older-model citations (warnings)", exit 0;
+  - on the git-tracked tree before `RunLen6.lean` is committed: 5 rows fail (F-54, F-73, F-73.n,
+    F-73.p, F-85), every failure a `RunLen6` name; it exits 0 once `RunLen6.lean` is tracked.
+* Axioms audit: every theorem cited on a MATCH row (96) is printed by `Axioms.lean` within
+  `[propext, Classical.choice, Quot.sound]`. `fate_iff` was the one cited theorem not printed; added.
+* Open or stated, for freeze: F-88 (`PTime6` → `TraceC6` link, PARTIAL); DEV rows F-79 (D8′ not linked
+  to `Alloc`), F-83.m (Fix 102 by omission), F-77 (FA-NS not composed with the store), F-78.4 (D2′
+  delayed on the timed model), F-73/F-54 (μ = wc; Core6 host runs over L6); NOT-MODELLED F-74
+  (`probe_𝔅`, no `probe6`), F-81 (FA-6′/SC-INT), F-82 (FA-2T, C6-2T carried), F-84 (Fix 96: `wlive_R`
+  is a reference input).
+
+C6-FT single-module build (under the lock): `C6.RunLen6` (284 MB).
