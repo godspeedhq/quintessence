@@ -48,3 +48,10 @@ The v5 sets were sealed on 2026-12-19, after amendment P2 (`2057b6c`) and F-031,
 ## Freeze of C-6 v1 (2026-12-19)
 
 `foundations/frozen/C-6-v1/C-6.md` (copy of `foundations/candidates/C-6-final.md` at `7454f39`): SHA-256 of the committed blob `4ab39b3e4c6fe7e2524e06275e78516753c9cc3a9529ae86ad6474e51005c278`. Pre-registration `validation/regression/C-6/PREDICTION.md` at `1369940` names the same hash. The v4 sealed files were re-hashed by the orchestrator (not read) immediately before the freeze; both match the values above.
+
+## Freeze of C-7 v1 (2026-12-19)
+
+`foundations/frozen/C-7-v1/C-7.md` (copy of `foundations/candidates/C-7-final.md` at the commit named in its `FREEZE.md`): SHA-256 of the committed blob `4b2d3185f5412592fdea41970371e97a36960a4f695860345d6b89773953853c`. Pre-registration `validation/regression/C-7/PREDICTION.md` was committed at `d2ee098`, before this freeze; its blob-SHA header is a placeholder by design and the value is the one above. The four v5 sealed files were re-hashed by the orchestrator (not read) immediately before the freeze; all match the values above.
+
+The freeze proceeds under amendment P3 (`validation/amendments/P3.md`), which covers C-7-final (C-7.1 with Δ7-1 withdrawn). As P3-3 requires: **no case of round 5 may be graded "Accommodated (machine-checked)"**; shortfall (P3-2, items 1–9): the bounded A0–A6 checker does not check A1(i)/(iii)/(iv), A3(c), T1, T2, A0 for all allocators, A2/A3/A5 for all commits, witnesses and mint choices, unbounded runs, A6 against a challenge reference (μ = am, χ = nc unwired), the V4-C11 data path; arguments are enumerated; A5 is vacuous on both templates; encodings were written by the checker's author.
+
