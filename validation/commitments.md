@@ -38,3 +38,7 @@ The v3 sets were sealed on 2026-12-14, **before** any design work on a revision 
 Both v3 sets were re-hashed immediately before the C-5.6 freeze (2026-12-18) and matched the commitments above. Their contents had not been read.
 
 The v4 sets were sealed on 2026-12-19, after F-029 (C-6 requirements) and **before** any C-6 candidate text. Each set was required to include a consistency self-check performed by its author before sealing; the v4 withheld set was required to include real database-engine structures and at least two composition cases. The orchestrator hashed each file without reading it. **Disclosure of names:** the sealing agents reported the item names (not contents) to the orchestrator, which therefore knows the 20 names. To limit that leak, C-6 drafting and review agents are not to be given the names, and the orchestrator records here that it has seen them.
+
+## Freeze of C-6 v1 (2026-12-19)
+
+`foundations/frozen/C-6-v1/C-6.md` (copy of `foundations/candidates/C-6-final.md` at `7454f39`): SHA-256 of the committed blob `4ab39b3e4c6fe7e2524e06275e78516753c9cc3a9529ae86ad6474e51005c278`. Pre-registration `validation/regression/C-6/PREDICTION.md` at `1369940` names the same hash. The v4 sealed files were re-hashed by the orchestrator (not read) immediately before the freeze; both match the values above.
