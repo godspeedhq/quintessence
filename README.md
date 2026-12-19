@@ -51,7 +51,9 @@ The goal is not to prove that a preconceived architecture works. It is to
 discover what the foundation ought to be, understand its properties and
 establish its limits.
 
-Quintessence may eventually produce a practical persistent state engine.
+This repository holds the research and proofs only. It contains no
+production implementation and never will: implementations live in separate
+repositories (see [Implementations live elsewhere](#implementations-live-elsewhere)).
 Implementation follows from the research, not the other way round. Distribution
 and consensus are separate concerns and are not prerequisites for this
 investigation.
@@ -61,7 +63,7 @@ Make failure recoverable without compromising correctness.**
 
 ---
 
-> **Status: research phase complete (2026-12-19); implementation not started.**
+> **Status: research phase complete (2026-12-19).**
 > Four candidate foundations were frozen and tested in five validation rounds.
 > The central question was **not** answered positively: the last frozen
 > candidate, C-7 v1, did not accommodate the sampled structures without change.
@@ -252,8 +254,9 @@ failed constructions are kept permanently. The current roadmap is in
 **In scope:** the mathematical nature of structured persistent information;
 candidate foundations; accommodation, minimality and composition; persistence
 and failure semantics *as concepts*; machine-checked proofs; exploratory
-prototypes that help answer questions; eventually, a small Rust core if the
-research justifies one.
+prototypes that help answer questions (such as the Python cost model in
+`experiments/`). Production code in any language is out of scope for this
+repository.
 
 **Not goals (at least for now):**
 
@@ -269,10 +272,22 @@ research justifies one.
   the requirements are understood;
 - claiming unrestricted universality.
 
+## Implementations live elsewhere
+
+This repository is deliberately **proofs only**: specifications, Lean 4
+proofs, validation records and findings. It is public so that anyone can read
+the specifications and proofs, check them, and build their own implementation
+in any language (Rust, C, C++ or anything else). The frozen specifications
+under `foundations/frozen/`, together with the limitations and evidence labels
+they carry, are the reference an implementation should follow.
+
+The authors' own implementation, **Quint**, will be written in Rust in a
+separate repository named `quint`. It will depend on this repository's
+specifications, not the other way round, and nothing here depends on it.
+
 ## Longer-term context: Quint
 
-Any eventual practical implementation of Quintessence will be called **Quint**.
-It is intended to follow the architectural philosophy of GodspeedOS: a small
+Quint is intended to follow the architectural philosophy of GodspeedOS: a small
 core verified in Lean 4, with higher-level structural services that can be
 restarted independently. A graph service that fails should neither corrupt a
 relational structure nor force unrelated services to restart. The core should
@@ -313,7 +328,6 @@ validation/
   regression/             Previously revealed structures
   results/                Validation outcomes
 experiments/              Exploratory prototypes and measurements
-implementation/           (Empty until justified by research)
 ```
 
 Sealed challenge material is **not** in this repository until it is disclosed.
@@ -329,7 +343,7 @@ account is [`research/FINAL-REPORT.md`](research/FINAL-REPORT.md).
 | Validation rounds | Five independent rounds (90 sealed items). Round 5, the last, tested C-7 v1 ([summary](validation/results/round5/SUMMARY.md)) with governing totals 0 / 2 / 5 / 4 / 9 / 0 (machine-checked / informal / unacceptable cost / inherent / construction failure / ill-posed) |
 | Machine checking | No validation case in any round is machine-checked at template level. Round 5 was barred from that grade by amendment P3 (`validation/amendments/P3.md`) |
 | Answer to the central question | Not demonstrated. The frozen foundation does not accommodate the sampled structures without change. See the final report's readiness verdict |
-| Implementation | Not started. `implementation/` is empty. Quint (Rust) is deferred, and no implementation work is planned at present. The final report's guidance for an implementation and for real-database testing is advisory only |
+| Implementation | None in this repository, by design: it is proofs only. The Rust implementation, Quint, will live in a separate `quint` repository and has not started. Anyone may implement the specifications in any language. The final report's implementation and real-database-testing guidance is advisory only |
 | Next | Paused. No further candidate (no C-8) under the current plan; requirements for one (R8-1 to R8-12) are listed in the final report. The regression of the 74 earlier items on C-7 v1 was not run |
 
 ## Established findings and limitations

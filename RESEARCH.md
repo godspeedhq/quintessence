@@ -112,7 +112,9 @@ candidate is never modified.
 - Persistence, crash consistency and recovery as properties *added to* the
   abstract model, not built into it.
 - Computational evaluation against specialised baselines.
-- Only then: whether a small Rust core is justified.
+- Only then: whether an implementation is justified. Any implementation lives
+  in a separate repository (the Rust one is `quint`); this repository stays
+  proofs only.
 
 ### Stage 1 status (2026-12-10)
 
