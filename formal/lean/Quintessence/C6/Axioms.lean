@@ -1,9 +1,12 @@
 import Quintessence.C6.WF6
 import Quintessence.C6.Cost6
 import Quintessence.C6.Vec6
+import Quintessence.C6.Anti6
+import Quintessence.C6.Cost6Gen
+import Quintessence.C6.Core6
 
 /-!
-# C-6.2: axioms of the main M6-1, M6-2 and M6-7 theorems
+# C-6.2: axioms of the main M6-1, M6-2, M6-3 and M6-7 theorems
 
 Expected for every theorem: a subset of `[propext, Classical.choice, Quot.sound]` (Lean's standard
 axioms). No `sorryAx`, no added axiom, no `native_decide` (`Lean.ofReduceBool`).
@@ -37,6 +40,43 @@ The `C6/NotInScope/` files (draft 1's `iser` and `MIN`/`MAX`) are deliberately n
 #print axioms Quintessence.C6.cost6_up
 #print axioms Quintessence.C6.costQU6_up
 #print axioms Quintessence.C6.cost6_up_L0E
+-- M6-2: MC-T14′ properties of E₆ (antitone in u, 𝓛1 genericity, 𝓛6′ set-extensionality, 𝓛6 locality)
+#print axioms Quintessence.C6.costE6_anti
+#print axioms Quintessence.C6.costU6_anti
+#print axioms Quintessence.C6.costQU6_anti
+#print axioms Quintessence.C6.cost6_le
+#print axioms Quintessence.C6.costE6_rel
+#print axioms Quintessence.C6.costU6_generic
+#print axioms Quintessence.C6.costQU6_generic
+#print axioms Quintessence.C6.cost6_generic
+#print axioms Quintessence.C6.cost_setext6
+#print axioms Quintessence.C6.cost_locality6
+#print axioms Quintessence.C6.costQ_locality6
+-- L₆ evaluation: 𝓛1 / 𝓛6′ / 𝓛6 (needed by the E₆ properties)
+#print axioms Quintessence.C6.evalD6_rel
+#print axioms Quintessence.C6.eval6_generic_set
+#print axioms Quintessence.C6.evalQ6_generic_set
+#print axioms Quintessence.C6.set_extensionality6
+#print axioms Quintessence.C6.set_extensionalityQ6
+#print axioms Quintessence.C6.locality6
+#print axioms Quintessence.C6.query_locality6
+-- M6-3: the generic core morphism
+#print axioms Quintessence.C6.Mor.invoke_up
+#print axioms Quintessence.C6.Mor.applyOp_up
+#print axioms Quintessence.C6.Mor.metaCommit_up
+#print axioms Quintessence.C6.Mor.metaCommitP_up
+#print axioms Quintessence.C6.Mor.reachable_up
+-- M6-3: Core6 = C-5 core over L6 H E₆^64; conservativity
+#print axioms Quintessence.C6.mor56
+#print axioms Quintessence.C6.invoke_up_C56
+#print axioms Quintessence.C6.metaCommit_up_C56
+#print axioms Quintessence.C6.metaCommitP_up_C56
+#print axioms Quintessence.C6.reachable_up_C56
+#print axioms Quintessence.C6.invoke_up_L0E6
+#print axioms Quintessence.C6.metaCommitP_up_L0E6
+#print axioms Quintessence.C6.metaCommitR_up_L0E6
+#print axioms Quintessence.C6.reachable_up_L0E6
+#print axioms Quintessence.C6.reachableR_up_L0E6
 -- M6-7: indexed evaluator
 #print axioms Quintessence.C6.Ix.evalIx6_eq_evalD6
 #print axioms Quintessence.C6.Ix.letEnvIx6_eq_letEnv6
