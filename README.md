@@ -61,9 +61,13 @@ Make failure recoverable without compromising correctness.**
 
 ---
 
-> **Status: early research.** No foundation has been chosen. Nothing here should
-> be read as a claim that Quintessence supports any particular data model. See
-> [Current research status](#current-research-status).
+> **Status: research phase complete (2026-12-19); implementation not started.**
+> Four candidate foundations were frozen and tested in five validation rounds.
+> The central question was **not** answered positively: the last frozen
+> candidate, C-7 v1, did not accommodate the sampled structures without change.
+> Nothing here should be read as a claim that Quintessence supports any
+> particular data model. See [Current research status](#current-research-status)
+> and [`research/FINAL-REPORT.md`](research/FINAL-REPORT.md).
 
 ## Motivation
 
@@ -325,7 +329,8 @@ account is [`research/FINAL-REPORT.md`](research/FINAL-REPORT.md).
 | Validation rounds | Five independent rounds (90 sealed items). Round 5, the last, tested C-7 v1 ([summary](validation/results/round5/SUMMARY.md)) with governing totals 0 / 2 / 5 / 4 / 9 / 0 (machine-checked / informal / unacceptable cost / inherent / construction failure / ill-posed) |
 | Machine checking | No validation case in any round is machine-checked at template level. Round 5 was barred from that grade by amendment P3 (`validation/amendments/P3.md`) |
 | Answer to the central question | Not demonstrated. The frozen foundation does not accommodate the sampled structures without change. See the final report's readiness verdict |
-| Next | No further candidate (no C-8) under the current plan. Requirements for one are listed in the final report |
+| Implementation | Not started. `implementation/` is empty. Quint (Rust) is deferred, and no implementation work is planned at present. The final report's guidance for an implementation and for real-database testing is advisory only |
+| Next | Paused. No further candidate (no C-8) under the current plan; requirements for one (R8-1 to R8-12) are listed in the final report. The regression of the 74 earlier items on C-7 v1 was not run |
 
 ## Established findings and limitations
 
@@ -639,3 +644,5 @@ Only results that meet the stated evidence class are listed here.
   does not claim.
 
 **Stage D, round 1 (2026-12-11).** Frozen C-4.12 v1 was tested against 9 withheld structures and 6 blind inventions ([summary](validation/results/round1/SUMMARY.md)). Accommodated (informal): 7. Accommodated at unacceptable cost: 3. Not accommodated (construction failure): 1. Not accommodated (inherent): 4. Accommodated (machine-checked): 0. C-4.12 v1 therefore does **not** accommodate every withheld structure. The main recurring limits are: no structured (set/list) arguments, no multiplication, no Ident order for canonical choice, and a cost model too weak for amortised or probabilistic bounds. **Stage D, round 2 (2026-12-14)**: 15 persistence challenges ([summary](validation/results/round2/SUMMARY.md)). Accommodated (informal): 7. Not accommodated (inherent): 8. Crash safety and recovery follow from the frozen contract. Bounded resources and corruption detection need backends it does not specify, and its own admissible backend can return wrong states under corruption. **Stage E**: [F-027](research/findings/F-027-stage-e-failure-analysis.md) classifies all 16 failures over the 30 challenges. The top root cause is the lack of structured arguments (9 failures), followed by the missing multiplication/hash primitives. F-027 states the requirements for a new candidate. All 30 challenges are now regression cases; validating a revised candidate needs fresh sealed sets.
+
+**Rounds 3 to 5 (2026-12-18 to 2026-12-19).** Round 3 tested C-5.6 v1 ([summary](validation/results/round3/SUMMARY.md)), round 4 tested C-6 v1 ([summary](validation/results/round4/SUMMARY.md)), and round 5 tested C-7 v1 ([summary](validation/results/round5/SUMMARY.md)), each on 12 withheld structures and 8 blind inventions. Round 5 ran under the process repairs of amendments P2 and P3: builders separate from graders, a consistency pass, and an independent audit. Its governing totals are 0 machine-checked, 2 informal, 5 at unacceptable cost, 4 inherent, 9 construction failures and 0 ill-posed ([F-032](research/findings/F-032-round5-grading-decisions.md)). All 4 inherent failures come from the lack of composition across owners. C-7's advance prediction held: all 20 round-5 cases grade the same on C-6 v1. The programme's conclusions, its evidence labels and the requirements for any successor are in [`research/FINAL-REPORT.md`](research/FINAL-REPORT.md).
