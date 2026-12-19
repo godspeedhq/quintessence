@@ -5,6 +5,7 @@ import Quintessence.C6.Anti6
 import Quintessence.C6.Cost6Gen
 import Quintessence.C6.Core6
 import Quintessence.C6.NcRun6
+import Quintessence.C6.NcKMapGrade6
 
 /-!
 # C-6.2: axioms of the main M6-1, M6-2, M6-3, M6-5 and M6-7 theorems
@@ -103,6 +104,29 @@ The `C6/NotInScope/` files (draft 1's `iser` and `MIN`/`MAX`) are deliberately n
 #print axioms Quintessence.C6.Coop.slowfail_grade_false_nc6
 #print axioms Quintessence.C6.Coop.slowfail_large_N_nc6
 #print axioms Quintessence.C6.Coop.slowfail_instance_nc6
+-- M6-5 / C6-K3: χ = nc (positive half: MC-T22(a-nc), U-17 answered positively for K_map)
+#print axioms Quintessence.C6.qsound_L6
+#print axioms Quintessence.C6.typed_reachable_L6
+#print axioms Quintessence.C6.Coop.invoke_put6
+#print axioms Quintessence.C6.Coop.invoke_remove_present6
+#print axioms Quintessence.C6.Coop.invoke_remove_absent6
+#print axioms Quintessence.C6.Coop.inv_effect6
+#print axioms Quintessence.C6.Coop.kinv6
+#print axioms Quintessence.C6.Coop.func_inv6
+#print axioms Quintessence.C6.Coop.workH6_ok
+#print axioms Quintessence.C6.Coop.workH6_fail
+#print axioms Quintessence.C6.Coop.workH6_malformed
+#print axioms Quintessence.C6.Coop.workOk_put_cong
+#print axioms Quintessence.C6.Coop.workOk_rem_cong
+#print axioms Quintessence.C6.Coop.spaceH6_cong
+#print axioms Quintessence.C6.Coop.kvSize6_cong
+#print axioms Quintessence.C6.Coop.coopStep6_cong
+#print axioms Quintessence.C6.Coop.evCharges6_cong
+#print axioms Quintessence.C6.Coop.coopStep6_KV
+#print axioms Quintessence.C6.Coop.nc_one
+#print axioms Quintessence.C6.Coop.nc_sim
+#print axioms Quintessence.C6.Coop.kmap_coop6_at
+#print axioms Quintessence.C6.Coop.kmap_grade_nc6
 -- M6-7: indexed evaluator
 #print axioms Quintessence.C6.Ix.evalIx6_eq_evalD6
 #print axioms Quintessence.C6.Ix.letEnvIx6_eq_letEnv6

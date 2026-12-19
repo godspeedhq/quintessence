@@ -27,8 +27,15 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 | `Core6.lean` | M6-3 | `L6 H cost : Logic5 Formula6 Query6` (Core6 = the C-5 core functions over `L6 H (cost6 H)`); `Formula6.idents`, `Query6.idents`, `argRelAr6`, `letSorts6`, `Query6.outSorts6`, `Formula6.progOK6`, `Query6.progOK6`, `Term6/Formula6/Query6.ren`; `mor56 H : Mor (L5 H (cost5 H)) (L6 H (cost6 H))`; **`invoke_up_C56`**, `metaCommit_up_C56`, **`metaCommitP_up_C56`**, **`reachable_up_C56`**; composed with [MC-C5] (no cost hypothesis): **`invoke_up_L0E6`**, `metaCommitP_up_L0E6`, **`metaCommitR_up_L0E6`**, `reachable_up_L0E6`, **`reachableR_up_L0E6`** | 0 errors, 325 MB |
 | `Coop6.lean` | M6-5 | `Mor.Tof_up` … `Mor.VOf_up` (FS-7 step functions natural under every core morphism); Core6 charges `workH6`, `wbitsH6`, `spaceH6`, `obsH6` (E₆ at `u = w_H`); coop run `CoopT6`, `coopStep6`, `induced6`, `coopRecords6`, **`gradeCoop6`** (FS-12.9 μ = wc, χ = coop, Δ7 allowance, A6-w as C-5.6, M8-4 observer `space_H`); transfer through `mor56`: **`workH6_up`**, `wbitsH6_up`, `spaceH6_up`, `evCharges6_up` (equal, every `u`, ν, `Rel` args), `coopRecords6_up` (equal lists), **`gradeCoop6_up`** (`gradeCoop6 (upK6 K) = gradeCoop5 K`) | 0 errors, 359 MB |
 | `Coop6KMap.lean` | M6-5 | `script6`, `σK6`, `mc_script6`, `instantiate_KMap6` (every allocator of `Adm5 (L6 H E₆)`); **`kmap_grade_coop6`** (MC-T22(a-coop), `c = 32`, every `c_w ≥ 1`, every `S_KV` run), `kmap_coop6_nonvacuous`; `scriptSF_run6`, **`slowfail_work_violation6`**, **`slowfail_grade_false6`**, `slowfail_large_N6`, `slowfail_instance6` (MC-T22(c)) | 0 errors, 288 MB |
-| `NcRun6.lean` | M6-5, C6-K3 | χ = nc: `NcEv` (attempted commit by any principal: any invocation with any `zf`, any meta-commit batch with any `M`; or honest event), `NcT6` (+ `rz`), `ncStep6`, `ncInduced6` (ρ̂), `ncHon6`, `ncSizes6`, `ncRecords6`, **`gradeNc6`**; `ncInduced6_coop`, `ncHon6_coop`, `ncSizes6_coop`, **`coop_rec_mem_nc`** (a coop run is an nc host run; its coop records are nc records); **`slowfail_grade_false_nc6`** (MC-T22(c-nc)), `slowfail_large_N_nc6`, `slowfail_instance_nc6`. `kmap_grade_nc6`: **not proved** | 0 errors, 286 MB |
-| `Axioms.lean` | M6-8 | `#print axioms` of the theorems above (86 lines) | 0 errors, 296 MB |
+| `NcRun6.lean` | M6-5, C6-K3 | χ = nc: `NcEv` (attempted commit by any principal: any invocation with any `zf`, any meta-commit batch with any `M`; or honest event), `NcT6` (+ `rz`), `ncStep6`, `ncInduced6` (ρ̂), `ncHon6`, `ncSizes6`, `ncRecords6`, **`gradeNc6`**; `ncInduced6_coop`, `ncHon6_coop`, `ncSizes6_coop`, **`coop_rec_mem_nc`** (a coop run is an nc host run; its coop records are nc records); **`slowfail_grade_false_nc6`** (MC-T22(c-nc)), `slowfail_large_N_nc6`, `slowfail_instance_nc6`. (`kmap_grade_nc6`: see `NcKMapGrade6.lean`) | 0 errors, 286 MB |
+| `NcQS6.lean` | C6-K3 (+) piece 1 | `term_sound6`, `mapM_sound6`, `var_sound6`; **`qsound_L6`** (`G.QSound (L6 H c)`: `evalQ6` sound against `outSorts6`), **`typed_reachable_L6`** (`G.typed_reachable` for L₆) | 0 errors, 343 MB |
+| `NcKMap6.lean` | C6-K3 (+) piece 1 | Core6 codes `codePut6`/`codeRemove6`/`TKV6`; `KF6` (K's facts, typed `Map` rows, guards meeting `Map` are K's); row lemmas `rows_put6`, `rows_remove6`; **`invoke_put6`**, `invoke_remove_present6`, `invoke_remove_absent6`; **`inv_effect6`** (every admitted invocation on a `KF6` state is a put by τ(put), a present remove by τ(remove), or leaves `Map` rows unchanged) | 0 errors, 355 MB |
+| `NcInv6.lean` | C6-K3 (+) piece 1 | `Inv6` (reach, `KF6`, rel, seals, guard count 1); `count_applyOp`, `count_meta`; **`kinv6`** (the `K_map` run invariant over every Core6 step sequence from σK6), `func_inv6` | 0 errors, 288 MB |
+| `NcWork6.lean` | C6-K3 (+) piece 2 | closed forms `workH6_ok`, `workH6_fail`, `workH6_malformed` | 0 errors, 291 MB |
+| `NcCong6.lean` | C6-K3 (+) piece 2 | `AgreeM` (same `Map` facts); `trig_K6`, closed forms of P1/w5/w6/w10; **`workOk_put_cong`**, **`workOk_rem_cong`** | 0 errors, 293 MB (first version killed at 11993 MB, rewritten with closed forms) |
+| `NcStep6.lean` | C6-K3 (+) piece 2 | `spaceH6_cong`, `kvSize6_cong`, **`coopStep6_cong`** (same flag, agreeing post-states), **`evCharges6_cong`** (work, wbits, space, wit, obs, osp equal at agreeing `KF6` states with guard count 1) | 0 errors, 291 MB |
+| `NcKMapGrade6.lean` | C6-K3 (+) piece 3 | `kRz6`, `KMapNc6`; `coopStep6_KV`; **`nc_one`**, **`nc_sim`** (record alignment: ρ̂ fully induced in coop from σK6, `S_KV` steps, equal `size(α)` list, every honest record equals the coop record at its index); `kmap_coop6_at`; **`kmap_grade_nc6`** (MC-T22(a-nc), `c = 32`, every `c_w ≥ 1`, every host run with `S_KV` honest events) | 0 errors, 362 MB |
+| `Axioms.lean` | M6-8 | `#print axioms` of the theorems above (108 lines) | 0 errors, 288 MB |
 | `NotInScope/Iser6.lean` | — | **not in C-6.2 scope** (draft 1 Δ-A2): `iserV`, `leb_prefix`, `serIser_prefix`, `ser_ne_iser`, `iserV_inj`, `codes_unique` | 0 errors, 236 MB |
 | `NotInScope/Ext6.lean` | — | **not in C-6.2 scope** (draft 1 Δ-K5): `extAgg`, `extAgg_spec`, `extAgg_setEq` (draft 1's `minOf_setEq`), `extAgg_identPrin` | 0 errors, 244 MB |
 
@@ -46,7 +53,7 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 | Coop6: `kmap_grade_coop6`, `slowfail_grade_false6`, `gradeCoop6` (M6-5, RC-22 coop) | done, by exact transfer from C-5 (`gradeCoop6_up`) |
 | `wout_R` (draft 2 Δ-K9) | **dropped** (draft 3 moves it to the ledger). Not built; nothing to move to `NotInScope/` |
 | `NcRun6` (F-73), `slowfail_grade_false_nc6` (C6-K3 negative half) | done |
-| `kmap_grade_nc6` (C6-K3 positive half, U-17) | **open**. Not refuted, not proved. See "C6-K3 status" below |
+| `kmap_grade_nc6` (C6-K3 positive half, U-17) | **done** (U-17 answered positively for `K_map`). See "C6-K3 status" below |
 | `probe6` (F-74) | deferred (R17-N8; draft 3 repairs the TC charge) |
 | M6-4, M6-6, M6-8 table | open |
 
@@ -59,7 +66,9 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 * Negative half: proved (`slowfail_grade_false_nc6`), by the coop-to-nc transfer of negative claims
   (Δ-K3's [IA] reasoning): the coop run is itself an nc host run, and every coop record is an nc
   record (`coop_rec_mem_nc`).
-* Positive half (`kmap_grade_nc6`): **open**. No refutation was found. The informal argument for it:
+* Positive half (`kmap_grade_nc6`): **proved** (`NcQS6` … `NcKMapGrade6`), statement unchanged from
+  Δ-K3. The three pieces listed below as missing are now `kinv6`/`typed_reachable_L6`,
+  `evCharges6_cong`/`coopStep6_cong`, and `nc_sim`. The original note follows. The informal argument for it:
   foreign commits cannot write `Map` except through `τ(put)`/`τ(remove)` (frozen; `G.frozen_steps`),
   cannot add a guard whose scope meets `Map` (`G.frozen_noninterference`), and every admitted foreign
   `put`/`remove` is an `rz` step of ρ̂ that R also executes. So at each honest event the host's `Map`
@@ -76,3 +85,5 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 Single-module builds used for imports (under the lock): `C6.Mor` (369 MB), `C6.WF6`, `C6.Cost6`, `C6.Core6` (333 MB),
 `C6.GenericSet6` (337 MB), `C6.Anti6` (257 MB), `C6.Cost6Gen` (332 MB); `C5.Cost5Gen` was already built.
 M6-5: `C6.Coop6` (367 MB), `C6.Coop6KMap` (287 MB), `C6.NcRun6` (281 MB); `C5.Coop5KMap` was already built.
+C6-K3 (+): `C6.NcQS6` (352 MB), `C6.NcKMap6` (357 MB), `C6.NcInv6` (282 MB), `C6.NcWork6` (123 MB), `C6.NcCong6` (282 MB),
+`C6.NcStep6` (284 MB), `C6.NcKMapGrade6` (368 MB).
