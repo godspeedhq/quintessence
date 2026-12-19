@@ -9,6 +9,8 @@ plan agrees with the rows here, except that it reads F-78 (delayed D2′) as PAR
 `TraceC6` → `PTime6` link is proved; here that row is split into F-78.4 (the proved theorem, MATCH,
 DEV) and F-88 (the unproved link, PARTIAL).
 
+**Retarget (orchestrator, 2026-12-19) [Eng].** For freeze, this table's target is `foundations/candidates/C-6-final.md`, the consolidated C-6 text (C-6-final R-9). That file copies the governing clauses of C-6.md to C-6.8.md word for word (checked by `scripts/verify_c6_assembly.py`), so the clause each row cites is unchanged. Row F-74 was re-checked against C-6.8 Fix 109 (`dc494df`). The rows, statuses and counts are not changed by this note.
+
 **Model.** `formal/lean/Quintessence/C6/` (module list and peaks: `RECHECK6.md`). Every Lean name below
 is cited with its namespace after `Quintessence.` (`C6.x`, `C6.Coop.x`, `C6.P.x`, `C6.Ix.x`), so no
 citation is ambiguous. Nothing under `foundations/`, no C5 file and no earlier table was changed.

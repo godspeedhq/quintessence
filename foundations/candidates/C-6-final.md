@@ -16,7 +16,7 @@
 
 ## Assembly issues
 
-*Resolved at freeze time by §0.F: A1 by R-1, A2 by R-2, A3 by R-3, A4 by R-4, A5 by R-5 (checked; none answered), A6 by R-6. A7 and groups B and C need no resolution.*
+*Resolved at freeze time by §0.F: A1 by R-1, A2 by R-2, A3 by R-3, A4 by R-4, A5 by R-5 (checked; none answered), A6 by R-6. After the independent check (`research/reviews/C6-final-check.md`): B-1 by R-7, B-2 by R-8, B-5 by R-9, N-7 by R-11, and the orchestrator's Fix 109 interpretation point by R-10; the full disposition list is group E below. A7 and groups B and C need no resolution.*
 
 *(Assembler's list. Group A: contradictions or stale statements that "later governs" does not resolve. None is resolved here; each needs a decision before freeze, or an explicit acceptance as is. Group B: partial amendments, copied as described above. Group C: other notes.)*
 
@@ -41,13 +41,64 @@
 - **B7. Limitations amended in part:** L-118 (C-6.3 base; C-6.5 replaces the no-ABA sentence; C-6.4's amendment is superseded by C-6.5 and not copied), L-123 (C-6.3 + C-6.7 note), L-126 (C-6.4 + C-6.5), L-130 (C-6.4 + C-6.5), L-132 (C-6.6 + C-6.7), L-134 (C-6.7 + C-6.8 narrowing). For each, the later row governs where they differ.
 - **B8. Failure events and κ-durability:** C-6.2's third bullet (κ-durability over indices) is superseded by C-6.3's epoch definition and is **not** copied; C-6.3's note "Durability is now defined in Δ-P3(ii)" is.
 - **B9. κ-binding:** C-6.3's κ-binding line (`≤`) is replaced by C-6.6 Fix 106 (strict `<`). The C-6.3 line is **not** copied; C-6.6's line is placed where it stood.
+- **B11. SC-2p "landed" (A30 → A31):** C-6.3's SC-2p refers to SC-9(i); C-6.4's "landed" (A31) refers to SC-9(ii), requires the intact value, and says a torn write has not landed. A31 governs. [N-3]
+- **B12. C6-P record (A96 → A97):** A96 (C-6.6) says D2′ for delayed components is open and gives F-87's gap as "not lifted to `DMech`"; A97 (C-6.7) records both as discharged (gap "none"). A97 governs. [N-3]
+- **B13. FS-16.1 bridging sentence (A145):** C-6.2's third failure-event bullet is copied in a block of its own (A145) only for its last two sentences ("'Durable' in C-4.12's text means power-durable. Power-durable implies proc-durable"), which no later draft restates. Its first sentence (κ-durability over indices) is superseded by A46 and is not live. [N-2]
+- **B14. FA-NS(b) (A146 → A39):** C-6.2's FA-NS(b) (Fix 77) is copied before A39, which incorporates it ("as in C-6.2 Fix 77"). Where they differ, A39 governs; A146 supplies the trigger "(or after an `err` on a `dsync`)" and the meaning of `rename` atomicity. [B-3]
+- **B15. L-126 and L-127 (A154, A155):** the C-6.3 rows are now copied before the C-6.4 rows, per the §7 rule. Their sentences that the C-6.4 rows do not restate ("File systems without that behaviour need another realisation of SC-DR for names, which C-6 does not provide"; "The delayed classes rest on SC-1m, with one required backend") stay live; the C-6.4 rows govern where they differ. [N-4]
 - **B10. Maintenance:** C-6.4's "Maintenance files" bullet is replaced by C-6.5 Fix 102 and is not copied. C-6.4's amended serial bullet is copied.
 
 **C. Other notes**
 
 - **C1. Ledger entries keep their draft-1 definitions in `C-6.md`.** The ledger table (C-6.2) says so. Those definitions are not part of F₆ and are not copied; they are incorporated by that reference only.
-- **C2. Untracked files `formal/lean/Quintessence/C6/Probe6.lean`, `ProbeEv6.lean` and `ProbeVec6.lean` are in the working tree** (another agent's; not read by me). They may be the pending F-74 model of §3's proviso. If that model lands before freeze and finds a defect in Fix 109, the proviso applies.
+- **C2. The F-74 model has landed** (commit `cad4ded`: `C6/Probe6.lean`, `ProbeEv6.lean`, `ProbeVec6.lean`). This note was edited in place (it is assembly text); the copied texts it affects (A99, A100, L-139) are superseded by R-7. *(Earlier wording: "untracked files … may be the pending F-74 model".)*
+- **C4. The C-5 RECHECK rows (RC6, §3.3) are copied only where live** (A156, A157). Rows reopened only by Δ-A1 (`div`/`mod`) or Δ-K9 are moot, since both are in the ledger, and are not copied; they remain in C-6.2 §3.3 and C-6.3 §3.3 as history. [N-1]
 - **C3. No Fix index is included** (the drafts' §6 tables are change history). Fix numbers survive inside the copied tags of each clause.
+
+
+**D. Open readings found by the independent check (assembler's proposals; not orchestrator decisions)**
+
+- **D1 (N-8). FA-1 as a special case (A77).** A77's [IA] "by (a) no `err` is ever reported" was written before Fix 104, under which a flush may also report `err` after a namespace I/O failure with no failed writeback (A73). Proposed reading: FA-1 is FA-1′ with no failed writeback **and no namespace I/O failure**; A77's [IA] holds under that reading. Not applied.
+- **D2 (N-10). Maintenance and "disjoint files".** The serial bullet (A60, C-6.4) allows maintenance flushes "of disjoint files"; the maintenance rule (A61, C-6.5 Fix 102) replaced C-6.4's disjoint-files bullet and says the serial bullet "allows only these maintenance flushes". Proposed reading: A61 governs what maintenance may write (only data `M.recover` does not read); "of disjoint files" in A60 is read as describing where that data lives, not as a separate requirement. Not applied.
+- **D3 (N-12). L₆ = L₅.** C-6 adds no formula construct (Δ-K8 is a measure; Δ-A1 is in the ledger). So, read as F₆'s logic, L₆ = L₅ [IA]; A8's "Results stated over L₆ ⊋ L₅" refers to the **model's** `L6`, which still contains `div`/`mod` (L-139, F-L6 DEV). §0.0 now states this as an [IA] note. Not an amendment of any clause.
+- **D4 (E-1). L-117's "volatile class"** refers to a ledger item (C-6.2 ledger, volatile head class). Read as "the volatile class, if reinstated". Not applied.
+- **D5 (E-2). A12's [Src] note** ("makes no claim that it is done") is stale: A21 records the length-checked grades as done. A21 governs.
+- **D6 (E-3). `TraceC6` "(proposed)"** in A61 and A72: the model `C6/PTr6.lean` (`TStep`) exists and A96/A97 cite it. Read "(proposed)" as historical; FAITH6 rows F-78.1 and F-83 give the model status.
+- **D7 (E-6). L-125 against SC-DR.** L-125's "every block of the store" is looser than SC-DR's "written extent" (A81, A82). SC-DR governs; L-125's cost statement is an upper bound.
+- **D8 (E-8). FAITH6 citation slips in copied text.** In A100's C6-K3 row, "F-73.n, F-73.p" are listed in the opposite order to the theorems (positive first); F-73.p is `kmap_grade_nc6L` and F-73.n is `slowfail_grade_false_nc6L` (FAITH6). A21 cites "F-54, F-73.n" for grades that include `kmap_grade_nc6L`, which is F-73.p. FAITH6 governs the row identities.
+
+**E. Dispositions of the independent check (`research/reviews/C6-final-check.md`, against `87b6466`)**
+
+| Item | Disposition |
+|---|---|
+| B-1 | R-7 (orchestrator); pointers on A99, A100, L-139 block; issue C2 edited in place |
+| B-2 | R-8 (orchestrator); pointer on L-122. C-6.3 has no replacement wording for L-122 (no draft after C-6.2 restates L-122), so R-8 states it |
+| B-3 | copied: A146 (C-6.2 FA-NS(b), Fix 77) before A39; group B14 |
+| B-4 | copied: A147 (C-6.2 reading rule), A148 (draft-1 labels), A149 (C-6.2 labels), A150 (C-6.3 evidence labels); remaining labels listed in §0.L |
+| B-5 | copied: A151, A152 (C-6.2 §3.7 A/B), A153 (C-6.3 §3.7 row and carried list); R-9 (orchestrator) fixes the order; pointers on A100 and A101 |
+| B-6 | §0.0 table edited in place (FS-16.3 row: D1 restated) |
+| N-1 | copied: A156, A157 (live RC6 rows); issue C4 |
+| N-2 | §0.0 table edited in place (FS-16.1, FS-16.3, FS-16.4, FS-16.5 rows; base §0.3, §1.0F, §3, §4 rows); bridging sentence copied as A145 (group B13) |
+| N-3 | group B11, B12 |
+| N-4 | copied: A154, A155; group B15 |
+| N-5 | R-3 extended (orchestrator: the A0–A6 checker stays a Stage D precondition); NO-15 and E1's limits are covered by the carried lists A152, A153 |
+| N-6 | R-6 extended (orchestrator) |
+| N-7 | R-11 (orchestrator); pointer on A8 |
+| N-8 | group D1 (open reading) |
+| N-9 | R-9 (orchestrator) names C-6-final as the subject; pointers on A99 and A101 |
+| N-10 | group D2 (open reading) |
+| N-11 | copied: A158 (draft-1 U-1 text); §0.0 row §8 edited in place (carried U-items keep their base C-5.6 §8 text) |
+| N-12 | group D3; §0.0 [IA] note |
+| E-1 | group D4 |
+| E-2 | group D5 |
+| E-3 | group D6 |
+| F-74 re-check (orchestrator, `dc494df`) | R-7 final; R-10 (plan clarification, L-140); pointers on the Δ-K8 block and the L-136 to L-139 block |
+| E-4 | R-7 (orchestrator text extends R-1's list) |
+| E-5 | §0.0 table edited in place (C-4.12 blob) |
+| E-6 | group D7 |
+| E-7 | R-7 (L-139 read with F-78.4 and F-B) |
+| E-8 | group D8 |
+| E-9 | §0.0 table edited in place (serial bullets, plural) |
 
 ---
 
@@ -62,7 +113,7 @@ F₆ (C-6) is **frozen C-5.6 v1, read with frozen C-4.12 v1 for the clauses C-5.
 | Base | Tag | Tag commit | File | Git blob | SHA-256 of the committed blob |
 |---|---|---|---|---|---|
 | C-5.6 v1 | `freeze/C-5.6-v1` | `045c877d23ce82efc9d4bcc182ae54b81bbb2d07` | `foundations/frozen/C-5.6-v1/C-5.6.md` | `6ee861e1a4f60a7990d1fca9552de5f5645492c5` | `31b3bc1dbf31c5469e6988971f206816d9eb39201569376019a20e3351cad72a` |
-| C-4.12 v1 (through C-5.6) | `freeze/C-4.12-v1` | `3b97afc17ca7284ece465a72b5623ca7936be6f0` | `foundations/frozen/C-4.12-v1/C-4.12.md` | (as tagged) | `509d7ed8cbb4366ceaff7524aebebf6e2614e77292200987a531663b90ed8003` |
+| C-4.12 v1 (through C-5.6) | `freeze/C-4.12-v1` | `3b97afc17ca7284ece465a72b5623ca7936be6f0` | `foundations/frozen/C-4.12-v1/C-4.12.md` | `b410d7bcf59c1b15dd5058b99a32857bd61ff908` | `509d7ed8cbb4366ceaff7524aebebf6e2614e77292200987a531663b90ed8003` |
 
 *The SHA-256 values are of the committed blobs (`git show <tag>:<path> | sha256sum`). A Windows working copy with CRLF line endings hashes differently.*
 
@@ -76,16 +127,61 @@ F₆ (C-6) is **frozen C-5.6 v1, read with frozen C-4.12 v1 for the clauses C-5.
 | FS-12.6 | adds the measure `probe_𝔅` and device heads (Fix 109) |
 | FS-12.9 | adds the χ sentence (Δ-K3), the `probe_𝔅` sentences (Fix 109), and the induced-step reading (Fix 98) |
 | FS-12.12 | clarifies the induced step of an honest invocation (Fix 98); its observer bullet is unchanged |
-| FS-16.1 | adds failure events, recoveries, kinds, epochs, lineage, liveness, κ-durability, grace, κ-binding, floor |
-| FS-16.3 | D2, D3, D4 replaced by D2′, D3′, D4′; D8′ added; D1, D5, D6, D7 unchanged |
-| FS-16.4 | adds the deployment declaration, ackAt pair (SC-2p, SC-2w), namespace actions, SC-1m, SC-8, SC-9, SC-10, SC-DR, SC-RM, SC-INT, delayed programs, logical image, mixed sequences, maintenance; amends the serial bullet |
-| FS-16.5 | FA-1 → FA-1′; FA-4 → FA-4w, FA-4p; FA-6 → FA-6′; adds FA-EX, FA-NS, FA-8, FA-2T (FA-2 unchanged), TornDetect |
+| FS-16.1 | adds failure events, recoveries, kinds, epochs, lineage, liveness, grace, κ-binding, floor; **replaces** the base's index-based "durable at t" by κ-durability (A46); keeps "durable" in base text as power-durable (A145) *(edited after check, N-2)* |
+| FS-16.3 | **D1 restated** (failure events, current lineage: A52); D2, D3, D4 replaced by D2′, D3′, D4′; the base remark "D3 and D4 are consequences of D2" is not carried to D2′–D4′; D8′ added; D5, D6, D7 unchanged *(edited after check, B-6, N-2)* |
+| FS-16.4 | adds the deployment declaration, ackAt pair (SC-2p, SC-2w), namespace actions, SC-1m, SC-8, SC-9, SC-10, SC-DR, SC-RM, SC-INT, delayed programs, logical image, mixed sequences, maintenance; amends the **serial bullets** (third: A58; fifth: A60, A72) *(edited after check, N-2, E-9)* |
+| FS-16.5 | FA-1 → FA-1′; FA-4 → FA-4w, FA-4p; FA-6 → FA-6′; adds FA-EX, FA-NS, FA-8, FA-2T (FA-2 unchanged), TornDetect; the preamble "the environment satisfies FA-4 to FA-7" is read as covering the added assumptions a deployment declares *(edited after check, N-2)* |
 | FS-16.6 | adds class, binding floor, grace, reservations and epoch names to what no formula reads |
 | FS-16.7 | targets restated |
-| §7 Limitations | L-12 reverts to C-5.6; L-108 and L-114 to L-139 as in §7 here |
-| §8 Unresolved questions | as in §8 here |
+| §7 Limitations | L-12 reverts to C-5.6; L-108 and L-114 to L-139 as in §7 here, as amended by R-1, R-2, R-7 and R-8; L-140 added by R-10 |
+| §0.3, §1.0F, §3, §4 | replaced by this file's §0.3 (ledger), §1.0F (FAITH6), §3 (freeze conditions) and §4.9 *(added after check, N-2)* |
+| §8 Unresolved questions | as in §8 here; questions marked "carried" keep their text from base C-5.6 §8, which is incorporated by reference *(edited after check, N-11)* |
 
-Β₆ = Β₅ and E₆ = E₅ (Δ-A1 is in the ledger).
+Β₆ = Β₅ and E₆ = E₅ (Δ-A1 is in the ledger). *Assembler's note [IA]:* C-6 adds no formula construct, so L₆ = L₅ as a logic (issue D3).
+
+### 0.R Reading rule and labels
+
+`[A147] [src: C-6.2 header, lines 31–33; incorporated by C-6.3 status block; its cost half is vacuous since E₆ = E₅]`
+
+**Reading rule for carried text [C-6.2: R16 E7] [Def].** In text carried from frozen C-5.6 (and through it from C-4.12):
+- read **F₅.₆** as **F₆**, **L₅** as **L₆** and **Β₅** as **Β₆**;
+- read **E₅** and **E₀** as **E₆** everywhere. That includes FS-7 step 9, FS-9.2's step-9 cost, FS-10, MC-T8′(b), (g)(ii) and (g)(iii), MC-T14′, FS-12.6, FS-12.8, FS-12.9 and FS-12.10.
+
+`[A148] [src: C-6 §0.1, lines 53–60; incorporated by C-6.2 §0.1]`
+
+C-5.6 §0.1's labels apply: [Def], [Fix], [Assum], [Hyp], [Conj], [MC] (C-4.12's machine, as history), [MC-C5] (the C-5 Lean model, cited by Lean name), [Conj, unchanged] (rule R-CU, C-5.6 §3.7), [Src] (a reading of Lean source; nothing run), [Text], [CEx-hand], [IA], [Eng], [Known, UNVERIFIED (confidence)], [Disproven], [Unres]. C-6 adds:
+
+| Tag | Label |
+|---|---|
+| **(proposed)** | [C-6] Attached to a Lean name or model clause that **does not exist yet**. Such a name is a plan, never evidence |
+| [MC, as reported] | [C-6] A machine-checked result reported by a cited result file (real-structure tests, V3-C11, X-ORD, E1). It was not re-checked for this draft |
+| [Eval, as reported] | [C-6] A `#eval` figure reported by a cited file. Not a proof |
+| **RC6** | [C-6] A machine-checked result of the C-5 model (or of the generic persistence model) that a C-6 Δ **reopens**: it must be re-proved or shown unaffected on a C-6 model before C-6 may cite it (§3.3) |
+
+`[A149] [src: C-6.2 §0.1, lines 62–66; incorporated by C-6.3 status block]`
+
+Frozen C-5.6 §0.1's labels apply, plus draft 1's additions: **(proposed)**, [MC, as reported], [Eval, as reported] and **RC6**. Draft 2 adds one tag:
+
+| Tag | Meaning |
+|---|---|
+| **[C-6.2: R16 <id>]** | A change made for R16's finding `<id>`. On a ledger entry it means the item moved there for that finding |
+
+`[A150] [src: C-6.3 status block, lines 27–29]`
+
+> - **[MC-C6, as reported]** cites a theorem of the C-6 Lean model (`formal/lean/Quintessence/C6/`, commit `db29501`). Its declaration was checked by `grep` for this draft. Its check is reported by `C6/RECHECK6.md` and was not re-run here.
+> - [MC-C5] cites the C-5 model, as in draft 2.
+> - Names marked **(proposed)** do not exist.
+
+`[S: assembler]` **§0.L Labels used in this file that no draft status block defines** *(assembler's list; each gives where the label is defined or how it is read):*
+
+- **[MC-C6]** (bare, in §3): as [MC-C6, as reported] (A150).
+- **[as reported]**: a result reported by the cited file, not re-checked for the draft (as in A148's [MC, as reported]).
+- **[Eval-Py]**: defined in `research/experiments/C6-G1p/RESULT.md` line 10 ("computed by `probe_count.py`, a Python transcription of the E₅ rows with Δ-K8's re…"), the result that Δ-K8's status cites.
+- **[CEx-MC5]**: read as a counterexample checked by the Lean kernel in a C-5-style model (here R16's `Review/R16/ResetStable.lean`); "read, not re-run" as stated with it. No draft defines it; this is the assembler's reading.
+- **[Graded]**: defined in §4.9's instructions (A101, items 1 and 4).
+- **[Eng, orchestrator, date]**: an orchestrator decision (§0.F).
+- Every other label used ([Def], [Fix], [Assum], [Hyp], [Conj], [MC], [MC-C5], [Src], [Text], [IA], [Eng], [Known, UNVERIFIED (confidence)], [Unres], **(proposed)**) is defined in base C-5.6 §0.1 or in A148–A150.
+
 
 ### 0.F Freeze-time resolutions (orchestrator)
 
@@ -104,6 +200,7 @@ F₆ (C-6) is **frozen C-5.6 v1, read with frozen C-4.12 v1 for the clauses C-5.
 `[R-3: orchestrator]` **Δ-E1 as assembled (issue A3)** [Eng, orchestrator, 2026-12-19]
 
 - Accepted as assembled: Δ-E1 is represented only by C-6.3's line "Δ-E1 is done" (§0.2). C-6.2's coverage sentence naming `div` and `mod` is not part of F₆. No copied clause is amended, so no pointer is placed.
+- *Extended after the independent check (N-5):* **the A0–A6 checker stays a Stage D precondition**, not a freeze item. NO-15 (recommended) and E1's limits are carried, as the carried lists in §3 (A152, A153) state.
 
 `[R-4: orchestrator]` **Failure events: the later text governs (issue A4)** [Eng, orchestrator, 2026-12-19]
 
@@ -119,6 +216,49 @@ F₆ (C-6) is **frozen C-5.6 v1, read with frozen C-4.12 v1 for the clauses C-5.
 
 - Annotation to the FS-12.9 sentence "Until C6-K3 (§3.7) is discharged, a positive claim at χ = nc is labelled [IA]": **C6-K3 is discharged** (`kmap_grade_nc6`, `slowfail_grade_false_nc6`; the length-checked forms `kmap_grade_nc6L`, `slowfail_grade_false_nc6L`). The condition it states is therefore satisfied.
 - *Assembler's check [Src]:* the four names are declared as theorems in `C6/NcKMapGrade6.lean`, `C6/NcRun6.lean` and `C6/RunLen6.lean` (two), by `grep`. Their proofs were not re-run here.
+- *Extended after the independent check (N-6):* **positive χ = nc grade claims for templates other than `K_map` remain [IA] until proved** for that template. The sentence's rule therefore still applies to them.
+
+`[R-7: orchestrator]` **F-74 modelled; stale FAITH6 statements superseded (check B-1)** [Eng, orchestrator, 2026-12-19]
+
+- **Orchestrator text:** "FAITH6 row F-74 models `probe_𝔅` (commit `cad4ded`; `probeH6` with `grantAll = true` corresponds to Fix 109's grant-member clause). Its fidelity against Fix 109 is as FAITH6 states after re-check."
+- **Re-check result (final; orchestrator, commit `dc494df`):** F-74 is re-targeted to Fix 109 and stays **MATCH / EXACT**. It cites `probeH6F109` (with `grantAll = true`) and `grantAll_filter_all`. **Stated gap:** invariance at the event level, through `invoke`, is not proved. The counts are unchanged by the re-check.
+- **A99, counts:** superseded by FAITH6 §Counts at `cad4ded`: 36 rows; **29 MATCH, 1 PARTIAL (F-88), 6 NOT-MODELLED**; fidelity **21 EXACT, 8 DEV, 1 inherited, 4 NOT-MODELLED (F-B, F-84, F-81, F-82), 2 NotInScope (F-72, F-75)** [as reported, FAITH6 lines 91–95]. F-74 is no longer NOT-MODELLED. The re-check (`dc494df`) left these counts unchanged.
+- **A99, the claim "No MATCH row cites a clause that C-6.7 or C-6.8 changed":** withdrawn as written: at `cad4ded` F-74 (MATCH) targeted Fix 108 (C-6.7), which Fix 109 replaced. After the re-check (`dc494df`) F-74 targets Fix 109, so no MATCH row now cites a superseded clause [as reported, FAITH6 row F-74].
+- **L-139, F-74 bullet** ("NOT-MODELLED; a model is pending … until it lands"): withdrawn. L-139's list is read as also naming F-78.4 (DEV) and F-B (NOT-MODELLED), as FAITH6 does (check E-7).
+- **§3 (A100), F-74 paragraph and proviso:** the model landed before freeze (`cad4ded`). The sentence "Otherwise F-74 freezes as 'NOT-MODELLED, model pending' (L-139), and the model, once committed, becomes post-freeze evidence" is withdrawn. The proviso is discharged: the re-check against Fix 109 found no defect in the definition; it found one interpretation point, resolved by R-10, and the limitation that `probe_𝔅 ≤ E` is proved only for TC-free formulas (R-10, L-140).
+- **R-1's fidelity list** "(EXACT, DEV, NOT-MODELLED)" is read as including "inherited" and "NotInScope" (check E-4).
+- *Assembler's check [Grep]:* `probeH6` (`C6/ProbeEv6.lean` line 83), `probeH6F109` (line 164) and `grantAll_filter_all` (line 170) are declared; FAITH6 §Counts reads 29 / 1 / 6 and 21 / 8 / 1 / 4 / 2 at `dc494df`.
+
+`[R-8: orchestrator]` **L-122 restated (check B-2)** [Eng, orchestrator, 2026-12-19]
+
+- L-122's sentence "FA-2T durability and SC-INT rest on PerfectDetection over a **detectable** CM" is **withdrawn** in favour of A93 and A94: torn pending writes are crash outcomes, handled by the backend's FA-2T crash correctness and not by a CM (A93), and FA-2T rests on **TornDetect** (Fix 95, A94).
+- **L-122 (replacement) [Assum]:** FA-2T durability rests on TornDetect (Fix 95) and the backend's FA-2T crash correctness. SC-INT rests on PerfectDetection over a declared, detectable, block-local CM (FA-6′). Rollback-type corruption is outside every admissible CM (kept from C-6.2's row).
+- *Assembler's check [Grep]:* no draft after C-6.2 restates L-122, so there is no later wording to copy.
+
+`[R-9: orchestrator]` **Freeze order: C6-Pre before the tag (check B-5, N-9)** [Eng, orchestrator, 2026-12-19]
+
+- C6-Pre is done **before** the freeze tag, as C-6.2 §3.7(A) requires (A151). The order is:
+  1. finalise C-6-final;
+  2. commit `validation/regression/C-6/PREDICTION.md`, which names C-6-final's committed-blob SHA-256;
+  3. tag `freeze/C-6-v1` on a commit whose C-6-final blob has that same hash.
+- **C-6.8 §9.2's ordering** (freeze first, C6-Pre after) **is struck.** It is not copied into this file; this pointer records that it does not govern.
+- Consequently (N-9): §4.9's instruction 1 subject ("C-6 as frozen at `<tag>`", or before freeze "C-6.8 at commit `<id>`") reads **"C-6-final, committed-blob SHA-256 `<SHA-256>`"**, and FAITH6's target line (A99, "should name C-6.8") names **C-6-final**, as C-6.8 §9.2(4) proposed.
+
+`[R-10: orchestrator]` **Fix 109: "E₅'s plan" for (TC)(i); L-140 (orchestrator, from the F-74 re-check)** [Eng, orchestrator, 2026-12-19]
+
+- **The point (modeller, [as reported]):** Fix 109's FS-12.9 sentence "It is an upper bound for any evaluator that realises E₅'s plan" holds for row (TC)(i) only if "the plan" is the alternating search or the m-step search. A forward-only evaluator can make more device probes than `P_F + P_B`. Example: forward `fx = 1` and probe 1 per node with `Fwd_until = 15`; backward probe 0 with `Bwd_until = 10`. Then `m = 10` and `P_F + P_B ≈ 10`, but a forward-only evaluator makes about 15 probes.
+- *Assembler's check [Text]:* C-6.3 Fix 81 does define the plan that way. Its remark "Sound" (C-6.3 line 200) reads: "An evaluator that realises (TC)(i) within `2·m` steps by alternating, each side in level order, performs at most the probes of the first `m` steps of each side, which is at most `P_F + P_B`. A one-sided evaluator that stops after `m` steps is bounded too." So the clarification is applied.
+- **Clarification of the FS-12.9 sentence (Fix 109):** "an upper bound for any evaluator that realises E₅'s plan" reads **"an upper bound for any evaluator that realises E₅'s plan (the alternating or m-step search of C-6.3 Fix 81)"**. An evaluator that runs (TC)(i) one-sided past `m` steps is not covered.
+- **L-140 (new) [Def; MC-C6, as reported]:** `probe_𝔅 ≤ E` (the probe count is at most the E₅ charge) is proved only for **TC-free** formulas (`probe6_le_costE6`, `C6/Probe6.lean`). For formulas with a TC row, no such bound is claimed. *Assembler's check [Grep]:* `probe6_le_costE6` is declared at `C6/Probe6.lean` line 534.
+
+`[R-11: orchestrator]` **The `div`/`mod` lemmas stay in `C6/` (check N-7)** [Eng, orchestrator, 2026-12-19]
+
+- A8's "Its `div`/`mod` lemmas (`Values6`, `tcost6_div`, `tcost6_mod`, `Vec6`) move to `NotInScope` at C6-FT" is **superseded**: the lemmas stay in `C6/`, marked as ledger (Δ-A1) in `Axioms.lean` and `FAITH6.md`. The resulting deviation is FAITH6's F-L6 (DEV), recorded in L-139.
+
+`[R-12: orchestrator]` **Proposed readings D1–D8 accepted** [Eng, orchestrator, 2026-12-19]
+
+- The assembler's proposed readings D1–D8 under "Assembly issues" are **accepted as written** and govern the copied text they name: D1 (FA-1 is FA-1′ with no failed writeback and no namespace I/O failure), D2 (Fix 102 governs what maintenance may write; "of disjoint files" describes where that data lives), D3 (as F₆'s logic, L₆ = L₅ [IA]; the model's `L6` keeps `div`/`mod`, F-L6 DEV), D4 (L-117's "volatile class" means "if reinstated"), D5 (A21 governs A12's stale note), D6 ("(proposed)" on `TraceC6` is historical; FAITH6 gives model status), D7 (SC-DR governs; L-125 is an upper bound), D8 (FAITH6 governs the F-73.n / F-73.p row identities).
+- None of these changes a requirement; each resolves wording left stale by a later draft.
 
 ### 0.1 Forcing standard
 
@@ -210,6 +350,8 @@ F₆ (C-6) is **frozen C-5.6 v1, read with frozen C-4.12 v1 for the clauses C-5.
 - **Results stated over L₆ ⊋ L₅.** C6-1, C6-E1 and the coop grades transfer exactly (`gradeCoop6_up`). The nc grades transfer by embedding C-5 host runs as Core6 host runs via `mor56` (`reachable_up_C56`, `evCharges6_up`) [IA]. That is an M6 note for C6-FT, not a new theorem.
 - **§4 rows that depended on A1** (RK W2; RZ `ttl`; C3; C4; V3-I5) revert to their C-5.6 verdicts, except RK W2, which becomes a **conditional construction gain** (§4.9).
 - **C6-A1's template is not a C-6 template:** it uses `div`/`mod`. It remains evidence about what `div`/`mod` would buy.
+
+`[amended by R-11]`
 
 `[A9] [src: C-6.7 §1 Δ-A1, lines 112–118]`
 
@@ -331,6 +473,8 @@ As in draft 1 (B1 to B5, A3, A4, K7, P7), with one change: **A3** now also lists
   - a step presentation of `get` changes its signature.
 - **No case outcome changes.** The forced change is at sub-item level, and the "(bound not expressible)" annotation narrows to Bloom (and to per-`get` under R2).
 
+`[amended by R-10]`
+
 ### FS-12.9. χ stated [Δ-K3]
 
 `[A16] [src: C-6.2 §1 Δ-K3, lines 236; draft 1 sentence restated by C-6.2; see issue A6]`
@@ -413,6 +557,10 @@ F-85's length test is now in the model (`RunLenOK`, `gradeCoop6L`, `gradeNc6L`, 
 
 `[amended by R-4]`
 
+`[A145] [src: C-6.2 §1 Δ-P1, lines 283; only its last two sentences are live (group B13)]`
+
+> - A state `σ_j` is **κ-durable at time t** iff every recovery whose first failure event occurs at or after `t` and whose kind is ≤ κ either resumes at some `σ_k` with `k ≥ j` or does not complete. "Durable" in C-4.12's text means power-durable. Power-durable implies proc-durable [Def].
+
 `[A28] [src: C-6.3 §1 Δ-P1, lines 211–214, 216; issue A4]`
 
 **FS-16.1, failure events and recoveries:** unchanged from C-6.2 (Fix 75):
@@ -481,6 +629,10 @@ Durability is now defined in Δ-P3(ii).
 **FA-NS(a)** (Fix 83, Fix 78, amended by Fix 104):
 
 > A namespace action is power-durable once it and every earlier action it depends on have had every changed directory synced by a `dsync` that completed with `ok`. FA-1′ applies to `dsync` as to `flush`. A `dsync(dir)` reports `err` **if** an I/O failure affected a namespace action in `dir`, and **only if** an I/O failure affected a namespace action **on `dir`'s file system** since that file system's last remount (FA-NS(e)).
+
+`[A146] [src: C-6.2 §1 Δ-P2, lines 315; incorporated by C-6.3 FA-NS(b) "as in C-6.2 Fix 77" (group B14)]`
+
+>   - (b) Two namespace actions are **dependent** if both name a common path, or one names a file the other creates. At a `crash(power)` (or after an `err` on a `dsync`), the namespace is the durable namespace updated by a subset `A` of the non-durable namespace actions, applied in issue order, where `A` is **closed under earlier dependent actions**: if an action is in `A`, every earlier action it depends on is in `A` [Fix 77]. Each `rename(f, g)` in `A` is atomic: `g` denotes its old file or `f`'s file, never neither (when `g` existed).
 
 `[A39] [src: C-6.3 §1 Δ-P2, lines 236–237]`
 
@@ -880,6 +1032,10 @@ Added to C-6.6 Δ-P7 [MC-C6, as reported; names found by `grep`]:
 
 **No MATCH row cites a clause that C-6.7 or C-6.8 changed** [IA, by reading the rows against the two drafts' §1]. For the freeze copy, the target line should name C-6.8. That is a one-line edit in the table, to be made by whoever freezes it (§9).
 
+`[amended by R-7]`
+
+`[amended by R-9]`
+
 ---
 
 ## 3. Freeze table: final
@@ -909,6 +1065,75 @@ Added to C-6.6 Δ-P7 [MC-C6, as reported; names found by `grep`]:
 - (3) The only verdict that rests on it (V3-C5, row 16) is a **miss**. A modelling error that lowered the count could not turn a miss into a met grade without a new grade.
 
 **Proviso.** If the pending model, before freeze, finds a defect in Fix 109's definition (for example a row whose device probes it fails to charge), freeze waits for a text fix. Otherwise F-74 freezes as "NOT-MODELLED, model pending" (L-139), and the model, once committed, becomes post-freeze evidence.
+
+`[amended by R-7]`
+
+`[amended by R-9]`
+
+### 3.1 Classes of freeze conditions
+
+`[A151] [src: C-6.2 §3.7, lines 587–599; C6-Pre is in class A]`
+
+**A. Must be done before the freeze tag.**
+
+| # | Condition |
+|---|---|
+| **C6-1** | `costE6_up`, `invoke_up_C56`, `metaCommit_up_C56`, `reachable_up_C56`; composed `invoke_up_L0E6` and `metaCommitR_up_L0E6`, with no hypothesis on the cost |
+| **C6-K3** | the nc run class encoded; `kmap_grade_nc6` and `slowfail_grade_false_nc6` proved, or the positive one refuted (a finding) |
+| **C6-E1** | `evalQIx6_eq_evalQ6`, with no hypothesis |
+| **C6-P** | (i) `procSync_reduces6` and `errFault_reduces6`: under FA-1′ (P2 semantics), SC-8, SC-9 and SC-DR, the image recovery reads is an FA-2 outcome and later reads are consistent with it; (ii) D1, D2′ (binding with windows), D3′, D4′ for serial implementations over `CorrectEq`-style backends on `TraceC6` (`serial_D2c_eq6`); (iii) contained-form no-ABA under D8′ (`persist_no_reABA_res6`); (iv) MC-T26(a); (v) the cow and redo instances |
+| **C6-G1** | PROTOCOL G-1(b) amended to list `probe_𝔅`, **or** Δ-K8 withdrawn |
+| **C6-FT** | §1.0F6 filled; `check_table.py --strict` exits 0; the `Axioms.lean` audit re-run |
+| **C6-R** | a narrow adversarial round on Δ-P1 to Δ-P6 (R16 §5), its findings answered and the answers verified, **before** M6-6 starts; plus a verification check of the Δ-K8, Δ-K9 and editorial edits |
+| **C6-Pre** | §4's predictions committed with probabilities before any C-6 regression construction |
+| **C6-S** | **Met.** The v4 hashes were committed before any C-6 text (commit `29cb3d6`, message) [C-6.2: R16 E5]. No v4 content or name was read |
+
+`[A152] [src: C-6.2 §3.7, lines 601–607]`
+
+**B. May be carried as labelled open obligations:**
+- an FA-2T backend with SC-INT, including `lies_not_int6` [IA; recommended];
+- no-resurrection for binding responses [IA];
+- RC-36's history half [IA];
+- RC-37 [Conj, unchanged];
+- NO-15, NO-7 to NO-10, RC-1's linear-time bound, and RC-23's open forms, as in frozen C-5.6;
+- the A0–A6 checker, which is a Stage D precondition, not a freeze item.
+
+`[A153] [src: C-6.3 §3.7, lines 437–438, 446, 449–456; later governs for the carried list]`
+
+| # | Condition | Status |
+|---|---|---|
+| **C6-FT, C6-R, C6-Pre** | as in C-6.2. C6-R's narrow round is R17; its answers are verified by C6-V16 | open |
+**Carried, with labels:**
+- an FA-2T backend with SC-INT [IA];
+- **an FA-NS-using backend: FA-NS has no instance** [IA; L-127] [C-6.3: R17 N3];
+- no-resurrection for binding responses [IA];
+- RC-36's history half [IA];
+- RC-37 [Conj, unchanged];
+- the C-5.6 carried items;
+- the A0–A6 checker, a Stage D precondition.
+
+### 3.3 Live RC6 rows (C-5 RECHECK rows reopened by C-6)
+
+*(Scaffolding: only rows reopened by a Δ that is not in the ledger are copied; issue C4.)*
+
+`[A156] [src: C-6.2 §3.3, lines 542–543, 555, 565, 567, 573, 579–580]`
+
+| RC | C-5 evidence (from `C5/RECHECK.md`) | Reopened by | Disposition |
+|---|---|---|---|
+| RC-12 | `Resp.resp_idents_alloc_inv_L5E` | A1; P3 (D4′) | mech. The statement is about revealed states and unchanged; release timing is FS-16's |
+| RC-22 | `kmap_grade_coop5`, `slowfail_grade_false5`, `gradeCoop5`, `workH5_up` | K9, K3 | coop: mech. (A6-w gains a term); **nc: new (C6-K3)** |
+| RC-24 | `persist_safe5`, `persist_ack_durable5`, `persist_no_reABA5`, `persist_minted_fresh5`, `persist_no_resurrection5`, `persist_reachable_iff5`, `persist_backend_independent5`, `persist_crash_event5`, `serial_D25`, `serial_D2_eq5`, `serial_D2_eq5_L5E`, `trace_sysReach5`, `rollback_loses_ack5`, `background_loses_ack5`, `persist_cow_instance5`, `persist_redo_instance5`; generic `serial_D2_eq`, `backend_independent`, `cowSt_correct_of`, `redoSt_correct_of`, `lostFlush_no_durability`, `corrupt_no_atomicity` | P1–P6 | **largest item** (C6-P). The generic impossibility results stay true. `persist_no_reABA5`'s form holds only for durable-only deployments. `persist_no_resurrection5` is restated for binding responses |
+| RC-30 | `Resp.install_label_indices5`, `Resp.s1_no_remint5` | P3 | statement unchanged; D4′ release |
+| RC-36 | `adm5_iff`, `adm5_cost_indep`; history half open | P3 (D8′) | class form: mech.; history half open, and now relevant |
+| RC-37 | MC-T16 / G1c | K9 | **[Conj, unchanged]** (R-CU); reading narrowed |
+
+`[A157] [src: C-6.3 §3.3, lines 427–428, 431–433]`
+
+| RC | Change |
+|---|---|
+| RC-22 | K9 is no longer a source. Coop: A6-w unchanged. nc: C6-K3 |
+| RC-24 | Evidence list completed [C-6.3: R17 E1]: plus `persist_safe_eq5`, `persist_no_reABA_eq5`, `persist_crash_event_eq5`, `setext5_L5E`, `meta_setext5`, `rollback_loses_ack5_instance`. The `Alloc`-form loss covers `persist_no_reABA5` and `persist_no_reABA_eq5`. Additional reopeners: epochs, lineage, SC-1m, SC-DR, FA-NS(e) |
+| RC-37 | **Not reopened**: A6-w is unchanged, and the Δ-K6 clarification is the literal reading |
 
 ---
 
@@ -982,6 +1207,8 @@ With the 8 regression ids of §4.9.1 (C3, C4, P-B1, P-B2, V3-C5, V3-C7, V3-C11, 
 - **Already graded, recorded:** row 1 (a construction gain) and row 16 (two sub-items, expressed but missed).
 - **Regression criterion:** no case gets worse.
 
+`[amended by R-9]`
+
 ---
 
 ## 7. Limitations
@@ -1047,6 +1274,8 @@ C-5.6's other limitations (§7 there) and C-4.12's apply unchanged.
 |---|---|---|
 | L-122 (revised) | FA-2T durability and SC-INT rest on PerfectDetection over a **detectable** CM; rollback-type corruption is outside every admissible CM | Assum |
 
+`[amended by R-8]`
+
 `[A111] [src: C-6.3 §7, lines 517]`
 
 | Id | Limitation |
@@ -1071,6 +1300,12 @@ C-5.6's other limitations (§7 there) and C-4.12's apply unchanged.
 |---|---|
 | L-125 (revised) | SC-DR costs direct I/O throughout, or a scan of every block of the store at every recovery (O(store size) recovery time), or a declared cache-invalidation assumption |
 
+`[A154] [src: C-6.3 §7, lines 520; group B15]`
+
+| Id | Limitation |
+|---|---|
+| **L-126 (new)** | FA-NS(e) assumes namespace errors are sticky until a remount. File systems without that behaviour need another realisation of SC-DR for names, which C-6 does not provide |
+
 `[A115] [src: C-6.4 §7, lines 338]`
 
 | Id | Limitation |
@@ -1082,6 +1317,12 @@ C-5.6's other limitations (§7 there) and C-4.12's apply unchanged.
 | Id | Limitation |
 |---|---|
 | L-126 (amended) [V20 E8] | Releasing the file system for a remount includes closing memory mappings (for example `-shm`) and leaving working directories on it |
+
+`[A155] [src: C-6.3 §7, lines 521; group B15]`
+
+| Id | Limitation |
+|---|---|
+| **L-127 (new)** | FA-NS has no backend instance in the freeze conditions. The delayed classes rest on SC-1m, with one required backend |
 
 `[A117] [src: C-6.4 §7, lines 339]`
 
@@ -1166,6 +1407,10 @@ C-5.6's other limitations (§7 there) and C-4.12's apply unchanged.
 | **L-138 (new)** | **F-88 carried.** D2′ for delayed components (`release_delayed6`) is proved on the timed refinement `PTime6.lean`. The map from `TraceC6` executions to `PTime6` runs is stated, not proved, so for `TraceC6` the clause rests on that map [IA] |
 | **L-139 (new)** | **Stated faithfulness limitations** (FAITH6, as of `9b1d251`):<br>- **F-74**: `probe_𝔅` NOT-MODELLED; a model is pending (another agent). Every `probe_𝔅` bound is paper or [Eval-Py] until it lands.<br>- **F-79**: D8′ proved on an Ident-set allocator model, not linked to the C-5 machine's `Alloc` or to `TraceC6`.<br>- **F-77**: FA-NS proved on a namespace-only model, not composed with `PFs6` or `TraceC6`. No backend that relies on `rename` has model evidence.<br>- **F-81**: FA-6′ and SC-INT NOT-MODELLED; [IA].<br>- **F-82**: FA-2T with TornDetect NOT-MODELLED (C6-2T carried).<br>- **F-84**: Fix 96 constrains `wlive_R`, which is a reference-model input, not a model object.<br>- **F-83.m**: Fix 102 holds by omission (`TraceC6` has no maintenance event).<br>- Also DEV: F-L6, F-54, F-73. The model's L6 still contains `div`/`mod`, so it is a superset of F₆'s logic and run class; μ = wc only.<br>- F-85 residue: the unsuffixed grade checks have no length test (Δ-K3 note) |
 
+`[amended by R-7]`
+
+`[amended by R-10]`
+
 ---
 
 ## 8. Unresolved questions
@@ -1173,6 +1418,10 @@ C-5.6's other limitations (§7 there) and C-4.12's apply unchanged.
 ### 8.1 Open
 
 *(Scaffolding: see issue A5 for U-1 to U-13 and U-15.)*
+
+`[A158] [src: C-6 §8, lines 921; incorporated by C-6.2 "carried"; U-3–U-5, U-7, U-8, U-10 keep their text in base C-5.6 §8]`
+
+- **U-1 (carried).** Should observers get a witness channel? Still unforced.
 
 `[A130] [src: C-6.2 §8, lines 710–711]`
 
@@ -1259,10 +1508,14 @@ C-5.6's other limitations (§7 there) and C-4.12's apply unchanged.
 
 ## Appendix. Assembly map
 
-One row per copied block. Every block in this file is a verbatim copy of the lines named, from `foundations/candidates/` at commit `79823a9`; the tag `[An]` before each block gives its row. Text not inside a tagged block (headings, the header, Assembly issues, the scaffolding notes in *italics*, and table header rows marked as scaffolding) is the assembler's and adds no clause.
+One row per copied block, in document order. Blocks A1 to A144 are those of the first assembly (`87b6466`); blocks from A145 on were added after the independent check `research/reviews/C6-final-check.md`, and are numbered so that earlier numbers stay stable. Every block in this file is a verbatim copy of the lines named, from `foundations/candidates/` at commit `79823a9`; the tag `[An]` before each block gives its row. Text not inside a tagged block (headings, the header, Assembly issues, the scaffolding notes in *italics*, and table header rows marked as scaffolding) is the assembler's and adds no clause.
 
 | Row | Clause | Section here | Source file | Source section | Lines | Note |
 |---|---|---|---|---|---|---|
+| A147 | Reading rule for carried text | §0.R | `foundations/candidates/C-6.2.md` | header | 31–33 | incorporated by C-6.3 status block; its cost half is vacuous since E₆ = E₅ |
+| A148 | Labels (draft 1) | §0.R | `foundations/candidates/C-6.md` | §0.1 | 53–60 | incorporated by C-6.2 §0.1 |
+| A149 | Labels (C-6.2) | §0.R | `foundations/candidates/C-6.2.md` | §0.1 | 62–66 | incorporated by C-6.3 status block |
+| A150 | Evidence labels (C-6.3) | §0.R | `foundations/candidates/C-6.3.md` | status block | 27–29 |  |
 | A1 | Forcing standard F1–F3 | §0.1 | `foundations/candidates/C-6.3.md` | §0.3 | 80–86 |  |
 | A2 | Δ list (rows except Δ-A1, Δ-K8) | §0.2 | `foundations/candidates/C-6.4.md` | §0.3 | 85–86, 88–89, 91–97 |  |
 | A3 | Δ-A1 final status | §0.2 | `foundations/candidates/C-6.7.md` | §1 Δ-A1 | 110–111 |  |
@@ -1290,6 +1543,7 @@ One row per copied block. Every block in this file is a verbatim copy of the lin
 | A25 | FA-EX; `err` failure event | §1 FS-16.5 | `foundations/candidates/C-6.4.md` | §1 Δ-P1 | 144–147 | Fix 91 |
 | A26 | FA-4w amended | §1 FS-16.5 | `foundations/candidates/C-6.4.md` | §1 Δ-P1 | 149 | issue B1 |
 | A27 | Failure events, recoveries (Fix 75) | §1 FS-16.1 | `foundations/candidates/C-6.2.md` | §1 Δ-P1 | 279, 281–282 | third bullet not copied (issue B8) |
+| A145 | FS-16.1: durable in base text means power-durable | §1 FS-16.1 | `foundations/candidates/C-6.2.md` | §1 Δ-P1 | 283 | only its last two sentences are live (group B13) |
 | A28 | Failure events (C-6.3 restatement) | §1 FS-16.1 | `foundations/candidates/C-6.3.md` | §1 Δ-P1 | 211–214, 216 | issue A4 |
 | A29 | `err` read via FA-EX | §1 FS-16.1 | `foundations/candidates/C-6.4.md` | §1 Δ-P1 | 151 |  |
 | A30 | ackAt pair; SC-2p; SC-2w | §1 FS-16.4 | `foundations/candidates/C-6.3.md` | §1 Δ-P1 | 218–220 |  |
@@ -1301,6 +1555,7 @@ One row per copied block. Every block in this file is a verbatim copy of the lin
 | A36 | Namespace actions (C-6.3) | §1 FS-16.4 | `foundations/candidates/C-6.3.md` | §1 Δ-P2 | 232 |  |
 | A37 | FA-NS heading | §1 FS-16.5 | `foundations/candidates/C-6.3.md` | §1 Δ-P2 | 234 |  |
 | A38 | FA-NS(a) | §1 FS-16.5 | `foundations/candidates/C-6.5.md` | §1 Δ-P2 | 113–115 | Fix 104 |
+| A146 | FA-NS(b), Fix 77 (C-6.2) | §1 FS-16.5 | `foundations/candidates/C-6.2.md` | §1 Δ-P2 | 315 | incorporated by C-6.3 FA-NS(b) "as in C-6.2 Fix 77" (group B14) |
 | A39 | FA-NS(b)–(d) | §1 FS-16.5 | `foundations/candidates/C-6.3.md` | §1 Δ-P2 | 236–237 |  |
 | A40 | FA-NS(e) | §1 FS-16.5 | `foundations/candidates/C-6.4.md` | §1 Δ-P2 | 176–179 | Fix 97 |
 | A41 | Deployment declaration | §1 FS-16.4 | `foundations/candidates/C-6.2.md` | §1 Δ-P3(i) | 323–330 | incorporated by C-6.3 Δ-P3(i) |
@@ -1363,6 +1618,11 @@ One row per copied block. Every block in this file is a verbatim copy of the lin
 | A98 | F-86 discharged | §1.0F | `foundations/candidates/C-6.7.md` | §1 Δ-K3 note | 165 |  |
 | A99 | Faithfulness record (FAITH6) | §1.0F | `foundations/candidates/C-6.8.md` | §1 Δ-FT | 183–199 |  |
 | A100 | Freeze-condition status; F-74; proviso | §3 | `foundations/candidates/C-6.8.md` | §0.7 | 88–110 |  |
+| A151 | Must be done before the freeze tag (C-6.2 §3.7 A) | §3.1 | `foundations/candidates/C-6.2.md` | §3.7 | 587–599 | C6-Pre is in class A |
+| A152 | May be carried (C-6.2 §3.7 B) | §3.1 | `foundations/candidates/C-6.2.md` | §3.7 | 601–607 |  |
+| A153 | C6-Pre as in C-6.2; carried list (C-6.3) | §3.1 | `foundations/candidates/C-6.3.md` | §3.7 | 437–438, 446, 449–456 | later governs for the carried list |
+| A156 | RC6 live rows (C-6.2) | §3.3 | `foundations/candidates/C-6.2.md` | §3.3 | 542–543, 555, 565, 567, 573, 579–580 |  |
+| A157 | RC6 changes (C-6.3) | §3.3 | `foundations/candidates/C-6.3.md` | §3.3 | 427–428, 431–433 |  |
 | A101 | §4.9 C6-Pre (final) | §4.9 | `foundations/candidates/C-6.8.md` | §4.9 | 205–269 |  |
 | A102 | Frozen limitations apply | §7 | `foundations/candidates/C-6.md` | §7 | 915 |  |
 | A103 | L-12 reverted | §7 | `foundations/candidates/C-6.6.md` | §7 | 279 |  |
@@ -1377,8 +1637,10 @@ One row per copied block. Every block in this file is a verbatim copy of the lin
 | A112 | L-123 note | §7 | `foundations/candidates/C-6.7.md` | §7 | 288 |  |
 | A113 | L-124 | §7 | `foundations/candidates/C-6.5.md` | §7 | 205 |  |
 | A114 | L-125 | §7 | `foundations/candidates/C-6.3.md` | §7 | 519 |  |
+| A154 | L-126 (C-6.3) | §7 | `foundations/candidates/C-6.3.md` | §7 | 520 | group B15 |
 | A115 | L-126 | §7 | `foundations/candidates/C-6.4.md` | §7 | 338 |  |
 | A116 | L-126 amended | §7 | `foundations/candidates/C-6.5.md` | §7 | 206 |  |
+| A155 | L-127 (C-6.3) | §7 | `foundations/candidates/C-6.3.md` | §7 | 521 | group B15 |
 | A117 | L-127 | §7 | `foundations/candidates/C-6.4.md` | §7 | 339 |  |
 | A118 | L-128 | §7 | `foundations/candidates/C-6.3.md` | §7 | 522 | stale: issue A2 |
 | A119 | L-129 | §7 | `foundations/candidates/C-6.4.md` | §7 | 340 |  |
@@ -1392,6 +1654,7 @@ One row per copied block. Every block in this file is a verbatim copy of the lin
 | A127 | L-134 narrowed | §7 | `foundations/candidates/C-6.8.md` | §7 | 284 |  |
 | A128 | L-135 | §7 | `foundations/candidates/C-6.7.md` | §7 | 287 |  |
 | A129 | L-136 to L-139 | §7 | `foundations/candidates/C-6.8.md` | §7 | 285–288 |  |
+| A158 | U-1 (text) | §8.1 | `foundations/candidates/C-6.md` | §8 | 921 | incorporated by C-6.2 "carried"; U-3–U-5, U-7, U-8, U-10 keep their text in base C-5.6 §8 |
 | A130 | U-1, U-3–U-5, U-7, U-8, U-10; U-2 | §8.1 | `foundations/candidates/C-6.2.md` | §8 | 710–711 |  |
 | A131 | U-11, U-12 (text) | §8.1 | `foundations/candidates/C-6.md` | §8 | 924–925 | incorporated by C-6.2 "carried" |
 | A132 | U-11, U-12 (C-6.2), U-13 | §8.1 | `foundations/candidates/C-6.2.md` | §8 | 712–714 |  |
@@ -1418,3 +1681,8 @@ One row per copied block. Every block in this file is a verbatim copy of the lin
 | R-4 | Failure events: the later text governs (issue A4) | Failure events (C-6.2 block; C-6.3 block), §1 FS-16.1 |
 | R-5 | U-1 to U-13 and U-15: checked, none answered (issue A5) | none |
 | R-6 | Δ-K3: the C6-K3 condition is satisfied (issue A6) | FS-12.9 χ sentence (§1) |
+| R-7 | F-74 modelled; stale FAITH6 statements superseded (check B-1) | A99, A100, L-136 to L-139 block; issue C2 edited in place |
+| R-8 | L-122 restated (check B-2) | L-122 (§7) |
+| R-9 | Freeze order: C6-Pre before the tag (check B-5, N-9) | A100 (C6-Pre row), A101 (§4.9 instruction 1), A99 (FAITH6 target) |
+| R-10 | Fix 109: "E₅'s plan" for (TC)(i); L-140 (orchestrator, from the F-74 re-check) | Δ-K8 block (§1 FS-12.6); L-136 to L-139 block (L-140 added) |
+| R-11 | The `div`/`mod` lemmas stay in `C6/` (check N-7) | A8 |
