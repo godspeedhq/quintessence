@@ -131,3 +131,14 @@ To keep that rule from being vacuous (every structure its own primitive, the ana
 - For every item graded C or G, the mapper names the smallest missing primitive that would make it E, or says that none would. Those names are grouped into candidate primitives P4, P5 and so on.
 - **The size of the final set.** Three plus the candidates that meet conditions 1–3, compared against the number of items covered.
 - **The growth signal.** The order is rounds 1 → 5, read as discovery order. In each round, how many structures needed a primitive not already present after the earlier rounds? The claim "a small set suffices" is supported if that count falls towards zero.
+
+## Note N1 (2026-12-19): second reading R2. Prompted by results, so not pre-registered.
+
+[Eng] Recorded after batches C and D returned and before batches A and B and the audit.
+
+Batch D reached strict E by laying in-memory structures out in P3 with layer code, and batch C did the same for its expected-O(1) bounds. P3 plus arbitrary layer code is a word RAM, so any RAM data structure meets its RAM bound. The registered reading (**R1**) therefore cannot fail for in-memory structures. It shows that a word RAM is universal for them, which is already known, and not that T3 is a basis. This is the F-001 vacuity again, at the level of cost.
+
+**Reading R2**, reported alongside R1 and not replacing it:
+- P3 may be used only for **bit-level content**: bitmaps, sketches, filters, succinct structures and fixed-width numeric columns.
+- Pointer-based or general structures must be laid out in P1 (ordered key-value) and P2 (logs). Each P1 point operation costs O(log n), so hash-table and RAM-pointer bounds are met only within the log allowance.
+- The auditor re-grades every item under R2. It is post hoc and labelled as such. It is the more meaningful test of whether P1 + P2 + P3 form a basis.
