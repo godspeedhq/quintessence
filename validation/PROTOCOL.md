@@ -122,10 +122,54 @@ Rounds 1–3 stay as graded; F-028 §2 records how they read under these rules.
   construction's own runs over quantities those runs define (invocation
   counts, moves, witness size, modelled time, logs, pages). It may be proved,
   argued or marked unproved. A bound over a quantity the construction does
-  not define (device I/O at template level, bytes on a medium, unmodelled
-  messages, progress over infinite schedules) is not expressed. Exception:
-  a probabilistic accuracy bound over an idealised hash may be an external,
-  declared analysis if its deterministic core is stated (as G-3).
+  not define (the I/O of the construction's own storage at template level,
+  bytes on a medium, unmodelled messages, progress over infinite schedules)
+  is not expressed. Exception: a probabilistic accuracy bound over an
+  idealised hash may be an external, declared analysis if its deterministic
+  core is stated (as G-3). [Wording of the first parenthesised item amended
+  by C6-G1, below.]
+
+  **G-1 amendment C6-G1: modelled-device reads.** [Engineering decision,
+  2026-12-19. Proposed in `foundations/candidates/C-6.6.md` §3.8; adopted with
+  the changes recommended by the independent review
+  `research/reviews/G1-amendment-review.md` §6, which was written before its
+  author read any C-6 text. The proposer had an interest in this rule; the
+  coverage, unit and no-bypass conditions are the reviewer's.] Under (b), the
+  quantities a run defines include a **modelled-device read count**: the
+  number of reads of tuples of the heads that the template declares as
+  modelling the challenge's device (its *device heads*). Two conditions
+  apply. (i) The count must be defined in the candidate's **frozen text**, as
+  a function of the charges its cost model makes at every honest event,
+  observer evaluations included, with the same quantification over
+  presentations and demonic choices as its other charges. A count defined
+  only in a result or by a grader does not qualify. (ii) Every device-head
+  tuple that the evaluation reads must count: a probe that matches *m*
+  tuples counts at least *m*. A bound on such a count is expressed. It bounds
+  reads of the template's modelled device only. It is not a bound on the I/O
+  of the construction's own storage (for example an FS-16 backend), or on
+  bytes or blocks on a medium. Those stay unexpressed at template level, and
+  a case that uses this clause reports them separately.
+
+  A case that uses this clause must show the following, and the grader
+  checks it: (a) **unit**: each device-head tuple holds at most one of the
+  challenge's I/O units (for example at most `B` entries of one block);
+  (b) **coverage**: all state that the challenge places on its device is held
+  in device heads, and every other head that the bounded operation reads
+  holds only state the challenge declares memory-resident (for example
+  memtables, or index and filter blocks "assumed cached"), with a size bound
+  in the challenge's parameters that is consistent with that declaration;
+  (c) **no bypass**: the bounded operation's answer is not taken from a
+  non-device head, an argument or a witness that carries device-resident
+  content, unless that content is checked by reads of device heads that the
+  count includes. If (a), (b) or (c) is not shown, the bound is graded as
+  unexpressed (G-7).
+
+  C6-G1 applies from the commit that adds it, with the same scope as G-1 to
+  G-8. Grades already recorded stand. A case re-graded under it is regression
+  evidence, not independent validation (Stage E). *Note (not part of the
+  rule):* in C-6 drafts the count is `probe_𝔅` (FS-12.6, Δ-K8); whether C-6's
+  text meets condition (i), including the explicit quantification over
+  presentations, is for C-6 to state.
 - **G-2 (graded on what is built).** A case is graded on the template it
   presents, encoded or written at program level (heads, guards, witness shape,
   cost rows). A better design described only in prose does not change the
