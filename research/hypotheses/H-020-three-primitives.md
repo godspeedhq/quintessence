@@ -117,3 +117,17 @@ Made before any mapping.
 - E ≤ 37% of N → **Rejected** (C-7's rate).
 - Otherwise → **Inconclusive**.
 - The original rule over 82 items is also reported, for continuity.
+
+## Amendment A2 (2026-12-19, before any batch result was returned): the growth rule
+
+[Eng] The user's framing of the goal: the primitive set should represent every existing data structure and every one still to be discovered. If a structure does not fit, the missing piece becomes a **new primitive**.
+
+To keep that rule from being vacuous (every structure its own primitive, the analogue of F-001), a proposed new primitive must meet three conditions:
+1. **Irreducible.** It cannot be built cost-faithfully (grade E) from the existing primitives plus layers.
+2. **General.** It is stated without reference to any one structure, and it makes at least one other item E, or improves one, beyond the item that prompted it.
+3. **Small.** It is a storage primitive with a stated cost model, in the style of P1–P3. It is not a whole data structure.
+
+**What the test now also measures:**
+- For every item graded C or G, the mapper names the smallest missing primitive that would make it E, or says that none would. Those names are grouped into candidate primitives P4, P5 and so on.
+- **The size of the final set.** Three plus the candidates that meet conditions 1–3, compared against the number of items covered.
+- **The growth signal.** The order is rounds 1 → 5, read as discovery order. In each round, how many structures needed a primitive not already present after the earlier rounds? The claim "a small set suffices" is supported if that count falls towards zero.
