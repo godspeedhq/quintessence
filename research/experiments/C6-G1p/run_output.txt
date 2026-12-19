@@ -1,0 +1,43 @@
+== sanity: answers equal RunGet.lean's kernel-checked ones ==
+get(a) at p=2: [3] expected [3] OK
+get(a) at p=3: [] expected [] OK
+get(b) at p=4: [5] expected [5] OK
+get(a) at p=5: [3] expected [3] OK
+get(a) at p=5: [3] expected [3] OK
+get(b) at p=5: [5] expected [5] OK
+get(a) at p=6: [100] expected [100] OK
+get(a) at p=6: [100] expected [100] OK
+get(b) at p=6: [5] expected [5] OK
+
+== probe_B of get on the example states (B = {E, RT}) ==
+st2: get(a) p=2: |D_Int|=3 |E|=2 |RT|=0  probe_B(max1)=26  probe_B(sumM)=14
+st5: get(a) p=5: |D_Int|=6 |E|=4 |RT|=1  probe_B(max1)=74  probe_B(sumM)=40
+st6: get(a) p=6: |D_Int|=8 |E|=5 |RT|=1  probe_B(max1)=104  probe_B(sumM)=59
+st8: get(b) p=6: |D_Int|=6 |E|=2 |RT|=0  probe_B(max1)=44  probe_B(sumM)=5
+
+== family F1: n distinct keys k0..k{n-1}, one Put each, no RT, all in one bottom run ==
+   (#L0 + L fixed; the bound is c*(#L0+L), a constant per instance)
+n=  2: |D_Int|=  4  get(k000): probe_B(max1)=   28  probe_B(sumM)=    5
+n=  4: |D_Int|=  6  get(k000): probe_B(max1)=   44  probe_B(sumM)=    5
+n=  8: |D_Int|=  9  get(k000): probe_B(max1)=   74  probe_B(sumM)=    5
+n= 16: |D_Int|= 17  get(k000): probe_B(max1)=  138  probe_B(sumM)=    5
+n= 32: |D_Int|= 33  get(k000): probe_B(max1)=  266  probe_B(sumM)=    5
+
+== family F3: as F1, plus one Merge operand of k000 (seq n+1); no RT ==
+n=  2: |D_Int|=  5  get(k000)=[8]: probe_B(max1)=   36  probe_B(sumM)=   18
+n=  4: |D_Int|=  7  get(k000)=[8]: probe_B(max1)=   52  probe_B(sumM)=   22
+n=  8: |D_Int|= 10  get(k000)=[8]: probe_B(max1)=   82  probe_B(sumM)=   28
+n= 16: |D_Int|= 18  get(k000)=[8]: probe_B(max1)=  146  probe_B(sumM)=   44
+n= 32: |D_Int|= 34  get(k000)=[8]: probe_B(max1)=  274  probe_B(sumM)=   76
+
+== family F2: as F1 plus r range tombstones over keys not containing k000 ==
+n=8 r=0: |D_Int|=  9  get(k000): probe_B(max1)=   74
+n=8 r=2: |D_Int|= 11  get(k000): probe_B(max1)=   90
+n=8 r=4: |D_Int|= 13  get(k000): probe_B(max1)=  106
+n=8 r=8: |D_Int|= 17  get(k000): probe_B(max1)=  138
+
+== iterator on family F1, range [k000, k001) (output = 1 pair) ==
+n=  2: |D_Int|=  4  iter: probe_B(max1)=   29
+n=  4: |D_Int|=  6  iter: probe_B(max1)=   45
+n=  8: |D_Int|=  9  iter: probe_B(max1)=   75
+n= 16: |D_Int|= 17  iter: probe_B(max1)=  139
