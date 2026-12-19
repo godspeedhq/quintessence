@@ -4,9 +4,10 @@ import Quintessence.C6.Vec6
 import Quintessence.C6.Anti6
 import Quintessence.C6.Cost6Gen
 import Quintessence.C6.Core6
+import Quintessence.C6.NcRun6
 
 /-!
-# C-6.2: axioms of the main M6-1, M6-2, M6-3 and M6-7 theorems
+# C-6.2: axioms of the main M6-1, M6-2, M6-3, M6-5 and M6-7 theorems
 
 Expected for every theorem: a subset of `[propext, Classical.choice, Quot.sound]` (Lean's standard
 axioms). No `sorryAx`, no added axiom, no `native_decide` (`Lean.ofReduceBool`).
@@ -77,6 +78,31 @@ The `C6/NotInScope/` files (draft 1's `iser` and `MIN`/`MAX`) are deliberately n
 #print axioms Quintessence.C6.metaCommitR_up_L0E6
 #print axioms Quintessence.C6.reachable_up_L0E6
 #print axioms Quintessence.C6.reachableR_up_L0E6
+-- M6-5: Coop6 (FS-12.6/FS-12.9 on Core6, χ = coop)
+#print axioms Quintessence.C6.Mor.FpOf_up
+#print axioms Quintessence.C6.Coop.workH6_up
+#print axioms Quintessence.C6.Coop.wbitsH6_up
+#print axioms Quintessence.C6.Coop.spaceH6_up
+#print axioms Quintessence.C6.Coop.evCharges6_up
+#print axioms Quintessence.C6.Coop.coopRecords6_up
+#print axioms Quintessence.C6.Coop.gradeCoop6_up
+#print axioms Quintessence.C6.Coop.gradeCoop6_sound
+#print axioms Quintessence.C6.Coop.mc_script6
+#print axioms Quintessence.C6.Coop.instantiate_KMap6
+#print axioms Quintessence.C6.Coop.kmap_grade_coop6
+#print axioms Quintessence.C6.Coop.kmap_coop6_nonvacuous
+#print axioms Quintessence.C6.Coop.scriptSF_run6
+#print axioms Quintessence.C6.Coop.slowfail_work_violation6
+#print axioms Quintessence.C6.Coop.slowfail_grade_false6
+#print axioms Quintessence.C6.Coop.slowfail_large_N6
+#print axioms Quintessence.C6.Coop.slowfail_instance6
+-- M6-5 / C6-K3: χ = nc (encoding; negative half)
+#print axioms Quintessence.C6.Coop.ncInduced6_coop
+#print axioms Quintessence.C6.Coop.ncHon6_coop
+#print axioms Quintessence.C6.Coop.coop_rec_mem_nc
+#print axioms Quintessence.C6.Coop.slowfail_grade_false_nc6
+#print axioms Quintessence.C6.Coop.slowfail_large_N_nc6
+#print axioms Quintessence.C6.Coop.slowfail_instance_nc6
 -- M6-7: indexed evaluator
 #print axioms Quintessence.C6.Ix.evalIx6_eq_evalD6
 #print axioms Quintessence.C6.Ix.letEnvIx6_eq_letEnv6
