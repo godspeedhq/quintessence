@@ -1,0 +1,23 @@
+import Quintessence.C5.EvalIxTestDefs
+
+/-!
+# E1 control: the TC observer scan kernel-checked on the **old** evaluator `C5.evalQ`
+
+Resource control for `EvalIxTestKernelTC.lean` (same fact, checked on `evalQIx` and
+transferred). **Do not build this file as part of the library.** Observed 2026-12-19: **killed at
+the 8 000 MB cap after 76 s**, so `scanTC_old` is **not machine-checked here**; its content is
+machine-checked as `scanTC_out` in `EvalIxTestKernelTC.lean` (peak 392 MB, 5 s alone).
+-/
+
+set_option maxRecDepth 100000
+
+namespace Quintessence.C5.IxTest
+
+open Quintessence.C43 (Val Srt Str Ref Struct)
+open Quintessence.C5
+
+theorem scanTC_old :
+    evalQ id scanTC (mkT 0) PT = [[.int 2, .str ra], [.int 3, .str ra], [.int 1, .str ra]] := by
+  decide +kernel
+
+end Quintessence.C5.IxTest

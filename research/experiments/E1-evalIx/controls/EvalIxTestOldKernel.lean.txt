@@ -1,0 +1,35 @@
+import Quintessence.C5.EvalIxTestDefs
+
+/-!
+# E1 control: kernel checks on the **old** evaluator `C5.evalQ` (resource control, not a check)
+
+**Do not build this file as part of the library.** It exists to compare resources with
+`EvalIxTestKernel.lean`, which checks the same facts on `evalQIx` and transfers them.
+Observed 2026-12-19 with the watchdog of `scripts/leancheck.ps1` (copy with a lower cap):
+* `scanWit_old` alone: checks, peak 385 MB, 4 s (so the witnessed scan by itself was not what
+  exhausted memory on 2026-12-18);
+* with `guards_old` added: **killed at the 8 000 MB cap after 77 s** (`vAdj` has seven nested
+  `∃`). So `guards_old` is **not machine-checked here**; its content is machine-checked as
+  `guards_out` in `EvalIxTestKernel.lean`.
+-/
+
+set_option maxRecDepth 100000
+
+namespace Quintessence.C5.IxTest
+
+open Quintessence.C43 (Val Srt Str Ref Struct)
+open Quintessence.C5
+
+theorem scanWit_old :
+    evalQ id scanWit (mk rowsBase) (P wOk) = [[.int 2, .str x2], [.int 11, .str Bp]] := by
+  decide +kernel
+
+theorem guards_old :
+    evalQ id gFirst (mk rowsBase) (P wOk) = [[.bool true]] ∧
+    evalQ id gLast (mk rowsBase) (P wOk) = [[.bool true]] ∧
+    evalQ id vAdj (mk rowsBase) (P wOk) = [] ∧
+    evalQ id gLast (mk rowsBase) (P wShort) = [] ∧
+    evalQ id vAdj (mk rowsBase) (P wSkip) = [[.bool true]] := by
+  decide +kernel
+
+end Quintessence.C5.IxTest
