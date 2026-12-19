@@ -14,7 +14,7 @@
 
 ## Table
 
-| Row | Clause (C-7) | Lean definition and checks | Status | Fidelity | Note |
+| Row | Clause (C-7.1) | Lean definition and checks | Status | Fidelity | Note |
 |---|---|---|---|---|---|
 | F7-INH | Every clause of frozen C-6 v1 that C-7 does not amend (C-7 §0.0) | — | NOT-MODELLED | inherited | reason: no new artefact; each such clause keeps its FAITH6 row and status (36 rows; 29 MATCH, 1 PARTIAL, 6 NOT-MODELLED, per FAITH6 §Counts) |
 | F7-1a | Δ7-1 (a), (c): `Dense(pos, R)` over positions 1..n; the `seq(pos)` charge `‖R‖_u + \|R\| + 1` if dense, else the frozen charge; no output changes; Δ7-1 (b): `sort` keeps the frozen charge | `C71.posCol`, `C71.denseRange`, `C71.Dense`, `C71.denseB`, `C71.decCharge7`, `C71.denseB_iff`, `C71.decCharge7_seq_dense`, `C71.decCharge7_seq_not_dense`, `C71.dense_mem`, `C71.dense_range`, `C71.dense_length`, `C71.dense_colDistinct`, `C71.seq_run_dense` | MATCH | EXACT | `Dense` is `List.Perm` of the `pos`-components of `dedup R` with `1..n` as `Val.int` (`denseRange n` = `(List.range n).map (k + 1)`), which is the clause's "permutation of the `Int` values 1..n". Outputs: `decCharge7` changes charges only; `Dec.run` is reused, so no output changes by construction. `sort`, `nest_map`, `nest_set` and every other row fall through to `Dec.charge` (the frozen rows), so (b) holds by the definition's last case. A dense input passes `seq`'s distinctness test (`dense_colDistinct`), so the decoder outputs a sequence (`seq_run_dense`). Vectors (`decide`): positions {2, 1} and an M-in encoded 3-sequence dense; {1, 3}, {0, 1} (draft 1's convention) and a `Bool` position not dense; a 3-tuple dense input is charged strictly less than under the frozen row |
@@ -29,7 +29,7 @@
 | F7-3 | Δ7-3: L-142 (no multi-owner relation) | — | NOT-MODELLED | NOT-MODELLED | reason: a limitation row (text) |
 | F7-4 | Δ7-4: L-143 (D8′ covers Idents only) | — | NOT-MODELLED | NOT-MODELLED | reason: a limitation row (text); D8′ itself is FAITH6 F-79 |
 | F7-5 | Δ7-5: L-144 (witnessed read-only operations, Fix 96 kept), the K9 ledger cell and the RC-37 cell | — | NOT-MODELLED | NOT-MODELLED | reason: a limitation row and a text correction; Fix 96 is FAITH6 F-84 (NOT-MODELLED there too) |
-| F7-6 | Δ7-6: assumption (Gran) sector ≤ g ≤ one block; "FA-2 or FA-2T" at granularity g; per-unit TornDetect; proof scope | — | NOT-MODELLED | NOT-MODELLED | reason: an added assumption and a reading (text); the crash models (`fmTorn`, `reorderCrash`) are per block and unchanged, and no sub-block device model is built, which is why a block-granular proof does not cover a sector-granular deployment |
+| F7-6 | Δ7-6: assumption (Gran) sector ≤ g ≤ one block; "FA-2 or FA-2T" at granularity g; per-unit TornDetect; proof scope | — | NOT-MODELLED | NOT-MODELLED | reason: an added assumption and a reading (text); the crash models (`fmTorn`, `reorderCrash`) are per block and unchanged, and there is no sub-block device model in the C6 core model; the round-2 validation model `Validation.PB1.fmDT` is per sector (`Validation/PB1/Torn.lean`, `cowT_correct`). That is why a block-granular proof does not cover a sector-granular deployment |
 
 ## Counts
 
@@ -40,5 +40,5 @@
 - `scripts/leancheck.ps1 -Files Quintessence/C7/Charge71.lean -CapMB 6000`: **errors=0**, peakMB 296 (sampled working set), not killed, about 3 s. Run under `formal/lean/.leanlock`.
 - In-file axiom audit: all 28 theorems listed at the end of `Charge71.lean` print subsets of `[propext, Classical.choice, Quot.sound]`.
 - `grep` over `Charge71.lean` for `sorry`, `admit`, `native_decide` and `axiom` declarations: none.
-- `python scripts/check_table.py formal/lean/Quintessence/C7/FAITH71.md --strict`: exit 0, run with `C7/Charge71.lean` intent-to-add in a **scratch copy** of the git index (`GIT_INDEX_FILE`); the real index was not touched. **Re-run once the file is committed.**
+- `python scripts/check_table.py formal/lean/Quintessence/C7/FAITH71.md --strict`: "checked 5 claiming rows; 0 fail", exit 0 on the tracked tree (`aebca2b`; `C7/Charge71.lean` is tracked). The earlier scratch-index run is superseded.
 - Existence, not adequacy, is checked; statements were matched to clauses by reading.
