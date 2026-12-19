@@ -1,6 +1,6 @@
 # RECHECK6: Lean model of candidate C-6 (target: draft 3, `foundations/candidates/C-6.3.md`; M6-0 to M6-3 were built against draft 2)
 
-Status: M6-0 to M6-3 and M6-7 done; M6-5 coop done, χ = nc encoded with its negative half (C6-K3 positive half open, see below). Draft 3 moved Δ-K9 (`wout_R`) to the ledger: not built (A6-w is C-5.6's). `probe6` deferred (R17-N8; draft 3 repairs the TC charge). This lists the C6 modules, the names proved, and what waits for later phases.
+Status: M6-0 to M6-3, M6-6 (C6-P, against C-6.5) and M6-7 done; M6-5 coop done, χ = nc encoded with its negative half (C6-K3 positive half open, see below). Draft 3 moved Δ-K9 (`wout_R`) to the ledger: not built (A6-w is C-5.6's). `probe6` deferred (R17-N8; draft 3 repairs the TC charge). This lists the C6 modules, the names proved, and what waits for later phases.
 Phase numbers are draft 2's (§1.0F6 plan). Draft 2 renumbered the phases: draft 1's M6-8 (the
 evaluator port) is draft 2's M6-7.
 
@@ -35,7 +35,17 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 | `NcCong6.lean` | C6-K3 (+) piece 2 | `AgreeM` (same `Map` facts); `trig_K6`, closed forms of P1/w5/w6/w10; **`workOk_put_cong`**, **`workOk_rem_cong`** | 0 errors, 293 MB (first version killed at 11993 MB, rewritten with closed forms) |
 | `NcStep6.lean` | C6-K3 (+) piece 2 | `spaceH6_cong`, `kvSize6_cong`, **`coopStep6_cong`** (same flag, agreeing post-states), **`evCharges6_cong`** (work, wbits, space, wit, obs, osp equal at agreeing `KF6` states with guard count 1) | 0 errors, 291 MB |
 | `NcKMapGrade6.lean` | C6-K3 (+) piece 3 | `kRz6`, `KMapNc6`; `coopStep6_KV`; **`nc_one`**, **`nc_sim`** (record alignment: ρ̂ fully induced in coop from σK6, `S_KV` steps, equal `size(α)` list, every honest record equals the coop record at its index); `kmap_coop6_at`; **`kmap_grade_nc6`** (MC-T22(a-nc), `c = 32`, every `c_w ≥ 1`, every host run with `S_KV` honest events) | 0 errors, 362 MB |
-| `Axioms.lean` | M6-8 | `#print axioms` of the theorems above (108 lines) | 0 errors, 288 MB |
+| `PFs6.lean` | M6-6, C6-P(i) | per-file device (FA-EX): `Fs` (durable/visible images, dirty blocks, errseq `es`/`rp`, handles `hf`/`seen`/`isOpen`), events `write`, `wb` (writeback; `ok`, `land`, `keep`), `flush` (per-handle error report, FA-1′), `openH`, `close`, `crashProc`, `crashPower` (outcome must be a `Fate` of pending writes), `forget` (FA-1′(e) forgetting); `RPH6` (FA-1′(e) as an explicit parameter, L-124); `Fate`, `fate_iff` (= `reorderCrash`), cell lemmas | 0 errors, 233 MB |
+| `PRed6.lean` | M6-6, C6-P(i) | **`errFault_reduces6`** (err/power recovery ⇒ a FA-2 outcome: a crash-model image over the logged writes), **`procSync_reduces6`** (proc recovery + SC-9's `ok` flush ⇒ every write landed, under `RPH6`), `fa1_b6`, `err_only_if6`, **`fail_reported6`** (per-handle reporting), `rph_needed6` (concrete trace: without FA-1′(e) the SC-9 flush is `ok` though a write was lost), `stale_vis6` (visible ≠ logical image), **`wlog_eq_wlogH`** (SC-RM: the logical image depends only on writes, for programs and observers), **`converge6`** (SC-DR) | 0 errors, 280 MB |
+| `PNs6.lean` | M6-6, C6-P(i) | FA-NS: namespace actions `create`/`unlink`/`rename` (atomic), dependency order `NDep`, pending queue with `promote`; **`ns_closed6`** (durable namespace is dependency-closed), **`ns_sticky6`** (namespace errors sticky until remount), `ns_remount6`, `dsync_err_if6`, `dsync_err_only_if6` | 0 errors, 266 MB |
+| `PSC1m6.lean` | M6-6, C6-P(ii)/(vi) | `DMech` (C-4.12 `Mechanism` over indexed states + delayed program `progD`), `segW` (per-commit writes on the logical image, Fix 90), `Issued` (complete commits + strict prefix of the next), **`PrefixAtomic6`** (SC-1m (a) power, (b) flush, (c) proc), `prefixAtomic_durable6` | 0 errors, 235 MB |
+| `PTr6.lean` | M6-6, C6-P(ii) | `Cls`, `CP`, `Kind`, log entries `Ent`, `Cfg`, `top`, `dIdx`, `logical`, **`TStep`** (`TraceC6`: `commitP` only with nothing pending (Fix 93), `commitD` (SC-2p), `issue`, `sync`, `release` (durable-class rule), `recover κ` (implementation-owned outcome: proc = all issued writes land; power = crash-model outcome; mid-commit prefixes included), `crashP`), `Exe`, `cfg0` | 0 errors, 234 MB |
+| `PTr6Inv.lean` | M6-6, C6-P(ii)/(iv) | `TInv`; `tinv_step`; **`trace_inv6`** (D1: durable image clean and recovering `(base, σ_base)`, lineage committed), `rec_core` | 0 errors, 288 MB |
+| `PTrD6.lean` | M6-6, C6-P(ii) | `live`, `cdur`, `step_shape`, `EpI`, **`rec_index`** (recovery of kind ρ resumes at `≥ dIdx ρ`), `Trk`, **`durable_survives6`** (D3′/D4′), **`release_durable6`** (D2′, durable components) | 0 errors, 235 MB |
+| `PD8_6.lean` | M6-6, C6-P(iii) | allocator model with a power-durable reservation record; **`persist_no_reABA_res6`** (D8′ with Fix 103 ⇒ an Ident revealed by containment or by naming is never re-minted), **`reABA_without_res6`** (concrete trace without the guard) | 0 errors, 246 MB |
+| `PRedo6.lean` | M6-6, C6-P(vi) | `redoGroup6` (header + generation-tagged records; delayed commit = one block write; durable commit/repair = new header + flush); **`redoGroup6_contract`** (C-4.12 `Correct` under `HonestFlush` ∧ `CrashSubset`), **`redoGroup6_correct`** (SC-1m) | 0 errors, 303 MB |
+| `PInst6.lean` | M6-6, C6-P(iv)/(v) | **`persist_safe6`** (MC-T26(a) on Core6), **`persist_cow_instance6`**, **`persist_redo_instance6`** (durable classes), **`trace_reachable6`** (MC-T26(a) on `TraceC6`) | 0 errors, 282 MB |
+| `Axioms.lean` | M6-8 | `#print axioms` of the theorems above (108 lines + 29 M6-6 theorems; all within `[propext, Classical.choice, Quot.sound]`) | 0 errors, 292 MB |
 | `NotInScope/Iser6.lean` | — | **not in C-6.2 scope** (draft 1 Δ-A2): `iserV`, `leb_prefix`, `serIser_prefix`, `ser_ne_iser`, `iserV_inj`, `codes_unique` | 0 errors, 236 MB |
 | `NotInScope/Ext6.lean` | — | **not in C-6.2 scope** (draft 1 Δ-K5): `extAgg`, `extAgg_spec`, `extAgg_setEq` (draft 1's `minOf_setEq`), `extAgg_identPrin` | 0 errors, 244 MB |
 
@@ -55,7 +65,8 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 | `NcRun6` (F-73), `slowfail_grade_false_nc6` (C6-K3 negative half) | done |
 | `kmap_grade_nc6` (C6-K3 positive half, U-17) | **done** (U-17 answered positively for `K_map`). See "C6-K3 status" below |
 | `probe6` (F-74) | deferred (R17-N8; draft 3 repairs the TC charge) |
-| M6-4, M6-6, M6-8 table | open |
+| M6-6 (C6-P) | built; see "C6-P status" below |
+| M6-4, M6-8 table | open |
 
 ## C6-K3 status (χ = nc) and U-17
 
@@ -87,3 +98,31 @@ Single-module builds used for imports (under the lock): `C6.Mor` (369 MB), `C6.W
 M6-5: `C6.Coop6` (367 MB), `C6.Coop6KMap` (287 MB), `C6.NcRun6` (281 MB); `C5.Coop5KMap` was already built.
 C6-K3 (+): `C6.NcQS6` (352 MB), `C6.NcKMap6` (357 MB), `C6.NcInv6` (282 MB), `C6.NcWork6` (123 MB), `C6.NcCong6` (282 MB),
 `C6.NcStep6` (284 MB), `C6.NcKMapGrade6` (368 MB).
+
+## C6-P status (M6-6, persistence; target C-6.5 §0.7)
+
+* (i) Recovery lemmas: FA-EX per-file devices (`PFs6`); FA-1′ (a)–(d) as model rules, (e) as the
+  parameter `RPH6` (`procSync_reduces6` needs it; `rph_needed6` shows it is needed); SC-8 as the
+  reductions `errFault_reduces6`/`procSync_reduces6`; SC-9's flush in `procSync_reduces6`; SC-DR
+  `converge6`; SC-RM `wlog_eq_wlogH` and `logical` in `TraceC6` (programs and observers read the same
+  image). FA-NS in `PNs6`.
+* (ii) D1 (`trace_inv6`), D3′/D4′ (`durable_survives6`), D2′ for durable-class components
+  (`release_durable6` + `durable_survives6`), on `TraceC6` with the logical image, Fix 93 (`commitP`
+  requires `iss = buf = []`), implementation-owned `err`/crash outcomes (`recover`). Fix 102 is
+  modelled by omission: maintenance writes touch only data `M.recover` does not read (the D8′ record,
+  `PD8_6`), so they do not appear in `TraceC6`'s image. **Not formalised:** D2′ for delayed-class
+  components via SC-10 (grace deadlines; see spec finding SF-1).
+* (iii) D8′: `persist_no_reABA_res6` at the Ident-set level (allocator model, not linked to `tsys5`'s
+  `Alloc`); necessity `reABA_without_res6`.
+* (iv) MC-T26(a): `persist_safe6`, `trace_reachable6`.
+* (v) `persist_cow_instance6`, `persist_redo_instance6` (C-4.12 `SysReach` instances; not lifted to
+  `DMech`'s indexed states).
+* (vi) `redoGroup6_correct` (+ `redoGroup6_contract`).
+
+Spec findings: **SF-1** (SC-10 + FA-8 with a closed deadline does not give D2′ at the boundary
+`t_r + γ = t_c`); **SF-2** (SC-1m (a)/(c) silent on crashes in the middle of a commit's writes;
+`PrefixAtomic6` states them).
+
+M6-6 single-module builds (under the lock): `C6.PFs6` (237 MB), `C6.PSC1m6` (235 MB), `C6.PTr6` (235 MB),
+`C6.PTr6Inv` (308 MB), `C6.PRed6` (228 MB), `C6.PNs6` (247 MB), `C6.PTrD6` (235 MB), `C6.PD8_6` (233 MB),
+`C6.PRedo6` (327 MB), `C6.PInst6` (206 MB).

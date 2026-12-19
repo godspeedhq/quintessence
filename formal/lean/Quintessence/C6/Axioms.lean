@@ -6,9 +6,15 @@ import Quintessence.C6.Cost6Gen
 import Quintessence.C6.Core6
 import Quintessence.C6.NcRun6
 import Quintessence.C6.NcKMapGrade6
+import Quintessence.C6.PRed6
+import Quintessence.C6.PNs6
+import Quintessence.C6.PTrD6
+import Quintessence.C6.PD8_6
+import Quintessence.C6.PRedo6
+import Quintessence.C6.PInst6
 
 /-!
-# C-6.2: axioms of the main M6-1, M6-2, M6-3, M6-5 and M6-7 theorems
+# C-6.2: axioms of the main M6-1, M6-2, M6-3, M6-5, M6-6 and M6-7 theorems
 
 Expected for every theorem: a subset of `[propext, Classical.choice, Quot.sound]` (Lean's standard
 axioms). No `sorryAx`, no added axiom, no `native_decide` (`Lean.ofReduceBool`).
@@ -135,3 +141,39 @@ The `C6/NotInScope/` files (draft 1's `iser` and `MIN`/`MAX`) are deliberately n
 -- RC-28 vectors
 #print axioms Quintessence.C6.Vec.qOdd_ans
 #print axioms Quintessence.C6.Vec.divZero_false
+-- M6-6 (C6-P): persistence model
+-- (i) per-file devices, FA-EX, FA-1′ ((e) = `RPH6` parameter), SC-8/SC-9 reductions, SC-DR, SC-RM
+#print axioms Quintessence.C6.P.errFault_reduces6
+#print axioms Quintessence.C6.P.vis_out6
+#print axioms Quintessence.C6.P.fa1_b6
+#print axioms Quintessence.C6.P.err_only_if6
+#print axioms Quintessence.C6.P.fail_reported6
+#print axioms Quintessence.C6.P.procSync_reduces6
+#print axioms Quintessence.C6.P.rph_needed6
+#print axioms Quintessence.C6.P.stale_vis6
+#print axioms Quintessence.C6.P.wlog_eq_wlogH
+#print axioms Quintessence.C6.P.converge6
+-- (i) FA-NS: dependency-closed durability, sticky namespace errors
+#print axioms Quintessence.C6.P.ns_closed6
+#print axioms Quintessence.C6.P.ns_sticky6
+#print axioms Quintessence.C6.P.ns_remount6
+#print axioms Quintessence.C6.P.dsync_err_if6
+#print axioms Quintessence.C6.P.dsync_err_only_if6
+-- (ii), (iv) `TraceC6`: D1, κ-durability, D3′/D4′, D2′ (durable components), MC-T26(a)
+#print axioms Quintessence.C6.P.prefixAtomic_durable6
+#print axioms Quintessence.C6.P.tinv_step
+#print axioms Quintessence.C6.P.trace_inv6
+#print axioms Quintessence.C6.P.rec_index
+#print axioms Quintessence.C6.P.durable_survives6
+#print axioms Quintessence.C6.P.release_durable6
+#print axioms Quintessence.C6.P.trace_reachable6
+#print axioms Quintessence.C6.P.persist_safe6
+-- (iii) D8′
+#print axioms Quintessence.C6.P.persist_no_reABA_res6
+#print axioms Quintessence.C6.P.reABA_without_res6
+-- (v) cow / redo instances (durable classes)
+#print axioms Quintessence.C6.P.persist_cow_instance6
+#print axioms Quintessence.C6.P.persist_redo_instance6
+-- (vi) delayed backend
+#print axioms Quintessence.C6.P.redoGroup6_contract
+#print axioms Quintessence.C6.P.redoGroup6_correct
