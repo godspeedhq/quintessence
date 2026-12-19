@@ -51,9 +51,9 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 | `NcTau6.lean` | C6-K3, F-86 | **`RzTau6`** (A2's τ-clause as a hypothesis on nc templates); **`rz_tau6`** (`KMapNc6` satisfies it on every `S_KV` step, `o₁ ≠ o₂`); **`kmap_grade_nc6_tau`** (`kmap_grade_nc6` with the τ-clause in its conclusion) | 0 errors, 292 MB |
 | `RunLen6.lean` | C6-FT, F-85 | FS-12.1 run length (Fix 99): **`RunLenOK`** (R's step charges on ρ̂, at `wRep`, number exactly the steps of ρ̂), `gradeCoop6L`, `gradeNc6L` (the grade checks with the test), `gradeCoop6L_sound`, `gradeNc6L_sound`; the gap: `nilRef`, `coopRecords6_nilRef` (`Z6` truncates), `gradeCoop6_nilRef`, **`gradeCoop6L_nilRef`**, **`gradeNc6L_nilRef`**; `runLen_rhash7`; **`kmap_grade_coop6L`**, **`kmap_grade_nc6L`**, `slowfail_grade_false6L`, `slowfail_grade_false_nc6L` | 0 errors, 286 MB |
 | `Probe6.lean` | C6-FT, F-74 | `probe_𝔅` (C-6.7 Δ-K8, Fix 108) over device heads `B`: `devRef`, `matchCnt6`, `atomProbe6` (max(1, size of M) per probe), (TC)(i) per Fix 81 (`best6` max over orders, `lvlWalk6`, `levNodes6`, `tcProbe6`), **`probe6`**, `probeU6`, `probeQU6`; **`probe6_nil`**, **`probe6_mono`**, **`probe6_rel`**/`probeU6_rel`/`probeQU6_rel` (𝓛1, set form, 𝔅 renamed), **`probe_setext6`**, `probeQ_setext6`, `probeU6_generic`, **`probe6_le_costE6`** (TC-free only) | 0 errors, 370 MB |
-| `ProbeEv6.lean` | C6-FT, F-74 | per event: `PItem`, `chargedItems6` (`workH6`'s formulas and queries, its control flow), **`probeH6`** = Σ `probe_𝔅` over them (flag `grantAll` for grant members under ν = up-to-veto), `probeObs6`; `probeH6_nil`, `probeH6_mono`, **`probeH6_grantAll_mono`** | 0 errors, 334 MB |
+| `ProbeEv6.lean` | C6-FT, F-74 | per event: `PItem`, `chargedItems6` (`workH6`'s formulas and queries, its control flow), **`probeH6`** = Σ `probe_𝔅` over them (flag `grantAll` for grant members under ν = up-to-veto), `probeObs6`; `probeH6_nil`, `probeH6_mono`, **`probeH6_grantAll_mono`**; Fix 109 instance **`probeH6F109`** (`grantAll = true`), `grantAll_filter_all`, `grantFalse_filter`, `probeH6F109_nil`, `probeH6F109_mono`, `probeH6_le_F109` | 0 errors, 335 MB |
 | `ProbeVec6.lean` | C6-FT, F-74 | `decide +kernel` checks: LET-Σ over a free base sequence probes the device head once per `D_Int` value: `probe_q4` (12 = 3·4), `probe_q5` (15 = 3·5), `probe_q4_undeclared` (0) | 0 errors, 275 MB |
-| `Axioms.lean` | M6-8 | `#print axioms` of the theorems above (108 lines + 29 M6-6 theorems + 11 C-6.6-phase theorems + 12 F-85 theorems + `fate_iff`, cited by FAITH6, + 25 F-74 theorems; 185 lines: 164 on `[propext, Classical.choice, Quot.sound]`, 15 on `[propext, Quot.sound]`, 6 on `[propext]`; no `sorryAx`, no `Lean.ofReduceBool`). The `div`/`mod` lines are kept and marked ledger (C-6.6 Δ-A1) | 0 errors, 300 MB |
+| `Axioms.lean` | M6-8 | `#print axioms` of the theorems above (108 lines + 29 M6-6 theorems + 11 C-6.6-phase theorems + 12 F-85 theorems + `fate_iff`, cited by FAITH6, + 25 F-74 theorems + 5 Fix 109 theorems; 190 lines: 167 on `[propext, Classical.choice, Quot.sound]`, 17 on `[propext, Quot.sound]`, 6 on `[propext]`; no `sorryAx`, no `Lean.ofReduceBool`). The `div`/`mod` lines are kept and marked ledger (C-6.6 Δ-A1) | 0 errors, 288 MB |
 | `NotInScope/Iser6.lean` | — | **not in C-6.2 scope** (draft 1 Δ-A2): `iserV`, `leb_prefix`, `serIser_prefix`, `ser_ne_iser`, `iserV_inj`, `codes_unique` | 0 errors, 236 MB |
 | `NotInScope/Ext6.lean` | — | **not in C-6.2 scope** (draft 1 Δ-K5): `extAgg`, `extAgg_spec`, `extAgg_setEq` (draft 1's `minOf_setEq`), `extAgg_identPrin` | 0 errors, 244 MB |
 
@@ -72,7 +72,7 @@ The C6 modules are not imported by `Quintessence.lean`. No C5 file was changed.
 | `wout_R` (draft 2 Δ-K9) | **dropped** (draft 3 moves it to the ledger). Not built; nothing to move to `NotInScope/` |
 | `NcRun6` (F-73), `slowfail_grade_false_nc6` (C6-K3 negative half) | done |
 | `kmap_grade_nc6` (C6-K3 positive half, U-17) | **done** (U-17 answered positively for `K_map`). See "C6-K3 status" below |
-| `probe6` (F-74) | **done** against C-6.7 Fix 108 (`Probe6`, `ProbeEv6`, `ProbeVec6`); see "C6-FT status" |
+| `probe6` (F-74) | **done** against C-6.8 Fix 109 (was C-6.7 Fix 108; `Probe6`, `ProbeEv6`, `ProbeVec6`); see "C6-FT status" |
 | M6-6 (C6-P) | built; see "C6-P status" below |
 | M6-4 | open (K1 is gone; nothing planned) |
 | M6-8 table (C6-FT) | **done**: `FAITH6.md`; see "C6-FT status" below |
@@ -173,3 +173,14 @@ committed. Axioms: 185 lines, all within `[propext, Classical.choice, Quot.sound
 (108) printed. Spec observation: `probe_𝔅 ≤ E` holds without TC (`probe6_le_costE6`) but not in general
 ((TC)(i)'s crossing level). Builds (under the lock): `C6.Probe6` (373 MB), `C6.ProbeEv6` (337 MB),
 `C6.ProbeVec6` (268 MB).
+
+**F-74 against C-6.8 Fix 109.** Fix 109 replaces Fix 108. Row F-74 is re-checked clause by clause and
+stays MATCH / EXACT (counts unchanged). The per-event sum now includes the step-9 grant members excluded
+under ν = up-to-veto: `probeH6F109` := `probeH6` with `grantAll = true` (`grantAll_filter_all`: the filter
+keeps every triggered member). (R4)'s written-out P_F + P_B is `tcProbe6` (`levNodes6`, `best6`,
+`lvlWalk6`). Fix 57 and Fix 58 quantifiers: the measure is invariant (`probe_setext6`, `probeQ_setext6`,
+`probeU6_generic`, `probe6_rel`). Event-level invariance of `probeH6F109` is not proved. Hash indexes:
+charge 0, not references. Spec note: FS-12.9's "upper bound for any evaluator that realises E₅'s plan"
+holds for (TC)(i) only for alternating or m-step one-sided evaluators (see the F-74 row). `check_table.py
+--strict`: 29 claiming rows, 0 fail. Axioms: 190 lines, all within `[propext, Classical.choice,
+Quot.sound]`. Under the lock: `ProbeEv6` check 335 MB, build `C6.ProbeEv6` 337 MB, `Axioms` 288 MB.

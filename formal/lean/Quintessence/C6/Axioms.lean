@@ -238,3 +238,9 @@ The `C6/NotInScope/` files (draft 1's `iser` and `MIN`/`MAX`) are deliberately n
 #print axioms Quintessence.C6.ProbeVec.probe_q4
 #print axioms Quintessence.C6.ProbeVec.probe_q5
 #print axioms Quintessence.C6.ProbeVec.probe_q4_undeclared
+-- F-74: Fix 109 (C-6.8) per-event instance
+#print axioms Quintessence.C6.Coop.grantAll_filter_all
+#print axioms Quintessence.C6.Coop.grantFalse_filter
+#print axioms Quintessence.C6.Coop.probeH6F109_nil
+#print axioms Quintessence.C6.Coop.probeH6F109_mono
+#print axioms Quintessence.C6.Coop.probeH6_le_F109

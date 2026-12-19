@@ -155,4 +155,42 @@ theorem probeH6_grantAll_mono (B : List Nat) (u : Nat) (H : Str → Str) (utv : 
            repeat' apply Nat.add_le_add_left
            exact probeItems6_filter_le _ _ _ _ _ (fun a _ => by simp)))
 
+
+/-! ## Fix 109 (C-6.8): the per-event sum with the grant members -/
+
+/-- **`probe_𝔅(t)` at an honest invocation, C-6.8 Fix 109**: the formulas and queries `work_H(t)`
+charges, **plus** the members of `𝒢` that FS-12.6 step 9 excludes under ν = up-to-veto. This is
+`probeH6` with `grantAll = true`. -/
+def probeH6F109 (u : Nat) (H : Str → Str) (utv : Bool) (σ : State Formula6 Query6) (p o : Nat)
+    (args : List AVal) (w : List (Nat × List Val)) (zf : Nat × List Val → Nat) (B : List Nat) : Nat :=
+  probeH6 u H utv true σ p o args w zf B
+
+/-- With `grantAll = true` step 9's filter keeps **every** triggered member: the members `work_H`
+charges (`!utv || e.2.1 = SELF`) and the ones it excludes under ν = up-to-veto. -/
+theorem grantAll_filter_all {α : Type} (utv : Bool) (sel : α → Bool) (l : List α) :
+    l.filter (fun e => !utv || true || sel e) = l := by
+  simp
+
+/-- With `grantAll = false` step 9's filter is `work_H`'s own (Fix 108's per-event sum). -/
+theorem grantFalse_filter {α : Type} (utv : Bool) (sel : α → Bool) (l : List α) :
+    l.filter (fun e => !utv || false || sel e) = l.filter (fun e => !utv || sel e) := by
+  simp
+
+theorem probeH6F109_nil (u : Nat) (H : Str → Str) (utv : Bool) (σ : State Formula6 Query6) (p o : Nat)
+    (args : List AVal) (w : List (Nat × List Val)) (zf : Nat × List Val → Nat) :
+    probeH6F109 u H utv σ p o args w zf [] = 0 :=
+  probeH6_nil u H utv true σ p o args w zf
+
+theorem probeH6F109_mono {B B' : List Nat} (hB : ∀ h ∈ B, h ∈ B') (u : Nat) (H : Str → Str) (utv : Bool)
+    (σ : State Formula6 Query6) (p o : Nat) (args : List AVal) (w : List (Nat × List Val))
+    (zf : Nat × List Val → Nat) :
+    probeH6F109 u H utv σ p o args w zf B ≤ probeH6F109 u H utv σ p o args w zf B' :=
+  probeH6_mono hB u H utv true σ p o args w zf
+
+/-- Fix 109's count is at least Fix 108's. -/
+theorem probeH6_le_F109 (B : List Nat) (u : Nat) (H : Str → Str) (utv : Bool) (σ : State Formula6 Query6)
+    (p o : Nat) (args : List AVal) (w : List (Nat × List Val)) (zf : Nat × List Val → Nat) :
+    probeH6 u H utv false σ p o args w zf B ≤ probeH6F109 u H utv σ p o args w zf B :=
+  probeH6_grantAll_mono B u H utv σ p o args w zf
+
 end Quintessence.C6.Coop
