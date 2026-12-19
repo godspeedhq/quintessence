@@ -102,3 +102,18 @@ Made before any mapping.
 - **Desk exercise.** The arguments are informal [IA], with no Lean and no executable models unless a mapper chooses to write one.
 - **The log-factor allowance may be more lenient than C-7's grading.** The strict count is the closer comparison with C-7's 30.
 - **Layers sit outside the foundation.** T3 moves guarantees out of the core. A high E share therefore says those guarantees cost little to provide in layers. It does not say the core guarantees them.
+
+## Amendment A1 (2026-12-19, before any batch result was returned)
+
+[Eng] By the user's direction, durability and storage-integrity requirements (the ZFS-directive concerns) are set aside for this test. The question is whether the 90 structures can be **rebuilt cost-faithfully from the three primitives**.
+
+**Grading change:**
+- Requirements about crash behaviour, torn or misdirected writes, corruption detection, media or device semantics, fsync behaviour and recovery procedures are **dropped** before grading. Each mapper lists the dropped requirements in a separate column, `Z-dropped`.
+- An item whose core is *only* such behaviour gets the new grade **Z** (persistence-only). P-B1..P-B4 are examples. Z items are excluded from the headline denominator.
+- The vacuity guard stays: a grade still turns on time and space cost, not on representability.
+
+**Decision rule restated over the non-Z well-posed items (N):**
+- E ≥ 55% of N → **Supported**.
+- E ≤ 37% of N → **Rejected** (C-7's rate).
+- Otherwise → **Inconclusive**.
+- The original rule over 82 items is also reported, for continuity.
