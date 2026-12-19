@@ -16,6 +16,8 @@ import Quintessence.C6.PTime6Inv
 import Quintessence.C6.PInstD6
 import Quintessence.C6.NcTau6
 import Quintessence.C6.RunLen6
+import Quintessence.C6.ProbeEv6
+import Quintessence.C6.ProbeVec6
 
 /-!
 # C-6.2: axioms of the main M6-1, M6-2, M6-3, M6-5, M6-6 and M6-7 theorems
@@ -210,3 +212,29 @@ The `C6/NotInScope/` files (draft 1's `iser` and `MIN`/`MAX`) are deliberately n
 #print axioms Quintessence.C6.Coop.slowfail_grade_false_nc6L
 -- C6-FT: cited by FAITH6.md (F-76.co) and not printed above
 #print axioms Quintessence.C6.P.fate_iff
+-- F-74: `probe_𝔅` (Δ-K8, Fix 108)
+#print axioms Quintessence.C6.probe6_nil
+#print axioms Quintessence.C6.probe6_mono
+#print axioms Quintessence.C6.probeU6_nil
+#print axioms Quintessence.C6.probeQU6_nil
+#print axioms Quintessence.C6.probeU6_mono
+#print axioms Quintessence.C6.probeQU6_mono
+#print axioms Quintessence.C6.probe6_le_costE6
+#print axioms Quintessence.C6.probeU6_le_costU6
+#print axioms Quintessence.C6.probe6_rel
+#print axioms Quintessence.C6.probeU6_rel
+#print axioms Quintessence.C6.probeQU6_rel
+#print axioms Quintessence.C6.probe_setext6
+#print axioms Quintessence.C6.probeQ_setext6
+#print axioms Quintessence.C6.probeU6_generic
+#print axioms Quintessence.C6.tcProbe6_inv
+#print axioms Quintessence.C6.levNodes6_rel
+#print axioms Quintessence.C6.atomProbe6_rel
+#print axioms Quintessence.C6.Coop.probeH6_nil
+#print axioms Quintessence.C6.Coop.probeH6_mono
+#print axioms Quintessence.C6.Coop.probeObs6_nil
+#print axioms Quintessence.C6.Coop.probeObs6_mono
+#print axioms Quintessence.C6.Coop.probeH6_grantAll_mono
+#print axioms Quintessence.C6.ProbeVec.probe_q4
+#print axioms Quintessence.C6.ProbeVec.probe_q5
+#print axioms Quintessence.C6.ProbeVec.probe_q4_undeclared
