@@ -1,0 +1,104 @@
+# H-020 — Three storage primitives (T3) cover most structures cost-faithfully
+
+*Opened 2026-12-19, after the research phase closed. Status: **Active (pre-registered, test not yet run)**.*
+
+## Statement
+
+[Hyp] A foundation made of three storage primitives, with transactions that span all three and with every other guarantee moved into layers, covers a much larger share of the 90 sealed structures cost-faithfully than C-7 v1 did (30 of 82 well-posed, 37%; `research/FINAL-REPORT.md` §3.1).
+
+The idea comes from FoundationDB, whose core is one ordered key-value space with multi-key transactions. It also comes from the round-5 analysis: C-7 lacked ordering, cross-owner transactions, word-level operations and crash events (FINAL-REPORT §7, R8-1, R8-2, R8-7).
+
+## T3, defined
+
+The test uses only the definitions below.
+
+**P1. Ordered key-value space.**
+- Keys and values are byte strings, and keys are kept in lexicographic order.
+- Operations: `get(k)`, `set(k, v)`, `clear(k)`, `clear_range(a, b)`, and `range(a, b, limit, reverse)`.
+- Cost:
+  - a point operation costs O(log n + |k| + |v|) word steps;
+  - a range read returning m pairs costs O(log n + total bytes returned);
+  - `clear_range` costs O(log n) (a range tombstone).
+- Space is O(total bytes of live pairs).
+
+**P2. Append-only logs.**
+- Any number of named logs.
+- Operations: `append(log, bytes) → offset`, `read(log, offset, count)`, and `trim_prefix(log, offset)`.
+- Cost:
+  - `append` costs O(|bytes|);
+  - `read` costs O(1 + bytes returned);
+  - `trim_prefix` costs O(1) amortised.
+- Space is O(bytes retained).
+
+**P3. Word arrays.**
+- Any number of named, growable arrays of 64-bit words.
+- Operations:
+  - read and write one word;
+  - AND, OR, XOR, NOT and shifts;
+  - add, subtract and multiply modulo 2^64;
+  - popcount, and count of leading and trailing zeros;
+  - bulk copy, at O(words) cost.
+- Every other operation costs O(1).
+- Space is 8 bytes per word.
+
+**T. Transactions and failure.**
+- Every transaction is strictly serializable and may touch any keys, logs and arrays.
+- After a crash, each committed transaction is either wholly present or, if it was never acknowledged, wholly absent. Acknowledged transactions survive.
+- Reads see a consistent snapshot.
+- The base grade assumes no size or duration limits on transactions. A sensitivity check applies FoundationDB's limits (about 5 s and about 10 MB per transaction).
+
+**Layers.**
+- Layers are deterministic client code in the RAM model, running inside transactions. Their computation is charged as RAM word steps, in addition to the primitive costs.
+- Invariants such as sealing, ownership and schema are enforced by layers. That requires every writer to go through the layer, which is recorded per item as the **trusted-layer** flag.
+- **Not in T3:**
+  - randomness and secrets;
+  - clocks;
+  - distribution, replication and consensus;
+  - concurrency inside one transaction;
+  - protection against a party that can rewrite storage.
+- If an item needs one of these, that is recorded as such.
+
+**Vacuity guard (F-001).** With arbitrary layer code, any structure can be *represented*, for example as one serialized value. Representation alone therefore counts for nothing. Every grade turns on cost, space and guarantees.
+
+## Grades
+
+Each well-posed item gets exactly one grade.
+
+- **E (efficient).** Every required operation and the space bound meet the challenge's reference bounds within an O(log n) factor, and every required guarantee is achievable.
+  - The *strict* sensitivity requires the same asymptotic bound as the reference, with no log factor.
+  - Expected and amortised bounds may be matched as expected or amortised. Randomness is unavailable, so an expected bound that relies on randomness is matched only if a deterministic method meets it within the allowance.
+- **C (covered at cost).** The structure can be represented, but some required operation or the space bound misses by more than the allowance.
+- **G (guarantee gap).** A required guarantee cannot be met by T3 plus layers. Examples:
+  - secret randomness;
+  - detecting corruption by a storage adversary;
+  - real-time or clock semantics;
+  - confidentiality.
+- **O (out of scope).** The item's core is distribution, consensus, or concurrency semantics that T3 declares outside itself.
+- **X (ill-posed).** The 8 items found ill-posed earlier stay ill-posed: V3-I3, V3-I8, V4-C7, V4-C8, V4-I2, V4-I3, V4-I5 and V4-I7. They are excluded from the 82.
+
+For each item, mappers also record:
+- the primitives used;
+- the key, log or array layout in one or two lines;
+- the operation that binds the cost;
+- the trusted-layer flag;
+- the FoundationDB-limit sensitivity, if it bites.
+
+## Pre-registered prediction and decision rule
+
+Made before any mapping.
+
+- **Prediction** [IA]:
+  - E on at least 55% of the 82 well-posed items, that is at least 46, against C-7's 30.
+  - Most non-E items will be O (distributed protocols: V3-C8, V3-C10, V4-C3 and the like) or G (randomness or adversarial storage: PB2-3 and the like). Few will be C.
+- **Decision rule:**
+  - E ≥ 46 of 82 → **Supported** (desk evidence only).
+  - E ≤ 30 → **Rejected**: no better than C-7.
+  - Otherwise → **Inconclusive**.
+  - The rule is applied to the audited lenient count. The strict count is reported alongside it.
+
+## Limits of this test, stated in advance
+
+- **Not independent.** All 90 items were disclosed earlier and graded under C-7. Mappers read only the challenge texts, not earlier results, but the hypothesis was formed after seeing those results.
+- **Desk exercise.** The arguments are informal [IA], with no Lean and no executable models unless a mapper chooses to write one.
+- **The log-factor allowance may be more lenient than C-7's grading.** The strict count is the closer comparison with C-7's 30.
+- **Layers sit outside the foundation.** T3 moves guarantees out of the core. A high E share therefore says those guarantees cost little to provide in layers. It does not say the core guarantees them.
