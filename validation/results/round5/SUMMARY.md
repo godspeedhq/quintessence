@@ -71,7 +71,7 @@ Its arguments are enumerated, and its encodings were written by the checker's au
    - Graders changed 11 of 20 claims, all towards severity. The audit added one more change (C5, via the consistency pass) and found no grade too harsh.
    - 7 of the 9 construction failures rest on executable counterexamples.
 3. **Semantic accommodation is lower than in round 4.**
-   - 11 of 20 cases are accommodated in meaning (informal plus cost), against 14 of 14 well-posed in round 4.
+   - 7 of 20 cases are accommodated in meaning (2 informal plus 5 at unacceptable cost), against 14 of 14 well-posed in round 4. *[Correction 2026-12-19: this line first said "11 of 20", an orchestrator arithmetic error found by the final-report analyst; the totals above give 7.]*
    - 9 of 20 fail on construction gaps, each with a fix argued but not graded (G-2).
    - 4 of 20 fail inherently, all for the same reason: no multi-owner composition.
 4. **Cost-faithfulness is lower.** 2 of 20 cases are cost-faithful (round 4: 7 of 14 well-posed). The cost failures name foundation limits:

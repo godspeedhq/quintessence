@@ -316,21 +316,16 @@ Sealed challenge material is **not** in this repository until it is disclosed.
 
 ## Current research status
 
-*Last updated: 2026-12-10.*
+*Last updated: 2026-12-19.* The validation programme is complete. The full
+account is [`research/FINAL-REPORT.md`](research/FINAL-REPORT.md).
 
 | Area | Status |
 |---|---|
-| Repository, methodology, validation protocol | Established |
-| Lean 4 environment | Established (Lean 4.36.0, no Mathlib dependency yet) |
-| Withheld challenge set v1 | Sealed (9 structures, hash committed) |
-| Blind invention set v1 | Sealed (6 structures, hash committed) |
-| FoundationDB and mathematical prior art | First surveys complete (unverified citations marked) |
-| Candidate foundations | Two competing candidates (C-D1, C-D2) written; adversarial review found defects in both; reduction pass done |
-| ZFS architecture, FDB/ZFS comparison | First studies complete (`research/prior-art/zfs.md`, `comparative-fdb-zfs.md`) |
-| Persistence model (atomic publication, acknowledged durability, recovery) in Lean | Candidate-neutral model machine-checked (F-010); not yet connected to a candidate |
-| Integrity and restartability research | First analyses complete (stages P2, P3); Lean obligations stated, not proved |
-| Sealed round-2 sets (persistence challenges, blind persistence inventions) | Sealed (9 + 6 items, hashes committed) |
-| Foundation freeze | Not yet; no candidate is ready |
+| Frozen candidates | C-4.12 v1, C-5.6 v1, C-6 v1 and C-7 v1, each under `foundations/frozen/` and tagged `freeze/<candidate>-v1`. C-7 v1 is C-6 v1 plus text corrections and limitation rows only; its one proposed mechanism (Δ7-1) was withdrawn |
+| Validation rounds | Five independent rounds (90 sealed items). Round 5, the last, tested C-7 v1 ([summary](validation/results/round5/SUMMARY.md)) with governing totals 0 / 2 / 5 / 4 / 9 / 0 (machine-checked / informal / unacceptable cost / inherent / construction failure / ill-posed) |
+| Machine checking | No validation case in any round is machine-checked at template level. Round 5 was barred from that grade by amendment P3 (`validation/amendments/P3.md`) |
+| Answer to the central question | Not demonstrated. The frozen foundation does not accommodate the sampled structures without change. See the final report's readiness verdict |
+| Next | No further candidate (no C-8) under the current plan. Requirements for one are listed in the final report |
 
 ## Established findings and limitations
 
