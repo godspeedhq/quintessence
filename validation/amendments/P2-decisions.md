@@ -1,0 +1,14 @@
+# Amendment P2: orchestrator decisions on the open questions
+
+[Engineering decision, orchestrator, 2026-12-19.] These answer OPEN-1 to OPEN-8 of `validation/amendments/P2-draft.md`. The drafter's recommendation is adopted in every case. One condition is added, to OPEN-3.
+
+| Open | Decision | Reason |
+|---|---|---|
+| OPEN-1 (G-10) | **Required.** The hash-derived (D-1 / V3-C2) route is the required presentation for an expected-cost bound of a randomised structure. | F-030 Q-4 already excludes meta-level expectations. "One accepted option" would leave graders to judge other routes case by case. That is the cross-batch inconsistency F-031 §7.1 item 3 records. |
+| OPEN-2 (G-12) | **Yes.** A result that uses the G-1(b) restatement states the space the template uses. | Changes no grade. It makes the space price visible (F-031 §7.2 item 3(f)). |
+| OPEN-3 (benchmark, A0–A6) | **Hard block for both**, with this condition: if either precondition is shown infeasible, the freeze may proceed only under a new, separately reviewed amendment that names the shortfall and caps the round's evidence at informal. It may never proceed by silent waiver. | 0 of 124 graded items are machine-checked at template level (F-031 §8 item 5). C-6 R-3 kept the A0–A6 checker as a Stage D precondition, and round 4 ran without it. A hard block without an exit could stall the programme on an engineering limit, so the exit is explicit and costs an amendment. |
+| OPEN-4 (U-19, second question) | **Before the freeze, by an agent who drafted none of the candidate**, using the P2-4 checklist. | Builder/grader separation (F-031 §7.2 item 2), applied to the candidate itself. |
+| OPEN-5 (U-35) | **Option A.** Memory-resident state must be declared in the challenge text: "not on the device" does not count. An index confined to one charged unit, consulted only after that unit is charged, needs no declaration. Stage A item 5(b) is adopted. The caveat stands: a candidate's own limitation row (e.g. a copied L-136) still governs its grades. | Matches F-030 Q-5's clarification "for the next candidate" and R7-10. A protocol rule cannot relax frozen text. |
+| OPEN-6 (auditor) | **Yes.** The auditor builds none of the cases and drafts no part of the frozen candidate. | Follows the C6-G1 review precedent. The audit's value came from independence (F-031 §7.1 item 2). |
+| OPEN-7 (pre-registration) | **Stage C**, as a freeze condition. | The prediction must exist before the candidate is fixed, so it cannot be tuned to the disclosure. |
+| OPEN-8 (G-14 default) | **Write authority** (F-030 Q-6's reading) is the headline. The strict reading (separately registered owners) is reported as a sensitivity, and the omission is recorded as a challenge defect under Stage A item 5(c). | Keeps round-4 continuity. The sensitivity line shows what the strict reading would change. |
