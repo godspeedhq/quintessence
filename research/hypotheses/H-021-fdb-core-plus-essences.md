@@ -1,6 +1,6 @@
 # H-021 — An ordered key-value core plus a small family of essences
 
-*Opened 2026-12-20. Status: **Active (pre-registered, test not yet run)**. Follows H-020 (`validation/results/H020/SUMMARY.md`).*
+*Opened 2026-12-20. Status: **Paused** (mapping done; audit paused 2026-12-20 at the user's request). Folded into phase 2 as WP5 (`research/phase-2/README.md`). Follows H-020 (`validation/results/H020/SUMMARY.md`).*
 
 ## Idea
 

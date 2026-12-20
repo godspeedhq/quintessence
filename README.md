@@ -344,7 +344,7 @@ account is [`research/FINAL-REPORT.md`](research/FINAL-REPORT.md).
 | Machine checking | No validation case in any round is machine-checked at template level. Round 5 was barred from that grade by amendment P3 (`validation/amendments/P3.md`) |
 | Answer to the central question | Not demonstrated. The frozen foundation does not accommodate the sampled structures without change. See the final report's readiness verdict |
 | Implementation | None in this repository, by design: it is proofs only. The Rust implementation, Quint, will live in a separate `quint` repository and has not started. Anyone may implement the specifications in any language. The final report's implementation and real-database-testing guidance is advisory only |
-| Next | **Phase 2 opened 2026-12-20:** an ordered key-value core (as in FoundationDB) plus a small family of "essences" for the structures it fails at ([`research/phase-2/README.md`](research/phase-2/README.md), H-021). Phase 1's single-foundation approach is closed; its follow-up H-020 found that, for holding data, the quintessential structure is addressable memory (already known), so a foundation's value lies in durability, cross-structure transactions, composition and concurrency (FINAL-REPORT Addendum B) |
+| Next | **Phase 2 opened 2026-12-20:** how arbitrary memory-based structures can be efficiently and durably preserved through I/O and reconstructed, starting from FoundationDB's ordered transactional key-value abstraction, with results formalised in Lean ([`research/phase-2/README.md`](research/phase-2/README.md); directive in `research/phase-2/DIRECTIVE.md`). Phase 1's follow-up H-020 found that memory is the representational essence of state (FINAL-REPORT Addendum B) |
 
 ## Established findings and limitations
 
