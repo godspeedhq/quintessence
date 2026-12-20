@@ -1,6 +1,6 @@
 # Phase 2: preserving memory-based structures through I/O
 
-*Opened 2026-12-20. The directive is in [`DIRECTIVE.md`](DIRECTIVE.md) (verbatim). Phase 1 is closed; see `research/FINAL-REPORT.md`, Addendum B. An earlier framing of phase 2 ("an ordered key-value core plus essences", H-021) is folded in as work package WP5. Its four mapper batches are committed, and its audit was paused at the user's request before it wrote anything.*
+*Opened 2026-12-20. **Status: WP1–WP6 done; phase report [`PHASE-2-REPORT.md`](PHASE-2-REPORT.md); independent statement audit [`AUDIT.md`](AUDIT.md).** The directive is in [`DIRECTIVE.md`](DIRECTIVE.md) (verbatim). Phase 1 is closed; see `research/FINAL-REPORT.md`, Addendum B. An earlier framing of phase 2 ("an ordered key-value core plus essences", H-021) is folded in as work package WP5. Its four mapper batches are committed, and its audit was paused at the user's request before it wrote anything.*
 
 ## Scope
 
