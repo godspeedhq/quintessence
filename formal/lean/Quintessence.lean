@@ -226,3 +226,9 @@ import Quintessence.C413.TargetsE
 import Quintessence.C413.RespE
 import Quintessence.C413.ThGE
 import Quintessence.C413.ThNVE
+import Quintessence.Phase2.Memory
+import Quintessence.Phase2.MinInfo
+import Quintessence.Phase2.Failure
+import Quintessence.Phase2.Paging
+import Quintessence.Phase2.OrderedKV
+import Quintessence.Phase2.Essences
