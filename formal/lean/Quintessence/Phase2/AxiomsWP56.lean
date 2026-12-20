@@ -1,0 +1,82 @@
+import Quintessence.Phase2.OrderedKV
+import Quintessence.Phase2.Essences
+
+/-! Axiom audit for phase-2 WP5/WP6 (OrderedKV.lean, Essences.lean). -/
+
+-- WP5: ordered transactional KV
+open Quintessence.Phase2.OrderedKV in
+#print axioms kv_serial
+open Quintessence.Phase2.OrderedKV in
+#print axioms stateOf_eq_run
+open Quintessence.Phase2.OrderedKV in
+#print axioms commit_reads_current
+open Quintessence.Phase2.OrderedKV in
+#print axioms paged_refines
+open Quintessence.Phase2.OrderedKV in
+#print axioms paged_refines_init
+open Quintessence.Phase2.OrderedKV in
+#print axioms stage_invisible
+open Quintessence.Phase2.OrderedKV in
+#print axioms publish_new
+open Quintessence.Phase2.OrderedKV in
+#print axioms publish_atomic
+open Quintessence.Phase2.OrderedKV in
+#print axioms publish_no_mix
+open Quintessence.Phase2.OrderedKV in
+#print axioms readonly_commit
+open Quintessence.Phase2.OrderedKV in
+#print axioms snapshot_is_prefix
+open Quintessence.Phase2.OrderedKV in
+#print axioms snapshot_reachable
+open Quintessence.Phase2.OrderedKV in
+#print axioms stateAt_stable
+open Quintessence.Phase2.OrderedKV in
+#print axioms abort_witness
+open Quintessence.Phase2.OrderedKV in
+#print axioms run_blind
+
+-- WP6: essences
+open Quintessence.Phase2.Essences in
+#print axioms foldl_perm
+open Quintessence.Phase2.Essences in
+#print axioms merges_perm
+open Quintessence.Phase2.Essences in
+#print axioms merge_txns_any_order
+open Quintessence.Phase2.Essences in
+#print axioms mergeM_perm
+open Quintessence.Phase2.Essences in
+#print axioms merge_eq_get_set
+open Quintessence.Phase2.Essences in
+#print axioms retry_idempotent
+open Quintessence.Phase2.Essences in
+#print axioms add_retry_not_idempotent
+open Quintessence.Phase2.Essences in
+#print axioms faa_order_dependent
+open Quintessence.Phase2.Essences in
+#print axioms faa_snapshot_not_serializable
+open Quintessence.Phase2.Essences in
+#print axioms stamp_injective
+open Quintessence.Phase2.Essences in
+#print axioms stamp_lt_iff
+open Quintessence.Phase2.Essences in
+#print axioms versionStamp_strictMono
+open Quintessence.Phase2.Essences in
+#print axioms stamped_keys_distinct
+open Quintessence.Phase2.Essences in
+#print axioms appendAll_get
+open Quintessence.Phase2.Essences in
+#print axioms mv_snapshot
+open Quintessence.Phase2.Essences in
+#print axioms rank_dense
+open Quintessence.Phase2.Essences in
+#print axioms rank_not_local
+open Quintessence.Phase2.Essences in
+#print axioms expandTxn_same
+open Quintessence.Phase2.Essences in
+#print axioms essence_valid_of_expanded_valid
+open Quintessence.Phase2.Essences in
+#print axioms expanded_commit_transparent
+open Quintessence.Phase2.Essences in
+#print axioms cost_only
+open Quintessence.Phase2.Essences in
+#print axioms merge_vs_expanded_abort
