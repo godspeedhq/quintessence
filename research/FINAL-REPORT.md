@@ -1,6 +1,6 @@
 # Quintessence: final report
 
-- **Status:** final, 2026-12-19. This file replaces the placeholders of `research/FINAL-REPORT-draft.md`, which is kept unchanged as history. All inputs are as committed at `0038700`.
+- **Status:** final, 2026-12-19. **Addendum B (2026-12-20)**, at the end, records the follow-up experiment H-020 and closes this phase. Nothing above it was changed. This file replaces the placeholders of `research/FINAL-REPORT-draft.md`, which is kept unchanged as history. All inputs are as committed at `0038700`.
 - **Subject:** the programme's question; the frozen candidates C-4.12, C-5.6, C-6 and C-7; the evidence of validation rounds 1–5; and the Stage E failure analysis of round 5 (§7). No separate F-033 will be written.
 - **How this report was made:** by reading the cited files. No Lean was run, nothing was re-graded, and no sealed file was read. Every number cites a file and a line or section. "[arith]" marks a number computed here from cited counts.
 - **Labels** (`research/methodology.md` §1): [Def] Definition · [Assum] Assumption · [Hyp] Hypothesis · [Conj] Conjecture · [MC] Machine-checked theorem (as reported by the cited file; not re-run here) · [IA] Informal argument · [Emp] Empirical observation · [Exp] Experimental result · [Eng] Engineering decision · [Disproven] Disproven claim · [Unres] Unresolved question.
@@ -524,3 +524,32 @@ Quint would be "a small core verified in Lean 4, with higher-level structural se
 | F-030 "7 too lenient" | Resolved earlier (F-030 line 5 corrected) |
 | **New:** round5/SUMMARY line 74 said "11 of 20 cases are accommodated in meaning"; its own totals give informal + cost = 2 + 5 = 7 | **Resolved**: corrected in the source by the orchestrator with a dated note (2026-12-19). This report uses 7/20 |
 | **New:** C-7 PREDICTION.md line 3 leaves the blob SHA as a placeholder | By design (FREEZE.md line 14); the value is in FREEZE.md and commitments |
+
+---
+
+## Addendum B (2026-12-20): follow-up experiment H-020 and the conclusion of this phase
+
+After this report, the user asked whether a small set of primitives, rather than one structure, could serve as the foundation. The test was **H-020**: whether three storage primitives cover the 90 sealed items cost-faithfully. The primitives were an ordered key-value space with cross-key transactions, append-only logs, and word arrays. Sources: `research/hypotheses/H-020-three-primitives.md`, and `validation/results/H020/` (four mapper batches, the independent `AUDIT.md`, and `SUMMARY.md`). It was a desk exercise [IA], and not independent, since all 90 items had been disclosed. At the user's direction, durability requirements were set aside (amendment A1).
+
+**Result** [Emp, from AUDIT.md]:
+
+| Reading | E / N |
+|---|---|
+| Registered (R1) | 65 / 69 (94%): formally Supported, but **vacuous** |
+| Post-hoc strict (R2) | 35–42 / 69 (51–61%): **Inconclusive** |
+
+- **Why R1 is vacuous.** Word arrays plus arbitrary layer code form a word RAM, so no in-memory structure can fail.
+- **Under R2, every miss lacked the same thing:** O(1) addressable memory.
+- **No new primitive was accepted.** The candidates were an unordered map, a coin source and a clock. The per-round count of unserved items did not fall.
+
+**Conclusion of this phase** [IA]:
+1. **For holding and operating on data, the quintessential structure is addressable memory, the word RAM.** That is already known, so it is not a new foundation. Any store with unit-cost random access imitates it. Foundations should therefore not be judged on asymptotic step counts against RAM bounds.
+2. **What a foundation must add to memory is where this programme kept failing:**
+   - durability across failures;
+   - transactions spanning several structures;
+   - safe composition between owners;
+   - correct behaviour under concurrent use.
+
+   C-7's round-5 inherent failures were all composition failures (§3.1). H-020 set these properties aside and found nothing else missing.
+3. **The single-foundation approach (C-4.12 → C-7) is closed.** The work continues as a new phase with a different question: take an ordered key-value core, as in FoundationDB, and identify the small family of **essences** that the structures it fails at actually need. See `research/phase-2/README.md` and H-021.
+

@@ -344,7 +344,7 @@ account is [`research/FINAL-REPORT.md`](research/FINAL-REPORT.md).
 | Machine checking | No validation case in any round is machine-checked at template level. Round 5 was barred from that grade by amendment P3 (`validation/amendments/P3.md`) |
 | Answer to the central question | Not demonstrated. The frozen foundation does not accommodate the sampled structures without change. See the final report's readiness verdict |
 | Implementation | None in this repository, by design: it is proofs only. The Rust implementation, Quint, will live in a separate `quint` repository and has not started. Anyone may implement the specifications in any language. The final report's implementation and real-database-testing guidance is advisory only |
-| Next | Paused. No further candidate (no C-8) under the current plan; requirements for one (R8-1 to R8-12) are listed in the final report. The regression of the 74 earlier items on C-7 v1 was not run |
+| Next | **Phase 2 opened 2026-12-20:** an ordered key-value core (as in FoundationDB) plus a small family of "essences" for the structures it fails at ([`research/phase-2/README.md`](research/phase-2/README.md), H-021). Phase 1's single-foundation approach is closed; its follow-up H-020 found that, for holding data, the quintessential structure is addressable memory (already known), so a foundation's value lies in durability, cross-structure transactions, composition and concurrency (FINAL-REPORT Addendum B) |
 
 ## Established findings and limitations
 
